@@ -50,7 +50,7 @@ export function filterWords(state: Progress, filter: number, query: string) {
 }
 export function bank(filter: number, q: string, onSearch: (q: string) => void) {
   return html`<h2>Word bank</h2>
-    <label
+    <label class="bank-search"
       >${glyph("search")}<input
         type="search"
         placeholder="Search words or meanings"

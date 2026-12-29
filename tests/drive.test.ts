@@ -121,10 +121,25 @@ try {
   const b = await open();
   await click(b, "drive");
   await b.getByText("Sign in with Google", { exact: true }).waitFor();
-  await b.screenshot({
-    path: "test-results/drive.png",
-    animations: "disabled",
-  });
+  for (const colorScheme of ["light", "dark"] as const) {
+    await b.emulateMedia({ colorScheme });
+    await b.waitForSelector('html[data-theme="' + colorScheme + '"]');
+    const label = b.locator('label[for="drive-id"]');
+    assert.equal(
+      await label.evaluate((el) => getComputedStyle(el).backgroundColor),
+      "rgba(0, 0, 0, 0)",
+    );
+    assert.equal(
+      await b
+        .locator("dialog")
+        .evaluate((el) => el.scrollWidth <= el.clientWidth),
+      true,
+    );
+    await b.screenshot({
+      path: "test-results/drive-" + colorScheme + ".png",
+      animations: "disabled",
+    });
+  }
   await b.fill("#drive-id", client);
   await click(b, "driveLogin");
   await synced(b);

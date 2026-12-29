@@ -87,7 +87,7 @@ export function drivePanel(cloud: Cloud, state: Progress) {
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
-              placeholder="…apps.googleusercontent.com"
+              placeholder="Paste your client ID"
               .value=${config?.client ?? ""}
               ?readOnly=${!!config}
             />
@@ -97,7 +97,11 @@ export function drivePanel(cloud: Cloud, state: Progress) {
             >`
         : nothing
     }
-    <p class="drive-state" aria-live="polite">
+    <p
+      class="drive-state"
+      aria-live="polite"
+      ?hidden=${cloud.status === "Offline only"}
+    >
       ${cloud.status}${config?.last ? html`<small>Last synced ${new Date(config.last).toLocaleString()}</small>` : nothing}
     </p>
     ${

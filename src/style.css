@@ -85,7 +85,7 @@ nav,
 .meta,
 .badge,
 .entry,
-label,
+.bank-search,
 .filters {
   display: flex;
   align-items: center;
@@ -357,7 +357,7 @@ dialog small {
   display: block;
   margin-top: 12px;
 }
-label,
+.bank-search,
 input {
   background: white;
   border-radius: 16px;
@@ -365,7 +365,7 @@ input {
   border: 1px solid var(--line);
   width: 100%;
 }
-label input {
+.bank-search input {
   padding: 0 12px;
   border: 0;
 }
@@ -918,13 +918,13 @@ button:active {
   dialog > button:not(.primary) {
     min-height: 52px;
   }
-  label {
+  .bank-search {
     border: none;
     border-radius: 13px;
     background: #eaecef;
     padding: 11px;
   }
-  label input {
+  .bank-search input {
     background: transparent;
   }
   .filters {
@@ -1259,7 +1259,7 @@ dialog .plan.chosen {
     .atlas .row > b span,
     select,
     input,
-    label
+    .bank-search
   ) {
   background: var(--surface);
   border-color: var(--line);
