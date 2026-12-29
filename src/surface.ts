@@ -36,3 +36,22 @@ for (const type of ["gesturestart", "gesturechange", "touchmove", "wheel"]) {
     { passive: false, capture: true },
   );
 }
+
+// iOS pans the visual viewport to the focused field without resizing the page.
+// Keep the typing layout anchored to the part of the screen above the keyboard.
+const viewport = window.visualViewport;
+function fitAnswerScreen() {
+  const height = viewport?.height ?? window.innerHeight;
+  const root = document.documentElement;
+  const compact = height <= 620 || window.innerHeight - height > 120;
+  root.classList.toggle("compact-answer", compact);
+  if (compact) {
+    root.style.setProperty("--answer-height", height + "px");
+    root.style.setProperty("--answer-top", (viewport?.offsetTop ?? 0) + "px");
+  }
+}
+viewport?.addEventListener("resize", fitAnswerScreen);
+viewport?.addEventListener("scroll", fitAnswerScreen);
+window.addEventListener("resize", fitAnswerScreen);
+window.addEventListener("pageshow", fitAnswerScreen);
+fitAnswerScreen();

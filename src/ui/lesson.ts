@@ -96,7 +96,8 @@ export function question(
                 ? html`<form novalidate>
                     <input
                       required
-                      autofocus
+                      aria-label="Dutch answer"
+                      enterkeyhint="done"
                       autocomplete="off"
                       autocapitalize="off"
                       autocorrect="off"

@@ -1225,3 +1225,85 @@ button,
   line-height: 1.24;
   letter-spacing: -0.02em;
 }
+
+/* Only a live answer form needs the keyboard layout. Feedback and word-bank
+   search keep their ordinary page scrolling. */
+.compact-answer main.lesson:has(#actions form) {
+  position: fixed;
+  inset: var(--answer-top) 0 auto;
+  height: var(--answer-height);
+  padding: env(safe-area-inset-top, 0px) 5px 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  align-content: start;
+  align-items: center;
+  gap: 9px;
+  container-type: size;
+}
+.compact-answer .lesson:has(#actions form) > :is(.row, .prompt, h2) {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.compact-answer .lesson:has(#actions form) > h2 {
+  font-size: 19px;
+  line-height: 1.15;
+}
+.compact-answer .lesson:has(#actions form) .prompt {
+  padding: 2px 12px 12px;
+}
+.compact-answer .lesson:has(#actions form) .prompt h1 {
+  font-size: clamp(20px, 5.6vw, 27px);
+  line-height: 1.16;
+  margin: 0;
+}
+.compact-answer .lesson:has(#actions form) .prompt p {
+  margin: 7px 0 0;
+  line-height: 1.25;
+  font-size: 15px;
+}
+.compact-answer #actions:has(form) {
+  display: contents;
+}
+.compact-answer #actions form {
+  grid-column: 1 / -1;
+  grid-row: 4;
+  display: flex;
+  gap: 10px;
+  margin: 4px 0;
+}
+.compact-answer #actions form input {
+  min-width: 0;
+  padding: 12px;
+  font-size: 17px;
+}
+.compact-answer #actions form .primary {
+  width: auto;
+  padding: 10px 18px;
+  margin: 0;
+  font-size: 16px;
+}
+.compact-answer .lesson:has(#actions form) :is(.guess, .unsure) {
+  grid-row: 5;
+  margin: 0;
+  padding: 6px;
+  font-size: 14px;
+}
+.compact-answer .lesson:has(#actions form) .unsure {
+  grid-column: 2;
+}
+.compact-answer .lesson:has(#actions form) #feedback:empty {
+  display: none;
+}
+@container (height < 400px) {
+  .lesson > h2 {
+    position: absolute;
+    clip-path: inset(50%);
+    height: 1px;
+    overflow: hidden;
+  }
+  .compact-answer .lesson:has(#actions form) .prompt h1 {
+    font-size: 19px;
+  }
+}

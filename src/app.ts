@@ -694,7 +694,8 @@ function next() {
     main,
   );
   preload(i);
-  main.querySelector("input")?.focus();
+  main.scrollTop = 0;
+  main.querySelector("input")?.focus({ preventScroll: true });
   if (r.mode === "Listening") speak(i);
 }
 function answer(ok: boolean) {

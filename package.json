@@ -10,7 +10,7 @@
     "check": "tsc --noEmit",
     "build:native": "npm run check && vite build --mode native",
     "test:unit": "node --test tests/backup.test.ts tests/forecast.test.ts tests/memory.test.ts tests/review.test.ts tests/progress.test.ts tests/skills.test.ts",
-    "test:browser": "node tests/browser.test.ts && node tests/update.test.ts",
+    "test:browser": "node tests/browser.test.ts && node tests/keyboard.test.ts && node tests/update.test.ts",
     "art": "node scripts/art.ts",
     "benchmark": "node scripts/benchmark.ts",
     "screenshots": "node scripts/screenshots.ts"
