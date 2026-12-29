@@ -25,7 +25,7 @@ import {
   emptyProgress,
 } from "./backup.js";
 import { observe, reviewOrder, threshold } from "./memory.js";
-import { preload, play, stop } from "./playback.js";
+import { deviceVoice, preload, play, stop } from "./playback.js";
 import { update } from "./update.js";
 
 import "@fontsource-variable/nunito";
@@ -438,7 +438,7 @@ const shuffle = (a) => {
   return a;
 };
 function speak(i) {
-  play(i, deck[i][0], toast);
+  play(i, deck[i][0], toast, state.deviceVoice);
 }
 preload(0);
 function start(mode, list) {
@@ -642,6 +642,12 @@ function settings() {
       btn(
         "goal",
         "Study intensity · " + duration(plan().months) + icon("target"),
+      ) +
+      btn(
+        "voice",
+        "Pronunciation · " +
+          (state.deviceVoice && deviceVoice() ? "Device" : "Offline") +
+          icon("volume-2"),
       ) +
       btn("update", "Update app" + icon("rotate-ccw")) +
       '</section><h4>Backup & restore · All languages</h4><section class="settings-group">' +
@@ -851,6 +857,32 @@ document.onclick = (e) => {
     }
     return;
   }
+  if (a === "voice") {
+    const v = deviceVoice();
+    popup(
+      language + " pronunciation",
+      "<p>Choose a voice for this course. Offline clips use media volume. Device speech can depend on Silent Mode and installed voices.</p>" +
+        btn(
+          "offlineVoice",
+          "Offline audio" + (!state.deviceVoice || !v ? icon("check") : ""),
+        ) +
+        (v
+          ? btn(
+              "systemVoice",
+              "Device voice" + (state.deviceVoice ? icon("check") : ""),
+            )
+          : "<small>No matching device voice found.</small>") +
+        btn("hear0", "Play “" + deck[0][0] + "” " + icon("volume-2")),
+    );
+    return;
+  }
+  if (a === "offlineVoice" || a === "systemVoice") {
+    state.deviceVoice = a === "systemVoice";
+    save();
+    speak(0);
+    settings();
+    return;
+  }
   if (a === "settings") settings();
   if (a === "snapshot") {
     try {
@@ -895,7 +927,7 @@ document.onclick = (e) => {
   if (a === "info")
     popup(
       "How Woord works",
-      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>This schedule is a heuristic based on <a href="https://doi.org/10.1037/0033-2909.132.3.354">spacing</a> and <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">retrieval practice</a>.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p>Dutch audio generated with <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/mls/medium">Piper NL</a> using a model trained on <a href="https://openslr.org/94/">Multilingual LibriSpeech</a> (CC BY 4.0). Spanish audio uses <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium">Piper es_ES sharvard</a> (Sharvard dataset, CC BY 3.0).</p>`,
+      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>This schedule is a heuristic based on <a href="https://doi.org/10.1037/0033-2909.132.3.354">spacing</a> and <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">retrieval practice</a>.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p><a href="./credits.html">Pronunciation sources and credits</a></p>`,
     );
   if (a === "export") {
     let link = document.createElement("a");

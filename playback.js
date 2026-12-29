@@ -9,7 +9,7 @@ export function preload(i) {
   if (!packs.has(part)) {
     const entry = {};
     packs.set(part, entry);
-    entry.pending = fetch("./voices/" + course + "-v1-" + part + ".bin")
+    entry.pending = fetch("./voices/" + course + "-v2-" + part + ".bin")
       .then((response) => {
         if (!response.ok) throw Error();
         return response.blob();
@@ -29,21 +29,34 @@ export function stop() {
   objectUrl = null;
   window.speechSynthesis?.cancel();
 }
-export async function play(i, word, notify) {
+export function deviceVoice() {
+  const voices = window.speechSynthesis?.getVoices() ?? [];
+  return (
+    voices.find((v) => v.lang.replace("_", "-") === voice) ??
+    voices.find((v) => v.lang.split(/[-_]/)[0] === course)
+  );
+}
+export async function play(i, word, notify, useDevice = false) {
   stop();
   const id = token;
   try {
     if (navigator.audioSession) navigator.audioSession.type = "playback";
   } catch {}
-  const pack = preload(i);
+  const pack = useDevice && deviceVoice() ? {} : preload(i);
   if (!pack.data) await pack.pending;
   if (id !== token) return;
   if (!pack.data) {
-    if (!window.speechSynthesis)
+    const selected = deviceVoice();
+    if (!selected)
       return notify("Audio missing. Reopen online to download the voice.");
-    notify("Using device voice. Open online to refresh audio.");
+    if (!useDevice) notify("Using device voice. Open online to refresh audio.");
     const u = new SpeechSynthesisUtterance(word);
-    u.lang = voice;
+    u.voice = selected;
+    u.lang = selected.lang;
+    u.onerror = (event) => {
+      if (id === token && !["canceled", "interrupted"].includes(event.error))
+        notify("Voice unavailable. Select offline audio in Settings.");
+    };
     u.rate = 0.88;
     speechSynthesis.speak(u);
     return;

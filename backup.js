@@ -18,6 +18,7 @@ function validate(s, size) {
       (!plans.includes(s.plan.months) ||
         !Number.isFinite(s.plan.start) ||
         !Number.isFinite(new Date(s.plan.start).getTime()))) ||
+    (s.deviceVoice !== undefined && typeof s.deviceVoice !== "boolean") ||
     !s.stars.every(valid) ||
     !Object.entries(s.words).every(
       ([i, w]) =>
@@ -41,8 +42,8 @@ function validate(s, size) {
   )
     throw Error();
 
-  const { plan, words, stars, days, known, model } = s;
-  return { plan, words, stars, days, known, model };
+  const { plan, words, stars, days, known, model, deviceVoice } = s;
+  return { plan, words, stars, days, known, model, deviceVoice };
 }
 function sizeOf(c) {
   return Object.values(c.locales)[0].deck.length;

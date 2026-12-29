@@ -14,7 +14,7 @@ Spaced retrieval with introductory cards in batches of four. Each daily session 
 
 ## Audio, placement and personalization
 
-The bundled MP3 clips use the [Piper nl_NL-mls-medium model](https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/mls/medium), speaker 0, trained on [Multilingual LibriSpeech](https://openslr.org/94/) by Pratap et al. ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The voice is synthetic. Each pack in public/voices contains 100 concatenated clips in deck order. offsets.json gives byte boundaries. Media playback requests the playback audio session on supported iOS versions. The device voice is a fallback if a pack cannot load.
+Dutch clips use the [Piper Pim voice](https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/pim/medium) and ten human recordings from Wikimedia Commons. [Clip credits and licenses](public/credits.html). Each pack in public/voices contains 100 concatenated clips in deck order. offsets.json gives byte boundaries. Media playback requests the playback audio session on supported iOS versions. The device voice is a fallback if a pack cannot load.
 
 Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
 
@@ -26,7 +26,7 @@ Settings → Back up on this device creates one replaceable local JSON snapshot.
 
 Tap the flag above Daily lesson to change courses. The installed app caches both courses and about 31 MB of audio. Each course has its own progress and model. The registry in course.js connects each learning language to its audio and localized decks. Add meanings and examples under the app display locale, keeping the same word IDs across locales. The document language selects the prompt language. Each new target needs a stable code, unique storage key, and matching pronunciation assets.
 
-spanish.json is adapted from [Hermit Dave, FrequencyWords, OpenSubtitles 2018 Spanish](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt) with the same filtering approach and CC BY-SA 4.0 terms described above. Spanish audio uses [Piper es_ES-sharvard-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium), speaker 1, trained on [Sharvard](https://datashare.ed.ac.uk/handle/10283/574), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [Sharvard corpus paper](https://doi.org/10.3109/14992027.2014.907507). Spanish byte boundaries are in es-offsets.json.
+spanish.json is adapted from [Hermit Dave, FrequencyWords, OpenSubtitles 2018 Spanish](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt) with the same filtering approach and CC BY-SA 4.0 terms described above. Spanish audio uses [Piper Davefx](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/davefx/medium). Both synthetic voices use CC0 training datasets. Spanish byte boundaries are in es-offsets.json.
 
 ## Study plans and badges
 
