@@ -970,3 +970,90 @@ button,
 .garden .growth span:not([style="width:0%"]) {
   min-width: 3px;
 }
+.forecast-card,
+.forecast-summary {
+  background: #e9e6ff;
+  color: #352a69;
+  border-radius: 18px;
+  text-align: left;
+  width: 100%;
+  padding: 16px 18px;
+  margin: 14px 0 0;
+  gap: 6px;
+  justify-content: space-between;
+}
+[data-theme="dark"] :is(.forecast-card, .forecast-summary) {
+  background: #302d51;
+  color: #eeeaff;
+}
+.forecast-copy {
+  flex: 1;
+}
+.forecast-copy > span:first-child,
+.forecast-summary > span {
+  display: block;
+  font-weight: 700;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.1em;
+}
+.forecast-card strong,
+.forecast-summary h3 {
+  display: block;
+  font: 650 clamp(20px, 4.9vw, 27px)/1.2 var(--serif);
+  letter-spacing: -0.03em;
+  margin: 4px 0;
+}
+:root .forecast-card small {
+  color: inherit;
+  font-size: 13px;
+  font-weight: 500;
+  display: block;
+}
+.mastery-line {
+  display: block;
+  height: 6px;
+  border-radius: 20px;
+  overflow: hidden;
+  background: #927bc646;
+  margin-top: 12px;
+}
+.mastery-line span {
+  display: block;
+  height: 100%;
+  background: #7451d3;
+  border-radius: 20px;
+}
+[data-theme="dark"] .mastery-line span {
+  background: #c9afff;
+}
+.forecast-summary p {
+  margin: 2px 0 13px;
+  font-size: 14px;
+}
+.forecast-list {
+  margin-top: 14px;
+  background: var(--surface);
+  padding: 0 15px;
+  border-radius: 16px;
+}
+.forecast-list > div {
+  display: flex;
+  justify-content: space-between;
+  padding: 12px 0;
+  font-size: 14px;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.forecast-list > div + div {
+  border-top: 1px solid var(--line);
+}
+.estimate-help summary {
+  cursor: pointer;
+  color: var(--seal);
+  font-weight: 600;
+  padding: 8px 0;
+}
+.mastery-line + small {
+  margin-top: 8px;
+}

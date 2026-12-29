@@ -40,7 +40,7 @@ Settings → Save a backup exports the Dutch plan, practice history, placement, 
 
 ## Study plans and milestones
 
-The default is Steady (12 months). Plans run from 2 to 36 calendar months, anchored on selection or the first practice answer. Each day, the remaining new words are divided across the available introduction days, reserving 25 days for the four scheduled reviews after a correct first answer. Due reviews are additional. Sessions contain at most 10 distinct words, with retries as needed. The target date assumes daily study and can slip after missed sessions or incorrect answers.
+The default is Focused (6 months). Existing plans retain their selected pace. Plans run from 2 to 36 calendar months, anchored on selection or the first practice answer. Each day, the remaining new words are divided across the available introduction days, reserving 25 days for the four scheduled reviews after a correct first answer. Due reviews are additional. Sessions contain at most 10 distinct words, with retries as needed. The calendar target stays fixed. The estimated mastery day projects adaptive daily quotas and each active word’s remaining review schedule, assuming daily study and correct answers when due. Placement skips are excluded.
 
 Milestones count each distinct word once after a successful first attempt in a practice round. Marked guesses, immediate retries and placement skips do not earn milestones. Current mastery is tracked separately.
 

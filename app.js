@@ -1,5 +1,7 @@
 import {
   plans,
+  defaultMonths,
+  forecast,
   names,
   formatDate,
   duration,
@@ -209,12 +211,35 @@ function week() {
   );
 }
 const plan = (months) => pace(state, deck.length, day(), months);
+const longDate = (date) =>
+  date.toLocaleDateString("en-GB", {
+    weekday: "long",
+    year: "numeric",
+    month: "short",
+    day: "numeric",
+  });
+function forecastCard(p) {
+  const f = forecast(state, p);
+  const title = f.estimated
+    ? longDate(f.estimated)
+    : f.active
+      ? "Plan complete"
+      : "All words set aside";
+  const timing =
+    f.days === 0 ? "Today" : f.days === 1 ? "Tomorrow" : f.days + " days left";
+  const progress = f.active
+    ? Math.round((p.mastered / f.active) * 1000) / 10
+    : 0;
+  return btn(
+    "forecast",
+    `<div class="forecast-copy"><span>${f.estimated ? "Estimated mastery" : "Study plan"}</span><strong>${title}</strong>
+ <small>${duration(p.months)} · ${f.estimated ? timing + " · " : ""}${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered</small>
+ <span class="mastery-line"><span style="width:${progress}%"></span></span>
+ <small>Today · ${p.quota ? p.completed + "/" + p.quota + " new" : "Reviews only"}${p.extra ? " (+" + p.extra + ")" : ""} · ${p.reviews.length} review${p.reviews.length === 1 ? "" : "s"} left</small></div>${icon("chevron-right")}`,
+    "forecast-card",
+  );
+}
 function goal(p = plan()) {
-  const label = p.remaining
-    ? p.behind
-      ? "Adjust your target"
-      : "Target · " + formatDate(p.end)
-    : "Deck complete";
   const reviewText =
     p.reviewed + p.reviews.length
       ? `${p.reviewed} reviewed · ${p.reviews.length} left`
@@ -223,35 +248,57 @@ function goal(p = plan()) {
  <div class="row"><h3>Daily goal</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + " new" : "No new words left") + icon("chevron-right"), "small")}</div>
  ${p.quota ? meter(p.completed / p.quota) : ""}
  <div class="today-detail">${p.extra ? "+" + p.extra + " extra new · " : ""}${reviewText}</div></div>${week()}
- ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>" + label + "</span></div>" + icon("chevron-right"), "timeline")}
+ ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>Target · " + formatDate(p.end) + "</span></div>" + icon("chevron-right"), "timeline")}
  </section>`;
 }
 function compareGoals() {
+  const current = plan();
   popup(
     "Study intensity",
-    "<p>Choose your target for the remaining words. Daily reviews are added separately.</p>" +
+    "<p>Choose your target. Each option shows today’s new-word goal and target date. Reviews are extra.</p>" +
       plans
         .map((m, i) => {
-          const p = plan(m);
+          const p = plan(m),
+            selected = current.months === m;
           return btn(
             "set" + m,
-            `<div><b>${duration(m)}</b> · ${names[i]} ${plan().months === m ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new/day" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
-            "plan" + (plan().months === m ? " chosen" : ""),
+            `<div><b>${duration(m)}</b> · ${names[i]} ${selected ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new/day" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
+            "plan" + (selected ? " chosen" : ""),
           );
         })
         .join("") +
-      btn("timeline", "How the plan works " + icon("info")),
+      btn("timeline", "View mastery timeline " + icon("arrow-right")),
   );
 }
 function timeline() {
-  const p = plan();
+  const p = plan(),
+    f = forecast(state, p);
+  const row = (label, value) =>
+    `<div><span>${label}</span><b>${value}</b></div>`;
+  const progress = f.active
+    ? `${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered`
+    : "All words set aside";
   popup(
-    "Your study plan",
-    `<p><b>${p.remaining.toLocaleString()} words left</b> to reach mastery for the first time. Placement skips are excluded.</p>
- <p>Today you have ${p.fresh} new words and ${p.reviews.length} reviews left. A first attempt adds one word to both your daily and overall totals. Reviews build recall without adding the word twice. Lessons cover up to 10 words at a time.</p>
- <p>We spread new words across your plan and reserve the last 25 days for reviews. Five successful scheduled answers earn mastery. Correct guesses hold your level. Reviews come after 1, 3, 7 and 14 days, then continue at longer intervals.</p>
- <p>Dates are targets. Missed answers and days off can delay mastery. The daily pace adjusts up to 60 new words. You can start a fresh timeline without losing progress.</p>
- ${btn("goal", "Compare plans", "primary")}`,
+    "Mastery timeline",
+    `<section class="forecast-summary">
+ <span>${duration(p.months)} · ${f.started ? "Day " + f.dayNumber : "Starts with your first answer"}</span>
+ <h3>${f.estimated ? longDate(f.estimated) : f.active ? "Plan complete" : "No active words"}</h3>
+ <p>${f.estimated ? "Estimated mastery · " + (f.days ? f.days + " day" + (f.days === 1 ? "" : "s") + " left" : "Today") : ""}</p>
+ <b>${progress}</b></section>
+ <div class="forecast-list">
+ ${row("Today’s new words", p.learned + " of " + p.quota)}
+ ${row("Reviews left today", p.reviews.length)}
+ ${f.recent !== null ? row("Last 7 full days", f.recent + " new words") : ""}
+ ${f.nextDate ? row(f.nextMark === 1 ? "First word mastered" : f.nextMark.toLocaleString("en-US") + " mastered", formatDate(f.nextDate)) : ""}
+ ${row("Last new word", f.lastNew ? formatDate(f.lastNew) : "None left")}
+ ${row("Plan target", formatDate(p.end))}
+ </div>
+ ${f.delay ? `<p>Your estimate is ${f.delay} day${f.delay === 1 ? "" : "s"} past the target. You can choose a fresh timeline without losing progress.</p>` : ""}
+ <p>${p.remaining.toLocaleString("en-US")} words left to master. ${deck.length - f.active ? deck.length - f.active + " set aside by placement." : ""}</p>
+ <details class="estimate-help"><summary>How the dates are calculated</summary>
+ <p>The estimate assumes you finish each day’s new words and answer scheduled reviews correctly when due. It uses each word’s current level and next review date.</p>
+ <p>A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.</p></details>
+ ${btn("goal", "Change study intensity", "primary")}`,
   );
 }
 const medal =
@@ -290,9 +337,9 @@ function home() {
     month: "long",
   });
   return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Explore Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${!p.pending ? "Goed zo!" : p.learned || p.reviewed ? "Welkom!" : "Hallo!"}</h1>
- <div class="meta">${!p.pending ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? [list.length - n ? list.length - n + " new word" + (list.length - n === 1 ? "" : "s") : "", n ? n + " review" + (n === 1 ? "" : "s") : ""].filter(Boolean).join(" · ") : ""}</div>
+ <div class="meta">${!p.pending ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? list.length + (list.length === 1 ? " word" : " words") + " this lesson" : ""}</div>
  ${btn("daily", (list.length ? (!p.pending ? "Extra lesson" : p.learned || p.reviewed ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- <div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
+ ${forecastCard(p)}<div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
  <section class="modes">${["Match", ...modes].map((m, i) => btn(i === 0 ? "match" : "mode" + (i - 1), icon(["layers", "book-open", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Pair four words", "Recall meanings", "Train your ear", "Spell in Dutch"][i] + "</span></div>")).join("")}</section>
  ${garden(p.studied, p.mastered)}<div class="record">${goal(p)}${tracker()}</div>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
@@ -410,7 +457,7 @@ function progress() {
   const p = plan();
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${garden(p.studied, p.mastered)}${tracker()}${goal(p)}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${forecastCard(p)}${garden(p.studied, p.mastered)}${tracker()}${goal(p)}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -770,7 +817,7 @@ function answer(ok) {
     r.done++;
     $(".unsure")?.remove();
   } else if (!retry) {
-    state.plan ??= { months: 12, start: Date.now() };
+    state.plan ??= { months: defaultMonths, start: Date.now() };
     let w = rec(i) || { first: day(), level: 0, count: 0, right: 0 };
     delayed = recordAttempt(
       state,
@@ -1300,7 +1347,7 @@ document.onclick = (e) => {
     );
   if (a === "garden") return badges();
   if (a === "milestones") badges();
-  if (a === "timeline") timeline();
+  if (a === "timeline" || a === "forecast") timeline();
   if (a === "goal") compareGoals();
   if (/^set\d/.test(a)) {
     if (!state.plan || state.plan.months !== n || plan().behind)

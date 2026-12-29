@@ -1,4 +1,4 @@
-import { pace, targetDate, plans, milestone } from "./forecast.js";
+import { pace, targetDate, plans, milestone, forecast } from "./forecast.js";
 import assert from "node:assert/strict";
 const now = new Date(2026, 0, 1, 12);
 const state = { words: {}, days: {} };
@@ -47,3 +47,47 @@ assert.equal(faster.studied, slow.studied);
 assert.equal(faster.completed, 3);
 assert.equal(faster.extra, 0);
 assert.equal(faster.pending, faster.quota - 3 + 1);
+const fresh = { days: {}, words: {} };
+const six = pace(fresh, 2000, day, undefined, now);
+assert.equal(six.months, 6);
+assert.equal(six.quota, 13);
+const firstForecast = forecast(fresh, six, now);
+assert.equal(
+  firstForecast.estimated.getTime(),
+  new Date(2026, 6, 1, 12).getTime(),
+);
+assert.equal(
+  firstForecast.lastNew.getTime(),
+  new Date(2026, 5, 6, 12).getTime(),
+);
+assert.equal(firstForecast.nextMark, 1);
+assert.deepEqual(firstForecast.nextDate, new Date(2026, 0, 26, 12));
+const partial = {
+  words: {
+    0: { level: 4, due: +now + 3 * 86400000 },
+    1: { level: 3, due: +now + 4 * 86400000, reached: true },
+    2: { level: 5 },
+  },
+  known: [3],
+  days: {},
+  plan: { months: 12, start: +now },
+};
+const current = pace(partial, 4, day, undefined, now);
+assert.equal(current.months, 12);
+assert.equal(current.remaining, 2);
+assert.equal(forecast(partial, current, now).active, 3);
+assert.equal(forecast(partial, current, now).days, 18);
+assert.equal(forecast(partial, current, now).lastNew, null);
+const late = {
+  days: {},
+  words: {},
+  plan: { start: +new Date(2025, 0, 1), months: 6 },
+};
+const slipped = forecast(late, pace(late, 2000, day, undefined, now), now);
+assert.equal(slipped.days, 33 + 25);
+assert.ok(slipped.delay > 0);
+const done = { days: {}, words: { 0: { level: 5 } } };
+assert.equal(
+  forecast(done, pace(done, 1, day, undefined, now), now).estimated,
+  null,
+);

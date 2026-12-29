@@ -1,4 +1,5 @@
 export const intervals = [10 / 1440, 1, 3, 7, 14, 30, 60, 120];
+export const defaultMonths = 6;
 export const plans = [36, 24, 12, 6, 3, 2];
 export const names = [
   "Relaxed",
@@ -34,7 +35,7 @@ export function pace(
   state,
   size,
   day,
-  months = state.plan?.months ?? 12,
+  months = state.plan?.months ?? defaultMonths,
   now = new Date(),
 ) {
   const start =
@@ -60,7 +61,7 @@ export function pace(
     }
     if (skip.has(i)) continue;
     if (w?.level >= 5) mastered++;
-    if (!w?.reached && !(w?.level >= 5)) remaining++;
+    if (!(w?.level >= 5)) remaining++;
     if (!w) unseen++;
     else if (w.first !== day && w.due <= now.getTime() && !answered.has(i))
       reviews.push(i);
@@ -93,6 +94,79 @@ export function pace(
     total: quota + reviewed + reviews.length,
   };
 }
+// Project the introduction quota as it will be recalculated each morning.
+// Existing cards use their own due dates, including any recent lapses.
+export function forecast(state, p, now = new Date()) {
+  const today = calendarDay(now);
+  const dateAt = (offset) =>
+    new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12);
+  const start =
+    state.plan?.months === p.months ? new Date(state.plan.start) : now;
+  const elapsed = Math.max(0, today - calendarDay(start));
+  const skip = new Set(state.known);
+  const events = new Map();
+  function add(day, count) {
+    if (count) events.set(day, (events.get(day) || 0) + count);
+  }
+  let recent = 0;
+  const priorDays = new Set();
+  for (let i = 1; i <= 7; i++) {
+    const d = dateAt(-i);
+    priorDays.add([d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"));
+  }
+  for (const [id, w] of Object.entries(state.words)) {
+    if (priorDays.has(w.first)) recent++;
+    if (skip.has(+id) || w.level >= 5) continue;
+    const due = new Date(w.due);
+    const wait = Number.isFinite(+due)
+      ? Math.max(0, calendarDay(due) - today)
+      : 0;
+    // The next due success advances one level. Only later gaps remain.
+    add(
+      wait + intervals.slice((w.level ?? 0) + 1, 5).reduce((a, b) => a + b, 0),
+      1,
+    );
+  }
+  let left = p.unseen,
+    offset = 0;
+  while (left > 0) {
+    const count =
+      offset === 0
+        ? p.fresh
+        : Math.min(
+            60,
+            Math.ceil(left / Math.max(1, p.days - reserve + 1 - offset)),
+          );
+    add(offset + reserve, count);
+    left -= count;
+    offset++;
+  }
+  const active = p.mastered + p.remaining;
+  const nextMark = [1, 10, 25, 50, 100, 250, 500, 1000, 1500].find(
+    (n) => n > p.mastered && n < active,
+  );
+  let nextDate,
+    days = 0,
+    passed = p.mastered;
+  for (const [when, count] of [...events].sort((a, b) => a[0] - b[0])) {
+    passed += count;
+    if (!nextDate && passed >= nextMark) nextDate = dateAt(when);
+    days = when;
+  }
+  return {
+    active,
+    days,
+    estimated: p.remaining ? dateAt(days) : null,
+    nextMark,
+    nextDate,
+    lastNew: p.unseen ? dateAt(offset - 1) : null,
+    dayNumber: elapsed + 1,
+    started: !!state.plan,
+    recent: elapsed >= 7 ? recent : null,
+    delay: p.remaining ? Math.max(0, days - p.days) : 0,
+  };
+}
+
 export const milestones = [
   10,
   25,
