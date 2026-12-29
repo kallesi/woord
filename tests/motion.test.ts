@@ -39,6 +39,47 @@ try {
     await page.waitForTimeout(350);
     assert.equal(await sheet.isVisible(), distance === 20);
   }
+  const cdp = await page.context().newCDPSession(page);
+  async function pull(y: number, distance: number) {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x: 170, y }],
+    });
+    for (let i = 1; i <= 5; i++)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: 170, y: y + (distance * i) / 5 }],
+      });
+    await page.waitForTimeout(35);
+  }
+  async function release() {
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchEnd",
+      touchPoints: [],
+    });
+    await page.waitForTimeout(450);
+  }
+  const main = page.locator("main");
+  for (const direction of [1, -1]) {
+    await page.evaluate(
+      (d) => scrollTo(0, d === 1 ? 0 : document.documentElement.scrollHeight),
+      direction,
+    );
+    const origin = (await main.boundingBox())!.y;
+    await pull(400, 110 * direction);
+    const movement = ((await main.boundingBox())!.y - origin) * direction;
+    assert.ok(movement > 10 && movement < 60, "elastic pull " + movement);
+    await release();
+    assert.ok(Math.abs((await main.boundingBox())!.y - origin) < 1);
+    assert.deepEqual(await header.boundingBox(), before);
+  }
+  await tap("settings");
+  await page.waitForTimeout(350);
+  const position = (await sheet.boundingBox())!.y;
+  await pull(position + 130, 125);
+  assert.ok((await sheet.boundingBox())!.y > position + 95, "body pull");
+  await release();
+  assert.equal(await sheet.isVisible(), false);
   await page.emulateMedia({ reducedMotion: "reduce" });
   await tap("p1");
   await tap("settings");
