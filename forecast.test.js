@@ -91,3 +91,43 @@ assert.equal(
   forecast(done, pace(done, 1, day, undefined, now), now).estimated,
   null,
 );
+
+// A mixed deck with two introduction days remaining. A fixed target allocates
+// fewer words on long-word days, while every mastery still counts as one.
+const { effort, effortLabel, introductions, budgets } =
+  await import("./effort.ts");
+assert.equal(effortLabel(effort("water")), "1×");
+assert.equal(effortLabel(effort("bedankt")), "1.1×");
+assert.equal(effort("geïnteresseerd"), effort("gei\u0308nteresseerd"));
+assert.equal(effortLabel(effort("verantwoordelijk")), "1.5×");
+const mixed = {
+  order: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
+  weights: [30, 30, 30, 30, 20, 20, 20, 20, 20, 20],
+};
+const target = {
+  days: {},
+  words: {},
+  plan: { months: 2, start: +new Date(2025, 10, 27, 12) },
+};
+const weighted = (record, work = mixed) => pace(record, 10, day, 2, now, work);
+const heavy = weighted(target);
+assert.equal(heavy.days, 26);
+assert.equal(heavy.quota, 4);
+assert.equal(
+  weighted(target, { ...mixed, order: mixed.order.toReversed() }).quota,
+  6,
+);
+assert.equal(forecast(target, heavy, now).days, 26);
+const after = {
+  ...target,
+  days: { [day]: [0] },
+  words: { 0: { first: day, level: 1, due: +now + 86400000 } },
+};
+assert.equal(weighted(after).quota, 4);
+assert.equal(weighted(after).fresh, 3);
+assert.equal(forecast(after, weighted(after), now).days, 26);
+assert.equal(weighted({ ...target, known: [0, 1, 2, 3] }).quota, 3);
+assert.equal(
+  introductions(budgets([...Array(60).fill(30), ...Array(60).fill(20)]), 0, 2),
+  60,
+);

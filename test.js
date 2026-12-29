@@ -206,6 +206,7 @@ await click("p1");
 await p.fill("input", "slim");
 await p.locator(".detail").first().click();
 assert.match(await p.innerText("dialog"), /slank/);
+assert.match(await p.innerText("dialog"), /Study effort · 1×/);
 await click("close");
 await p.fill("input", "test");
 await p.keyboard.press("Control+a");

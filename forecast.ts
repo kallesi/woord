@@ -1,4 +1,5 @@
 import type { Progress } from "./model.ts";
+import { budgets, introductions, unit, type Workload } from "./effort.ts";
 export const intervals = [10 / 1440, 1, 3, 7, 14, 30, 60, 120];
 export const defaultMonths = 6;
 export const plans = [36, 24, 12, 6, 3, 2];
@@ -38,6 +39,7 @@ export function pace(
   day: string,
   months = state.plan?.months ?? defaultMonths,
   now = new Date(),
+  workload?: Workload,
 ) {
   const start =
     state.plan?.months === months ? new Date(state.plan.start) : now;
@@ -67,9 +69,22 @@ export function pace(
     else if (w.first !== day && w.due <= now.getTime() && !answered.has(i))
       reviews.push(i);
   }
-  const daily = Math.ceil((unseen + learned) / Math.max(1, days - reserve + 1));
-  // Don't turn missed days into a single overwhelming catch-up session.
-  const quota = Math.min(60, daily);
+  // Keep introductions already answered today at the front. Each normal
+  // answer moves one item across this boundary without moving the goal.
+  const today = new Set(
+    [...answered].filter((i) => state.words[i]?.first === day),
+  );
+  const upcoming: number[] = [];
+  for (const id of workload?.order ??
+    Array.from({ length: size }, (_, i) => i)) {
+    if (state.words[id]?.first === day) today.add(id);
+    else if (!state.words[id] && !skip.has(id)) upcoming.push(id);
+  }
+  const effortLeft = budgets(
+    [...today, ...upcoming].map((id) => workload?.weights[id] ?? unit),
+  );
+  const slots = days - reserve + 1;
+  const quota = introductions(effortLeft, 0, slots);
   const fresh = Math.min(unseen, Math.max(0, quota - learned));
   const pending = fresh + reviews.length;
   return {
@@ -80,9 +95,11 @@ export function pace(
     unseen,
     reviews,
     quota,
+    effortLeft,
+    upcoming,
     fresh,
     behind:
-      daily > 60 ||
+      unseen + learned > 60 * Math.max(1, slots) ||
       (days < reserve && unseen > 0) ||
       (days < 0 && remaining > 0),
     studied,
@@ -138,9 +155,10 @@ export function forecast(
     const count =
       offset === 0
         ? p.fresh
-        : Math.min(
-            60,
-            Math.ceil(left / Math.max(1, p.days - reserve + 1 - offset)),
+        : introductions(
+            p.effortLeft,
+            p.learned + p.unseen - left,
+            p.days - reserve + 1 - offset,
           );
     add(offset + reserve, count);
     left -= count;

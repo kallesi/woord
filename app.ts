@@ -1,3 +1,4 @@
+import { effort, effortLabel } from "./effort.ts";
 import { question, feedback } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
@@ -147,7 +148,7 @@ const streak = () => {
 };
 function daily(p = plan()) {
   const reviews = reviewOrder(state, deck, p.reviews);
-  const fresh = order.filter((i) => !retired(i) && !rec(i));
+  const fresh = p.upcoming;
   if (!reviews.length && !p.fresh)
     return reviewOrder(state, deck, ids.filter(due)).concat(fresh).slice(0, 10);
   return reviews.concat(fresh.slice(0, p.fresh)).slice(0, 10);
@@ -167,7 +168,9 @@ function week() {
     "</div>"
   );
 }
-const plan = (months?: number) => pace(state, deck.length, day(), months);
+const workload = { order, weights: deck.map(([word]) => effort(word)) };
+const plan = (months?: number) =>
+  pace(state, deck.length, day(), months, new Date(), workload);
 function goal(p = plan()) {
   const reviewText =
     p.reviewed + p.reviews.length
@@ -184,14 +187,14 @@ function compareGoals() {
   const current = plan();
   popup(
     "Study intensity",
-    "<p>Choose your target. Each option shows today’s new-word goal and target date. Reviews are extra.</p>" +
+    "<p>Choose your target. Longer words take more of today’s study budget. Reviews are extra.</p>" +
       plans
         .map((m, i) => {
           const p = plan(m),
             selected = current.months === m;
           return btn(
             "set" + m,
-            `<div><b>${duration(m)}</b> · ${names[i]} ${selected ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new/day" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
+            `<div><b>${duration(m)}</b> · ${names[i]} ${selected ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new today" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
             "plan" + (selected ? " chosen" : ""),
           );
         })
@@ -226,6 +229,7 @@ function timeline() {
  <p>${p.remaining.toLocaleString("en-US")} words left to master. ${deck.length - f.active ? deck.length - f.active + " set aside by placement." : ""}</p>
  <details class="estimate-help"><summary>How the dates are calculated</summary>
  <p>The estimate assumes you finish each day’s new words and answer scheduled reviews correctly when due. It uses each word’s current level and next review date.</p>
+ <p>Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.</p>
  <p>A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.</p></details>
  ${btn("goal", "Change study intensity", "primary")}`,
   );
@@ -1138,6 +1142,7 @@ document.onclick = (e) => {
         "</b>" +
         hear(n) +
         "</div>" +
+        `<details class="estimate-help"><summary>Study effort · ${effortLabel(workload.weights[n])}</summary><p>Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.</p></details>` +
         example(n) +
         (family[n]
           ? "<h4>Related verb forms</h4>" +

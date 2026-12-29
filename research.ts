@@ -88,6 +88,7 @@ ${studies
 <h4>Your study plan</h4>
 <details><summary>How scoring and reviews work</summary>
 <p><b>Mastery.</b> Five successful scheduled answers, including the first, earn mastery. Correct guesses hold your level. A miss resets it and schedules a review after ten minutes. Immediate retries give no extra credit. You score your own flashcards.</p>
+<p><b>Study effort.</b> Woord budgets 5% more time per letter beyond five, up to 1.5×. For example, <i>water</i> counts as 1× and <i>bedankt</i> as 1.1×. This rule estimates the work of introducing each word. Your answers determine mastery.</p>
 <p><b>Smart reviews.</b> The usual gaps are 1, 3, 7, 14, 30, 60 and 120 days. After 20 answers spaced at least ten minutes from the previous attempt on each word, your device uses your answer history to prioritize words you’re likely to forget.</p>
 <p><b>30-day recall.</b> Each word contributes its latest due typed answer after mastery and a gap of 30 days or more. Marked guesses and misses count as unsuccessful. Prompts can include a first letter or a sentence.</p>
 <p><b>Progress.</b> Inflections such as <i>ben</i> and <i>zijn</i> count separately. Placement skips stay separate from mastery. Recall milestones count each word once, on a first-try success without a marked guess.</p></details>
