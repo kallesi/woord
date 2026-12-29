@@ -72,54 +72,16 @@ try {
   await page.reload();
   const raw = () => page.evaluate(() => localStorage.getItem("woord-v1"));
   const original = await raw();
-  let signIns = 0,
-    checks = 0,
-    snapshot = "";
-  await page.route("https://accounts.google.com/gsi/client", (route) => {
-    signIns++;
-    return route.fulfill({
-      contentType: "application/javascript",
-      body: `window.google={accounts:{oauth2:{initTokenClient(o){return {requestAccessToken(){o.callback({access_token:"mock-update-token",expires_in:3600})}}}}}}`,
-    });
-  });
-  await page.route("https://www.googleapis.com/**", (route) => {
-    const req = route.request();
-    assert.equal(req.headers().authorization, "Bearer mock-update-token");
-    if (req.url().includes("/about?")) {
-      checks++;
-      return route.fulfill({ json: { user: { permissionId: "account" } } });
-    }
-    if (req.method() === "POST") {
-      snapshot = req.postData()!.split("\r\n")[7];
-      return route.fulfill({ json: { id: "file" } });
-    }
-    if (req.url().includes("alt=media"))
-      return route.fulfill({ body: snapshot });
-    return route.fulfill({
-      json: {
-        files: snapshot
-          ? [{ id: "file", version: "1", name: "woord-sync-v1-device" }]
-          : [],
-      },
-    });
-  });
   for (const n of [1, 2]) {
     await page.waitForSelector(".hero");
     await page.waitForLoadState("load");
     await page.waitForFunction(
       () => navigator.serviceWorker.controller?.state === "activated",
     );
-    if (n === 2) {
-      await page.click('[data-a="settings"]');
-      await page.click('dialog [data-a="drive"]');
-      await page.fill("#drive-id", "123-demo.apps.googleusercontent.com");
-      await page.getByText("Sign in with Google", { exact: true }).click();
-      await page
-        .locator(".drive-state")
-        .filter({ hasText: "Synced" })
-        .waitFor();
-      await page.click('[data-a="close"]');
-    }
+    await page.evaluate(() => {
+      localStorage.setItem("woord-drive-v1", "obsolete");
+      sessionStorage.setItem("woord-update-ticket", "obsolete");
+    });
     version = n;
     await page.click('[data-a="settings"]');
     await Promise.all([
@@ -128,6 +90,13 @@ try {
     ]);
     await page.waitForSelector(".tracker");
     assert.equal(await raw(), original);
+    assert.ok(
+      await page.evaluate(
+        () =>
+          !localStorage.getItem("woord-drive-v1") &&
+          !sessionStorage.getItem("woord-update-ticket"),
+      ),
+    );
     assert.match(
       await page.innerText(".tracker"),
       /New words studied\s*1 \/ 10/,
@@ -139,22 +108,6 @@ try {
       null,
     );
   }
-  await page.click('[data-a="settings"]');
-  await page
-    .locator("[data-drive-state]")
-    .filter({ hasText: "Synced" })
-    .waitFor({ timeout: 6000 });
-  assert.equal(checks, 2);
-  assert.equal(signIns, 1);
-  assert.ok(
-    await page.evaluate(
-      () =>
-        !sessionStorage.getItem("woord-update-ticket") &&
-        !JSON.stringify({ ...localStorage, ...sessionStorage }).includes(
-          "mock-update-token",
-        ),
-    ),
-  );
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForSelector(".hero");

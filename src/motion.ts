@@ -107,7 +107,7 @@ export function draggableSheet(sheet: HTMLDialogElement) {
 
   // Observe only gestures starting at a scroll boundary. Leave momentum scrolling
   // and horizontal swipes to the browser, including the word bank filters.
-  const main = document.querySelector("main")!;
+
   document.addEventListener(
     "touchstart",
     (e) => {
@@ -118,6 +118,7 @@ export function draggableSheet(sheet: HTMLDialogElement) {
         target.closest(".sheet-title,input,textarea,select,.filters,form")
       )
         return;
+      const main = document.querySelector("main")!;
       const panel = sheet.open;
       if (
         panel

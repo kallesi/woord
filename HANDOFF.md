@@ -9,7 +9,7 @@
 
 ## Learner continuity
 
-The current site is https://kallesi.github.io/woord/. Transferring a repository can change its Pages address. A redirect cannot transfer browser storage. Before changing origins, keep the old installation available for export and tell learners to save a JSON backup outside the app. Restore it in the new installation. A native app also has its own storage. For [optional Drive sync](DRIVE.md), each user controls their own OAuth project. A change of origin requires adding the new authorized JavaScript origin to that project.
+The current site is https://kallesi.github.io/woord/. Transferring a repository can change its Pages address. A redirect cannot transfer browser storage. Before changing origins, keep the old installation available for export and tell learners to save a JSON backup outside the app. Restore it in the new installation. A native app also has its own storage.
 
 The Dutch record uses `woord-v1` and the external JSON format uses version 2. Word IDs are positions in `data/deck.json`. Preserve the positions and the matching audio offsets. The lesson order lives separately in `src/course.ts`. The repository contains course materials and code. There is no central learner database to deliver.
 

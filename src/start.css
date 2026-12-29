@@ -44,101 +44,16 @@ main.welcome {
   max-width: 310px;
   margin: 12px auto 0;
 }
-.start-actions,
-.drive-panel {
+.start-actions {
   display: grid;
   gap: 10px;
 }
-.start-actions button,
-.drive-panel button {
+.start-actions button {
   width: 100%;
   margin: 0;
   min-height: 48px;
 }
-.start-actions small,
-.drive-panel small {
+.start-actions small {
   color: var(--muted);
   font-size: 13px;
-}
-.drive-panel {
-  padding: 8px 2px;
-  min-width: 0;
-  grid-template-columns: minmax(0, 1fr);
-}
-.drive-panel p {
-  margin: 4px 0;
-}
-.drive-panel label {
-  margin: 6px 0 -4px;
-  font-size: 14px;
-  font-weight: 650;
-}
-.drive-panel input {
-  font-size: 16px;
-  min-width: 0;
-}
-.drive-panel details,
-.drive-state {
-  border-radius: 14px;
-  background: var(--wash);
-  padding: 14px;
-}
-.drive-panel summary {
-  font-weight: 650;
-  color: var(--jade);
-  cursor: pointer;
-}
-.drive-panel a {
-  color: var(--jade);
-}
-.drive-panel ol {
-  padding-left: 22px;
-}
-.drive-panel li {
-  margin: 8px 0;
-}
-.drive-panel small {
-  display: block;
-}
-.drive-panel button:not(.primary) {
-  flex-direction: column;
-  border: 1px solid var(--line);
-  gap: 4px;
-}
-.drive-panel button:disabled {
-  opacity: 0.55;
-}
-:root .drive-notice:not([hidden]) {
-  display: flex;
-  width: 100%;
-  margin-bottom: 8px;
-  color: var(--jade);
-  background: var(--wash);
-  font-size: 14px;
-}
-.drive-notice[hidden] {
-  display: none;
-}
-.settings-group [data-drive-state] {
-  padding: 0;
-  text-align: right;
-  max-width: 52%;
-}
-.drive-panel .worker-option {
-  background: var(--wash);
-  color: var(--jade);
-  padding: 13px;
-}
-.drive-panel .worker-option small {
-  margin: 0;
-}
-.drive-panel .worker-summary,
-.drive-panel .drive-state {
-  overflow-wrap: anywhere;
-}
-.drive-panel input {
-  width: 100%;
-}
-.drive-panel h4 {
-  margin: 4px 0;
 }

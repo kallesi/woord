@@ -34,7 +34,8 @@ export function stop() {
   window.speechSynthesis?.cancel();
 }
 export function deviceVoice() {
-  const voices = window.speechSynthesis?.getVoices() ?? [];
+  const voices =
+    window.speechSynthesis?.getVoices().filter((v) => v.localService) ?? [];
   return (
     voices.find((v) => v.lang.replace("_", "-") === voice) ??
     voices.find((v) => v.lang.split(/[-_]/)[0] === course)

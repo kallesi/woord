@@ -1,5 +1,4 @@
-import { Cloud, startedKey } from "./cloud.ts";
-import { welcome, drivePanel } from "./ui/start.ts";
+import { welcome } from "./ui/start.ts";
 import "./start.css";
 import { bindAnswer } from "./typing.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
@@ -52,6 +51,7 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
+import { tabNavigation } from "./tabs.ts";
 import { draggableSheet, reveal } from "./motion.ts";
 
 const $ = <K extends string>(s: K) =>
@@ -60,9 +60,9 @@ const $ = <K extends string>(s: K) =>
         ? HTMLElementTagNameMap[K]
         : HTMLElement
     >(s)!,
-  main = $("main"),
   head = $("header"),
   modal = $("dialog");
+let main = $("main");
 const btn = (a: string, t: string, c = "", label = "") =>
   `<button data-a="${a}" class="${c}" ${label ? 'aria-label="' + label + '"' : ""}>${t}</button>`;
 const target = icon("book-open");
@@ -88,8 +88,15 @@ function toast(s: string) {
 const progressStore = openProgress(key, deck.length);
 state = progressStore.data;
 let blocked = progressStore.issue;
+const startedKey = "woord-started";
+// Retire the old connection locally. No network request is needed to upgrade.
+try {
+  localStorage.removeItem("woord-drive-v1");
+} catch {}
+try {
+  sessionStorage.removeItem("woord-update-ticket");
+} catch {}
 let starting = false;
-const driveOpen = () => modal.open && !!modal.querySelector(".drive-panel");
 function enterApp() {
   try {
     localStorage.setItem(startedKey, "1");
@@ -101,60 +108,6 @@ function enterApp() {
     render();
     reveal(main);
     window.scrollTo(0, 0);
-  }
-}
-const cloud = new Cloud({
-  size: deck.length,
-  read: () => state,
-  current: () => {
-    if (blocked) throw Error();
-    progressStore.current();
-  },
-  studying: () => !!round || !!game || (modal.open && !driveOpen()),
-  apply: (data) => {
-    progressStore.save(data);
-    state = data;
-    render();
-    toast("Progress updated from Drive");
-  },
-  connected: enterApp,
-  changed: () => {
-    driveNotice();
-    if (driveOpen()) showDrive();
-    const status = modal.querySelector("[data-drive-state]");
-    if (status) status.textContent = cloud.status;
-    if (cloud.conflict && !driveOpen() && !cloud.busy)
-      toast("Drive sync needs your choice in Settings.");
-  },
-});
-function driveNotice() {
-  const banner = main.querySelector<HTMLButtonElement>(".drive-notice");
-  if (!banner) return;
-  const label = cloud.conflict
-    ? "Resolve sync conflict"
-    : !cloud.authorized && !cloud.automatic
-      ? "Resume Drive sync"
-      : cloud.status.startsWith("Sync paused")
-        ? "Check Drive sync"
-        : "";
-  banner.hidden = !cloud.config || !label || (cloud.busy && !cloud.authorized);
-  banner.textContent = label;
-}
-function showDrive() {
-  const open = driveOpen();
-  modal.setAttribute("aria-label", "Google Drive sync");
-  mount(
-    html`<div class="row sheet-title">
-        <h3 tabindex="-1" autofocus>Google Drive sync</h3>
-        <button data-a="close" aria-label="Close">${glyph("x")}</button>
-      </div>
-      ${drivePanel(cloud, state)}`,
-    modal,
-  );
-  if (!open) {
-    modal.showModal();
-    modal.scrollTop = 0;
-    modal.querySelector("h3")!.focus({ preventScroll: true });
   }
 }
 function warn(message: string) {
@@ -170,7 +123,6 @@ function warn(message: string) {
 function save() {
   try {
     progressStore.save(state);
-    cloud.schedule();
   } catch {
     warn("Progress could not be saved. Save a backup before closing.");
   }
@@ -348,8 +300,7 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return html`<button hidden class="drive-notice" data-a="drive"></button
-    >${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
+  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
     ${fragment(garden(p.studied, p.mastered))}
     <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
     <div class="row lower">
@@ -507,7 +458,7 @@ const hear = (i: number) =>
 let limit = 60;
 const filtered = () => filterWords(state, filter, q);
 function results() {
-  mount(rows(state, filtered(), limit, filter), $("article"));
+  mount(rows(state, filtered(), limit, filter), main.querySelector("article")!);
 }
 function search(value: string) {
   q = value;
@@ -515,27 +466,49 @@ function search(value: string) {
   results();
 }
 let renderedDay: string;
-function render() {
+function render(animateFilter = false) {
   renderedDay = day();
   if (starting) {
     head.hidden = true;
     main.className = "welcome";
-    mount(welcome(), main);
+    mount(welcome(restore), main);
     return;
   }
   mount(navigation(page, streak()), head);
+  renderPage(main, page, animateFilter);
+}
+function renderPage(target: HTMLElement, index: number, animateFilter = false) {
   mount(
-    page === 0 ? home() : page === 1 ? bank(filter, q, search) : progress(),
-    main,
+    index === 0 ? home() : index === 1 ? bank(filter, q, search) : progress(),
+    target,
   );
-  driveNotice();
-  if (page === 1) {
-    const chip = $(".filters .active");
-    $(".filters").scrollLeft =
-      chip.offsetLeft - $(".filters").clientWidth / 2 + chip.offsetWidth / 2;
-    results();
+  if (index === 1) {
+    const chips = target.querySelector<HTMLElement>(".filters")!;
+    const chip = chips.querySelector<HTMLElement>(".active")!;
+    chips.scrollTo({
+      left: chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2,
+      behavior:
+        animateFilter &&
+        matchMedia("(prefers-reduced-motion:no-preference)").matches
+          ? "smooth"
+          : "instant",
+    });
+    mount(
+      rows(state, filtered(), limit, filter),
+      target.querySelector("article")!,
+    );
   }
 }
+const navigate = tabNavigation(
+  () => (starting || round || game || modal.open ? -1 : page),
+  renderPage,
+  (target, index) => {
+    page = index;
+    main = target;
+    renderedDay = day();
+    mount(navigation(page, streak()), head);
+  },
+);
 const shuffle = (a: number[]) => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
@@ -837,12 +810,6 @@ function answer(ok: boolean) {
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
 draggableSheet(modal);
-modal.addEventListener("close", () => {
-  if (cloud.setup) {
-    if (cloud.busy) cloud.cancelLogin();
-    cloud.toggleSetup();
-  }
-});
 modal.addEventListener("click", (e) => {
   if (e.target !== modal) return;
   const r = modal.getBoundingClientRect();
@@ -927,14 +894,6 @@ function settings() {
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
       btn("shareFile", "Save a backup" + icon("download")) +
       btn("import", "Restore a backup" + icon("upload")) +
-      (native
-        ? ""
-        : btn(
-            "drive",
-            "Google Drive sync<small data-drive-state>" +
-              cloud.status +
-              "</small>",
-          )) +
       btn("recovery", "Find missing progress" + icon("search")) +
       btn("backupHelp", "How backups work" + icon("info")) +
       '<input hidden type=file accept=".json,application/json">' +
@@ -1031,7 +990,7 @@ function restoreData(data: Progress) {
     "Restore progress?",
     `<p>This file contains <b>${Object.keys(data.words).length} words studied</b> and ${data.known?.length || 0} set aside. Restoring replaces the current learning record on this device.</p>` +
       btn("restoreNow", "Replace progress", "primary") +
-      btn("settings", "Cancel"),
+      btn(starting ? "close" : "settings", "Cancel"),
   );
   modal.querySelector<HTMLButtonElement>('[data-a="restoreNow"]')!.onclick =
     () => applyRestore(data);
@@ -1043,8 +1002,8 @@ function applyRestore(data: Progress) {
     return fileError("Could not restore progress. Check available storage.");
   }
   state = data;
+  if (starting) enterApp();
   blocked = "";
-  cloud.schedule();
   $("#storage-warning")?.remove();
   modal.close();
   render();
@@ -1055,63 +1014,21 @@ document.onclick = (e) => {
   if (!b) return;
   const a = b.dataset.a || "",
     n = Number(a.match(/\d+$/)?.[0]);
-  if (a === "offline") {
-    if (cloud.busy && !cloud.config) cloud.disconnect();
-    modal.close();
-    enterApp();
-    return;
-  }
-  if (a === "drive") {
-    showDrive();
-    void cloud.prepare();
-    return;
-  }
-  if (a === "personalSetup") return cloud.toggleSetup();
-  if (a === "checkWorker")
-    return cloud.checkWorker(
-      modal.querySelector<HTMLInputElement>("#worker-url")!.value,
-    );
-  if (a === "pairWorker") {
-    if (!cloud.ready) return cloud.prepare();
-    return cloud.connect(cloud.workerClient, undefined, cloud.workerUrl);
-  }
-  if (a === "cancelLogin") return cloud.cancelLogin();
-  if (a === "driveLogin") {
-    if (!cloud.ready) return cloud.prepare();
-    const input = modal.querySelector<HTMLInputElement>("#drive-id")!;
-    const login = cloud.connect(input.value.trim());
-    if (!cloud.busy) input.focus();
-    modal.querySelector(".drive-state")?.scrollIntoView({ block: "nearest" });
-    return login;
-  }
-  if (a === "disconnect") {
-    cloud.disconnect();
-    return settings();
-  }
-  if (a === "syncNow") return cloud.sync();
-  if (cloud.conflict && (a === "keepLocal" || a.startsWith("keepDrive"))) {
-    return cloud.sync({
-      key: cloud.conflict.key,
-      index: a === "keepLocal" ? -1 : n,
-    });
-  }
+  if (a === "offline") return enterApp();
+  if (a === "startRestore") return main.querySelector("input")!.click();
   if (/^p\d/.test(a) || a === "checks") {
-    const previous = page;
     if (a === "checks") {
-      page = 1;
       q = "";
       filter = filters.indexOf("30-day checks");
       limit = 60;
-    } else page = n;
-    render();
-    window.scrollTo(0, 0);
-    if (page !== previous) reveal(main, page - previous);
+    }
+    navigate(a === "checks" ? 1 : n);
   }
   if (/^f\d/.test(a)) {
     const previous = filter;
     filter = n;
     limit = 60;
-    render();
+    render(true);
     if (previous !== filter) reveal($("article"), filter - previous);
   }
   if (a === "guess") {
@@ -1153,7 +1070,7 @@ document.onclick = (e) => {
     } catch {
       return recovery();
     }
-    return update(b, prepareUpdate, (worker) => cloud.stageUpdate(worker));
+    return update(b, prepareUpdate);
   }
   if (a === "placement") {
     const first = ids.find((i) => category(i) < 2);
@@ -1225,7 +1142,6 @@ document.onclick = (e) => {
     );
   if (a === "exit") {
     stop();
-    cloud.schedule(0);
     round = null;
     game = null;
     head.hidden = false;
@@ -1373,7 +1289,7 @@ document.onclick = (e) => {
  <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
  <p>Only choose a destination you trust. Your JSON file is readable and contains your study history. You choose where the file goes.</p>
  <p>To restore, tap <b>Restore a backup</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
- <p>File backups are manual. Optional Google Drive sync keeps your progress up to date while Woord is open and signed in.</p>` +
+ <p>Woord saves progress only on this device. Save a new backup after studying to keep your external copy current.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
   if (a === "garden") return badges();
@@ -1396,7 +1312,7 @@ const recoverable =
   !blocked &&
   !Object.keys(state.words).length &&
   progressStore.candidates().length > 0;
-if (!blocked && !recoverable && !native && !cloud.config) {
+if (!blocked && !recoverable && !native) {
   try {
     starting =
       localStorage.getItem(key) === null && !localStorage.getItem(startedKey);
@@ -1406,7 +1322,6 @@ render();
 
 if (blocked) warn(blocked);
 else if (recoverable) recovery();
-else void cloud.resumeUpdate();
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {

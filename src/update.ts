@@ -1,7 +1,6 @@
 export async function update(
   button: HTMLButtonElement,
   prepare: (stage: boolean) => boolean,
-  stageSession: (worker: ServiceWorker) => Promise<void>,
 ) {
   const message = (text: string) => (button.textContent = text);
   if (!navigator.onLine || !navigator.serviceWorker)
@@ -30,7 +29,6 @@ export async function update(
       worker.addEventListener("statechange", check);
       check();
     });
-    await stageSession(worker);
     if (!prepare(true)) return message("Update paused · Check progress");
     location.reload();
   } catch {

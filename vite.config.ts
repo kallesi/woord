@@ -8,19 +8,6 @@ export default ({ mode }: { mode: string }) => ({
     // The theme must run synchronously before styles paint, even offline.
     {
       name: "woord-early-theme",
-      async generateBundle() {
-        if (mode === "native") return;
-        const { code } = await transformWithOxc(
-          readFileSync("src/update-relay.ts", "utf8"),
-          "update-relay.ts",
-          { lang: "ts" },
-        );
-        this.emitFile({
-          type: "asset",
-          fileName: "update-relay.js",
-          source: code,
-        });
-      },
       async transformIndexHtml(html: string) {
         const { code } = await transformWithOxc(
           readFileSync("src/theme.ts", "utf8"),
@@ -71,7 +58,6 @@ export default ({ mode }: { mode: string }) => ({
             ]),
         },
         workbox: {
-          importScripts: ["./update-relay.js"],
           globPatterns: [
             "**/*.{html,js,css,svg,png,bin,woff2,txt,webmanifest}",
           ],

@@ -34,6 +34,8 @@ await p.addInitScript(() => {
   };
 });
 await p.goto("http://localhost:4191/");
+assert.equal(await p.locator('[data-a="drive"]').count(), 0);
+await p.locator('[data-a="startRestore"]').waitFor();
 await p.click('[data-a="offline"]');
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
@@ -71,7 +73,12 @@ for (let width of [1280, 768, 320, 390]) {
   await p.screenshot({ path: "test-results/scrolled-" + width + ".png" });
   await p.evaluate(() => window.scrollTo(0, 0));
 }
-const click = (a: string) => p.click('[data-a="' + a + '"]');
+const click = async (a: string) => {
+  await p.click('[data-a="' + a + '"]');
+  // Both panels are mounted during a tab slide. Inspect the settled screen.
+  if (/^p[012]$/.test(a))
+    await p.waitForSelector(".tab-layer", { state: "detached" });
+};
 const state = () => p.evaluate(() => JSON.parse(localStorage["woord-v1"]));
 await p.evaluate(() => navigator.serviceWorker.ready);
 await p.context().setOffline(true);

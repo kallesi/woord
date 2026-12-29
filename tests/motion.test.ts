@@ -59,7 +59,39 @@ try {
     });
     await page.waitForTimeout(450);
   }
+  async function swipe(dx: number, y = 425) {
+    const x = dx > 0 ? 65 : 320;
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [{ x, y }],
+    });
+    for (let i = 1; i <= 8; i++)
+      await cdp.send("Input.dispatchTouchEvent", {
+        type: "touchMove",
+        touchPoints: [{ x: x + (dx * i) / 8, y }],
+      });
+    await page.waitForTimeout(35);
+  }
   const main = page.locator("main");
+  await swipe(-32);
+  await release();
+  assert.ok(await page.locator("nav [data-a=p0].active").count());
+  await swipe(-186);
+  const preview = page.locator("main.tab-layer");
+  assert.equal(await preview.count(), 1);
+  assert.ok((await preview.boundingBox())!.x < 250);
+  await page.screenshot({ path: "test-results/swipe.png" });
+  await release();
+  assert.ok(await page.locator("nav [data-a=p1].active").count());
+  assert.equal(await main.count(), 1);
+  const chips = await page.locator(".filters").boundingBox();
+  await swipe(-180, chips!.y + 15);
+  await release();
+  assert.ok(await page.locator("nav [data-a=p1].active").count());
+  await swipe(182);
+  await release();
+  assert.ok(await page.locator("nav [data-a=p0].active").count());
+  assert.equal(await sheet.isVisible(), false);
   for (const direction of [1, -1]) {
     await page.evaluate(
       (d) => scrollTo(0, d === 1 ? 0 : document.documentElement.scrollHeight),
