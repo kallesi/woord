@@ -1,5 +1,5 @@
 import { readFileSync } from "node:fs";
-import { transformWithOxc } from "vite";
+import { transformWithOxc, type Plugin } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default ({ mode }: { mode: string }) => ({
   build: { outDir: mode === "native" ? "dist-native" : "dist" },
@@ -8,6 +8,19 @@ export default ({ mode }: { mode: string }) => ({
     // The theme must run synchronously before styles paint, even offline.
     {
       name: "woord-early-theme",
+      async generateBundle() {
+        if (mode === "native") return;
+        const { code } = await transformWithOxc(
+          readFileSync("src/update-relay.ts", "utf8"),
+          "update-relay.ts",
+          { lang: "ts" },
+        );
+        this.emitFile({
+          type: "asset",
+          fileName: "update-relay.js",
+          source: code,
+        });
+      },
       async transformIndexHtml(html: string) {
         const { code } = await transformWithOxc(
           readFileSync("src/theme.ts", "utf8"),
@@ -19,7 +32,7 @@ export default ({ mode }: { mode: string }) => ({
           () => "<script>" + code + "</script>",
         );
       },
-    },
+    } satisfies Plugin,
     mode !== "native" &&
       VitePWA({
         manifest: {
@@ -58,6 +71,7 @@ export default ({ mode }: { mode: string }) => ({
             ]),
         },
         workbox: {
+          importScripts: ["./update-relay.js"],
           globPatterns: [
             "**/*.{html,js,css,svg,png,bin,woff2,txt,webmanifest}",
           ],

@@ -137,7 +137,7 @@ function driveNotice() {
       : cloud.status.startsWith("Sync paused")
         ? "Check Drive sync"
         : "";
-  banner.hidden = !cloud.config || !label;
+  banner.hidden = !cloud.config || !label || (cloud.busy && !cloud.authorized);
   banner.textContent = label;
 }
 function showDrive() {
@@ -1138,7 +1138,7 @@ document.onclick = (e) => {
     } catch {
       return recovery();
     }
-    return update(b, prepareUpdate);
+    return update(b, prepareUpdate, (worker) => cloud.stageUpdate(worker));
   }
   if (a === "placement") {
     const first = ids.find((i) => category(i) < 2);
@@ -1391,6 +1391,7 @@ render();
 
 if (blocked) warn(blocked);
 else if (recoverable) recovery();
+else void cloud.resumeUpdate();
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {

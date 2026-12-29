@@ -104,6 +104,18 @@ interface Entry {
   name: string;
   version: string;
 }
+const ticketKey = "woord-update-ticket";
+function relay(worker: ServiceWorker, message: object): Promise<unknown> {
+  const { port1, port2 } = new MessageChannel();
+  return new Promise((resolve) => {
+    const timeout = setTimeout(() => resolve(null), 1500);
+    port1.onmessage = (e) => {
+      clearTimeout(timeout);
+      resolve(e.data);
+    };
+    worker.postMessage(message, [port2]);
+  }).finally(() => port1.close());
+}
 const prefix = "woord-sync-v1-";
 export class Drive {
   private stop = new AbortController();
@@ -112,6 +124,26 @@ export class Drive {
     private token: string,
     public expires: number,
   ) {}
+  async stage(worker: ServiceWorker, device: string) {
+    const ticket = crypto.randomUUID();
+    const session = { device, token: this.token, expires: this.expires };
+    if (await relay(worker, { type: "woord-stage", ticket, session }))
+      sessionStorage.setItem(ticketKey, ticket);
+  }
+  static async take(device: string) {
+    const ticket = sessionStorage.getItem(ticketKey);
+    if (!ticket) return;
+    sessionStorage.removeItem(ticketKey);
+    const worker = navigator.serviceWorker?.controller;
+    if (!worker) return;
+    const value = (await relay(worker, { type: "woord-take", ticket })) as {
+      device: string;
+      token: string;
+      expires: number;
+    } | null;
+    if (value?.device === device && value.token && value.expires > Date.now())
+      return new Drive(value.token, value.expires);
+  }
   close() {
     this.stop.abort();
     this.token = "";

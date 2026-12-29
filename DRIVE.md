@@ -14,7 +14,7 @@ Woord works offline without an account. Choose **Skip · Offline only** on the f
 
 ## How it works
 
-The browser stores the public OAuth client ID, a Google account identifier, an installation ID and sync metadata under `woord-drive-v1`. The access token stays in page memory. After restarting or when authorization expires, select **Resume Drive sync** and sign in again. There is no Woord server, refresh-token store or background process running after the app closes.
+The browser stores the public OAuth client ID, a Google account identifier, an installation ID and sync metadata under `woord-drive-v1`. The access token stays in memory. During an in-app update, the new service worker holds the current session for a single retrieval within 30 seconds. Only a random one-time ticket enters tab storage. Woord checks the Google account again before syncing. If the worker is stopped or the handoff fails, sign in again. After restarting or when authorization expires, select **Resume Drive sync** and sign in again. There is no Woord server, refresh-token store or background process running after the app closes.
 
 While authorized, Woord checks for changes after saving, after reconnecting, on returning to the app and about once a minute while visible. **Sync now** checks immediately. A download waits during an active lesson. Offline edits stay on the device until the next successful sync. Keep one Woord tab open per installation.
 

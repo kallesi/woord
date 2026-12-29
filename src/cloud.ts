@@ -3,7 +3,7 @@ import {
   DriveError,
   loadIdentity,
   validClient,
-  type Drive,
+  Drive,
 } from "./drive.ts";
 import { exchange, type Choice, type Config, type Conflict } from "./sync.ts";
 import type { Progress } from "./model.ts";
@@ -97,7 +97,24 @@ export class Cloud {
       "Sign-in cancelled. Allow pop-ups for Woord before trying again.",
     );
   }
-  async connect(id: string) {
+  async stageUpdate(worker: ServiceWorker) {
+    if (!this.authorized || !this.config) return;
+    try {
+      await this.drive?.stage(worker, this.config.device);
+    } catch {
+      // Storage restrictions must not prevent a progress-safe update.
+    }
+  }
+  async resumeUpdate() {
+    if (!this.config?.account) return;
+    const version = this.generation;
+    const session = await Drive.take(this.config.device).catch(() => undefined);
+    if (!session) return;
+    if (version !== this.generation || this.busy || this.authorized)
+      return session.close();
+    await this.connect(this.config.client, session);
+  }
+  async connect(id: string, resumed?: Drive) {
     if (this.busy) return;
     if (!validClient(id))
       return this.message(
@@ -108,12 +125,14 @@ export class Cloud {
     const version = ++this.generation;
     this.busy = true;
     this.message(
-      "Finish in the Google window. If it didn’t open, cancel and retry with pop-ups allowed.",
+      resumed
+        ? "Resuming Drive sync…"
+        : "Finish in the Google window. If it didn’t open, cancel and retry with pop-ups allowed.",
     );
     let session: Drive | undefined;
     try {
       this.hooks.current();
-      session = await authorize(id);
+      session = resumed ?? (await authorize(id));
       if (version !== this.generation) return session.close();
       this.message("Connecting to Drive…");
       const account = await session.account();
