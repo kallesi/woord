@@ -26,7 +26,7 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 
 **A course with measurable follow-through.** A two-way placement test lets experienced learners set familiar words aside. Five successful scheduled answers earn mastery. A separate 30-day check records whether the learner can still type the word after a long gap. The [scoring guide](DEVELOPMENT.md#skill-stats) explains the A1–B1 vocabulary benchmarks.
 
-**Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Learners can export their progress and model in one file or opt into [private Google Drive sync](DRIVE.md) with their own OAuth client. The current service needs static hosting and no account infrastructure.
+**Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Learners can export their progress and model in one file or opt into [private Google Drive sync](DRIVE.md) with their own OAuth client. A [personal Cloudflare Worker](worker/README.md) can renew access across restarts. The app itself uses static hosting and requires no Woord account infrastructure.
 
 **A working distribution channel.** The installable web app runs on iPhone and Android. The same TypeScript and Lit codebase produces assets for Capacitor. The repository includes reproducible builds, upgrade tests, course data, pronunciation packs and artwork generation tools. Native signing, device testing and store distribution remain open.
 

@@ -124,3 +124,21 @@ main.welcome {
   text-align: right;
   max-width: 52%;
 }
+.drive-panel .worker-option {
+  background: var(--wash);
+  color: var(--jade);
+  padding: 13px;
+}
+.drive-panel .worker-option small {
+  margin: 0;
+}
+.drive-panel .worker-summary,
+.drive-panel .drive-state {
+  overflow-wrap: anywhere;
+}
+.drive-panel input {
+  width: 100%;
+}
+.drive-panel h4 {
+  margin: 4px 0;
+}

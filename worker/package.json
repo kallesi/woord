@@ -1,0 +1,24 @@
+{
+  "name": "woord-drive",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "cloudflare": {
+    "bindings": {
+      "GOOGLE_CLIENT_ID": {
+        "description": "Your Web application client ID from [Google Cloud](https://console.cloud.google.com/auth/clients)."
+      },
+      "GOOGLE_CLIENT_SECRET": {
+        "description": "The matching Google OAuth client secret. Enter it only in Cloudflare."
+      },
+      "OWNER_EMAIL": {
+        "description": "The primary Google email address allowed to pair with this Worker."
+      }
+    }
+  }
+}

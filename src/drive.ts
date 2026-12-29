@@ -7,6 +7,14 @@ export const validClient = (id: string) =>
 export class DriveError extends Error {}
 type Token = { access_token: string; expires_in: number; error?: string };
 interface Identity {
+  initCodeClient(options: {
+    client_id: string;
+    scope: string;
+    ux_mode: "popup";
+    include_granted_scopes: boolean;
+    callback: (value: { code?: string; error?: string }) => void;
+    error_callback: (error: { type: string }) => void;
+  }): { requestCode(): void };
   initTokenClient(options: {
     client_id: string;
     scope: string;
@@ -49,8 +57,10 @@ export function loadIdentity() {
     document.head.append(script);
   }));
 }
-export function authorize(client: string) {
-  return new Promise<Drive>((resolve, reject) => {
+export function authorize(client: string): Promise<Drive>;
+export function authorize(client: string, code: true): Promise<string>;
+export function authorize(client: string, code = false) {
+  return new Promise<Drive | string>((resolve, reject) => {
     let settled = false;
     const timeout = window.setTimeout(() => fail("timeout"), 120000);
     function fail(type?: string) {
@@ -76,6 +86,25 @@ export function authorize(client: string) {
     const google = window.google?.accounts?.oauth2;
     if (!google || !validClient(client)) return fail();
     try {
+      if (code) {
+        google
+          .initCodeClient({
+            client_id: client,
+            scope: "openid email " + scope,
+            ux_mode: "popup",
+            include_granted_scopes: false,
+            error_callback: (e) => fail(e?.type),
+            callback: (value) => {
+              if (settled) return;
+              if (value.error || !value.code) return fail(value.error);
+              settled = true;
+              clearTimeout(timeout);
+              resolve(value.code);
+            },
+          })
+          .requestCode();
+        return;
+      }
       google
         .initTokenClient({
           client_id: client,
@@ -120,10 +149,12 @@ const prefix = "woord-sync-v1-";
 export class Drive {
   private stop = new AbortController();
   private cache = new Map<string, { version: string; text: string }>();
-  constructor(
-    private token: string,
-    public expires: number,
-  ) {}
+  private token: string;
+  expires: number;
+  constructor(token: string, expires: number) {
+    this.token = token;
+    this.expires = expires;
+  }
   async stage(worker: ServiceWorker, device: string) {
     const ticket = crypto.randomUUID();
     const session = { device, token: this.token, expires: this.expires };

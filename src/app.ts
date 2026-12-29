@@ -132,7 +132,7 @@ function driveNotice() {
   if (!banner) return;
   const label = cloud.conflict
     ? "Resolve sync conflict"
-    : !cloud.authorized
+    : !cloud.authorized && !cloud.automatic
       ? "Resume Drive sync"
       : cloud.status.startsWith("Sync paused")
         ? "Check Drive sync"
@@ -837,6 +837,12 @@ function answer(ok: boolean) {
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
 draggableSheet(modal);
+modal.addEventListener("close", () => {
+  if (cloud.setup) {
+    if (cloud.busy) cloud.cancelLogin();
+    cloud.toggleSetup();
+  }
+});
 modal.addEventListener("click", (e) => {
   if (e.target !== modal) return;
   const r = modal.getBoundingClientRect();
@@ -1059,6 +1065,15 @@ document.onclick = (e) => {
     showDrive();
     void cloud.prepare();
     return;
+  }
+  if (a === "personalSetup") return cloud.toggleSetup();
+  if (a === "checkWorker")
+    return cloud.checkWorker(
+      modal.querySelector<HTMLInputElement>("#worker-url")!.value,
+    );
+  if (a === "pairWorker") {
+    if (!cloud.ready) return cloud.prepare();
+    return cloud.connect(cloud.workerClient, undefined, cloud.workerUrl);
   }
   if (a === "cancelLogin") return cloud.cancelLogin();
   if (a === "driveLogin") {

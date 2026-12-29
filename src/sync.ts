@@ -19,6 +19,8 @@ export interface Config {
   client: string;
   device: string;
   account?: string;
+  workerUrl?: string;
+  pairing?: import("./personal.ts").Pairing;
   base?: Checkpoint;
   last?: number;
 }

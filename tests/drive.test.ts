@@ -25,7 +25,10 @@ async function open() {
     loads++;
     return route.fulfill({
       contentType: "application/javascript",
-      body: `window.google={accounts:{oauth2:{initTokenClient(options){
+      body: `window.google={accounts:{oauth2:{initCodeClient(options){
+ if(!options.scope.includes("drive.appdata")||options.client_id!=="${client}")throw Error()
+ return {requestCode(){options.callback({code:"mock-code"})}}
+ },initTokenClient(options){
  if(options.scope!=="https://www.googleapis.com/auth/drive.appdata" || options.client_id!=="${client}" || options.include_granted_scopes)throw Error()
  return {requestAccessToken(){
  if(window.popup==="blocked")return options.error_callback({type:"popup_failed_to_open"})
@@ -221,9 +224,60 @@ try {
     null,
   );
   assert.deepEqual(await stars(a), [0, 1, 3]);
+  let renewals = 0,
+    disconnected = false;
+  await a.route("https://personal.example.workers.dev/**", async (route) => {
+    const action = new URL(route.request().url()).pathname;
+    const body = route.request().postDataJSON();
+    if (action === "/config")
+      return route.fulfill({ json: { client, version: 1 } });
+    if (action === "/pair") assert.deepEqual(body, { code: "mock-code" });
+    else assert.deepEqual(body, { handle: "a".repeat(72) });
+    if (action === "/renew") renewals++;
+    if (action === "/disconnect") disconnected = true;
+    return route.fulfill({
+      json: {
+        access: "test-access-token",
+        seconds: 3600,
+        handle: "a".repeat(72),
+      },
+    });
+  });
+  files.clear();
+  await a.locator('dialog [data-a="drive"]').click();
+  await click(a, "personalSetup");
+  await a.screenshot({
+    path: "test-results/personal.png",
+    animations: "disabled",
+  });
+  await a.fill("#worker-url", "personal.example.workers.dev");
+  await click(a, "checkWorker");
+  await click(a, "pairWorker");
+  await synced(a);
+  const scripts = loads;
+  await a.reload();
+  await click(a, "settings");
+  await a.locator("[data-drive-state]").filter({ hasText: "Synced" }).waitFor();
+  assert.equal(renewals, 1);
+  assert.equal(loads, scripts);
+  await a.locator('dialog [data-a="drive"]').click();
+  await synced(a);
+  // Advance past Google's access-token lifetime without closing the app.
+  await a.evaluate(() => {
+    const now = Date.now;
+    Date.now = () => now() + 3700000;
+  });
+  await click(a, "syncNow");
+  await synced(a);
+  assert.equal(renewals, 2);
+  assert.equal(loads, scripts);
+  assert.deepEqual(await stars(a), [0, 1, 3]);
+  await click(a, "disconnect");
+  await a.waitForTimeout(200);
+  assert.ok(disconnected);
   assert.deepEqual(errors, []);
   console.log(
-    "First run, offline skip, two-way Drive sync, conflict, reconnect and disconnect passed",
+    "First run, offline skip, two-way Drive sync, conflicts, automatic reopen, expiry and disconnect passed",
   );
 } finally {
   await browser.close();
