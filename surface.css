@@ -1,0 +1,47 @@
+/* Keep long presses on lesson content from opening iOS selection controls. */
+body,
+body * {
+  -webkit-touch-callout: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+body :is(input, textarea, [contenteditable="true"]) {
+  -webkit-touch-callout: default;
+  -webkit-user-select: text;
+  user-select: text;
+}
+
+html,
+body {
+  overscroll-behavior: none;
+  touch-action: pan-x pan-y;
+  -webkit-tap-highlight-color: transparent;
+}
+img,
+a {
+  -webkit-user-drag: none;
+}
+:focus:not(:focus-visible),
+.sheet-title h3:focus {
+  outline: none;
+}
+:focus-visible {
+  outline: 2px solid var(--seal, #be3524);
+  outline-offset: 3px;
+}
+@media (pointer: coarse) {
+  input,
+  select,
+  textarea {
+    font-size: max(16px, 1rem);
+  }
+  dialog,
+  .filters {
+    scrollbar-width: none;
+  }
+  dialog::-webkit-scrollbar,
+  .filters::-webkit-scrollbar {
+    display: none;
+  }
+}
