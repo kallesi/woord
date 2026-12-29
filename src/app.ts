@@ -560,9 +560,12 @@ const counts = new Map<string, number>();
 for (const cue of cues) counts.set(cue, (counts.get(cue) ?? 0) + 1);
 const uniqueCue = new Set(ids.filter((i) => counts.get(cues[i]) === 1));
 function skillPractice(skill: "context" | "listening", band?: Band) {
+  // Quick practice reviews studied words. Explicit band checks can sample new ones.
   const pool = (band ? sets[band] : bands.flatMap((b) => sets[b])).filter(
-    (i) => !retired(i),
+    (i) => !retired(i) && (band !== undefined || rec(i)?.count > 0),
   );
+  if (!pool.length && !band)
+    return toast("Study words in a daily lesson to unlock sentence practice.");
   if (!pool.length)
     return toast(
       "These words are set aside. Restore them in Word bank to practice.",
