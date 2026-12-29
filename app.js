@@ -1,7 +1,15 @@
-import examples from "./examples.json";
+import { course, language } from "./course.js";
+import esDeck from "./spanish.json";
+import esExamples from "./spanish-examples.json";
+const deck = course === "es" ? esDeck : nlDeck;
+const examples = course === "es" ? esExamples : nlExamples;
+import { observe, reviewOrder, validModel, threshold } from "./memory.js";
+import { preload, play, stop } from "./playback.js";
+import { update } from "./update.js";
+import nlExamples from "./examples.json";
 import "@fontsource-variable/nunito";
 import "./style.css";
-import deck from "./deck.json";
+import nlDeck from "./deck.json";
 import {
   createIcons,
   House,
@@ -74,7 +82,7 @@ const draw = (s) => '<svg class="art" viewBox="0 0 100 100">' + s + "</svg>";
 const target = draw(
   '<circle cx="46" cy="55" r="41" fill="#f35a32"/><circle cx="46" cy="55" r="28" fill="white"/><circle cx="46" cy="55" r="15" fill="#f35a32"/><path d="M46 55L82 18" stroke="#21344c" stroke-width="6" stroke-linecap="round"/><path d="M67 31V16L83 0V15H99L82 31Z" fill="#ffad20"/>',
 );
-const key = "woord-v1",
+const key = course === "es" ? "woord-es-v1" : "woord-v1",
   ids = deck.map((_, i) => i),
   modes = ["Flashcards", "Listening", "Typing"];
 const day = (offset = 0) => {
@@ -106,7 +114,7 @@ function save() {
   }
 }
 const rec = (i) => state.words[i],
-  due = (i) => rec(i)?.due <= Date.now(),
+  due = (i) => !retired(i) && rec(i)?.due <= Date.now(),
   star = (i) => state.stars.includes(i);
 const streak = () => {
   let n = 0,
@@ -116,10 +124,10 @@ const streak = () => {
 };
 const today = () => state.days[day()]?.length || 0;
 function daily() {
-  const reviews = ids.filter(due).sort((a, b) => rec(a).due - rec(b).due);
+  const reviews = reviewOrder(state, deck, ids.filter(due));
   const size = Math.max(1, state.goal - today());
   return reviews
-    .concat(ids.filter((i) => !rec(i)))
+    .concat(available().filter((i) => !rec(i)))
     .slice(0, today() >= state.goal ? 10 : size);
 }
 const meter = (n) =>
@@ -143,35 +151,116 @@ function goal() {
 function home() {
   let list = daily(),
     n = list.filter(due).length;
-  return `<section class="hero"><div class="badge"><span></span>Dutch • 2,000 words</div><h1>${today() >= state.goal ? "Goal reached!" : "Daily lesson"}</h1>
+  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span></span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= state.goal ? "Goal reached!" : "Daily lesson"}</h1>
  <div class="meta">${icon("layers")}${list.length - n} new words <em></em>${icon("rotate-ccw")}${n} review${n === 1 ? "" : "s"}</div>
  ${btn("daily", (list.length ? (today() >= state.goal ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- ${goal()}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
+ ${goal()}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
+const retired = (i) => state.known?.includes(i) || false;
+const available = () => ids.filter((i) => !retired(i));
+const bandIds = (b) => ids.slice(b * 100, b * 100 + 100);
+const category = (i) => (retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0);
+const labels = ["New", "Learning", "Mastered", "Tested out"];
 function stats() {
-  let known = ids.filter(mastered).length,
-    seen = Object.keys(state.words).length;
-  return `<section class="box summary">${[
-    ["New", 2000 - seen],
-    ["Learning", seen - known],
-    ["Mastered", known],
-  ]
-    .map(
-      ([t, n]) =>
-        "<div><strong>" +
-        n.toLocaleString("en-US") +
-        "</strong>" +
-        t +
-        "</div>",
-    )
-    .join("")}</section>`;
+  const counts = labels.map(
+    (_, k) => ids.filter((i) => category(i) === k).length,
+  );
+  const total = counts[2] + counts[3],
+    percent = +(total / 20).toFixed(2);
+  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>Words conquered</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
+ <div class="map">${Array.from({ length: 20 }, (_, b) =>
+   btn(
+     "band" + b,
+     bandIds(b)
+       .map((i) => '<i class="c' + category(i) + '"></i>')
+       .join(""),
+     "tile",
+     "Words " + (100 * b + 1) + "–" + (100 * b + 100),
+   ),
+ ).join("")}</div>
+ <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + l + " <b>" + counts[k] + "</b></span>").join("")}</div>
+ <small>Each square is one word, grouped by frequency. Tap a block to explore 100 words.</small></section>`;
+}
+function band(b) {
+  const group = bandIds(b);
+  popup(
+    "Words " + (b * 100 + 1) + "–" + (b + 1) * 100,
+    "<p>" +
+      group.filter((i) => category(i) > 1).length +
+      " of 100 conquered</p>" +
+      (group.some((i) => category(i) < 2)
+        ? btn("test" + b, "Take vocabulary test " + icon("arrow-right"))
+        : "") +
+      (group.some(retired)
+        ? btn("restoreBand" + b, "Return tested words to lessons")
+        : "") +
+      '<div class="details">' +
+      group
+        .map(
+          (i) =>
+            '<div class="entry"><i class="c' +
+            category(i) +
+            '"></i><div class="grow">' +
+            deck[i][0] +
+            " · " +
+            deck[i][1] +
+            "</div>" +
+            (retired(i) ? btn("undo" + i, "Restore", "small") : "") +
+            "</div>",
+        )
+        .join("") +
+      "</div>",
+  );
+  modal.scrollTop = 0;
+}
+function placement(b) {
+  const pool = bandIds(b).filter((i) => category(i) < 2);
+  if (!pool.length) return;
+  const sample = shuffle(pool).slice(0, 10);
+  modal.close();
+  round = {
+    mode: "Vocabulary test",
+    pool,
+    sample,
+    total: sample.length * 2,
+    done: 0,
+    correct: [],
+    passed: [],
+    queue: [
+      ...sample.map((i) => ({ i })),
+      ...shuffle(sample).map((i) => ({ i, spell: true })),
+    ],
+  };
+  head.hidden = true;
+  main.className = "lesson";
+  next();
+}
+function finishTest(r) {
+  const missed = r.sample.filter((i) => !r.passed.includes(i));
+  const canSkip = r.passed.length >= 9 && r.pool.length > r.sample.length;
+  main.innerHTML = `<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} conquered</h2><p>Words you got right in both directions are now out of practice. Restore them anytime in Word bank → Tested out.</p>
+ ${missed.length ? "<p>Keep learning · " + missed.map((i) => deck[i][0]).join(", ") + "</p>" : ""}
+ ${canSkip ? "<p>Confident with the rest of this block? Skip the " + (r.pool.length - r.sample.length) + " untested words too. Missed words stay in lessons.</p>" + btn("skipBand", "Skip remaining words", "secondary") : ""}
+ ${btn("exit", "Done", "primary")}</section>`;
+}
+function setKnown(list, known) {
+  const set = new Set(state.known || []);
+  for (const i of list) known ? set.add(i) : set.delete(i);
+  state.known = [...set];
+  save();
+}
+function adaptive() {
+  const n = state.model?.n || 0;
+  return `<section class="box panel adaptive"><div class="row"><h3>Smart review</h3><b>${n >= threshold ? "Active" : "Learning"}</b></div>
+ <p>${n >= threshold ? "Your model prioritizes likely misses among due words. Very overdue words still get a turn." : "Review previously studied words at least 10 minutes later to personalize your review order."}</p>
+ ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} spaced answers · Trained on this device</small></section>`;
 }
 function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${goal()}${stats()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${goal()}${stats()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -188,13 +277,27 @@ function progress() {
       "",
     )}<small>Mastered words have passed five spaced reviews including the first successful recall. You’ll keep seeing them at longer intervals.</small></section>${btn("info", "Learning method & sources " + icon("info"), "small")}`;
 }
-const filters = ["All", "Saved", "Due", "Learning", "Mastered", "New"];
+const filters = [
+  "All",
+  "Saved",
+  "Due",
+  "Learning",
+  "Mastered",
+  "New",
+  "Tested out",
+];
 const filtered = () =>
   ids.filter(
     (i) =>
-      [true, star(i), due(i), rec(i) && !mastered(i), mastered(i), !rec(i)][
-        filter
-      ] &&
+      [
+        true,
+        star(i),
+        due(i),
+        category(i) === 1,
+        category(i) === 2,
+        category(i) === 0,
+        retired(i),
+      ][filter] &&
       deck[i]
         .slice(0, 2)
         .join(" ")
@@ -208,20 +311,21 @@ const mark = (i) =>
     star(i) ? "marked" : "",
     star(i) ? "Unsave" : "Save word",
   );
-const hear = (i) => btn("hear" + i, icon("volume-2"), "sound", "Hear Dutch");
+const hear = (i) =>
+  btn("hear" + i, icon("volume-2"), "sound", "Hear " + language);
 function bank() {
-  return `<h2>Word bank</h2><label>${icon("search")}<input type="search" placeholder="Search Dutch or English" maxlength="60"></label><div class="filters">${filters.map((t, i) => btn("f" + i, t, i === filter ? "active" : "")).join("")}</div><article></article>`;
+  return `<h2>Word bank</h2><label>${icon("search")}<input type="search" placeholder="Search ${language} or English" maxlength="60"></label><div class="filters">${filters.map((t, i) => btn("f" + i, t, i === filter ? "active" : "")).join("")}</div><article></article>`;
 }
 let limit = 60;
 function results() {
   const list = filtered();
   $("article").innerHTML =
-    `<div class="row"><b>${list.length} words</b>${list.length ? btn("custom", "Practice set " + icon("arrow-right"), "small") : ""}</div>` +
+    `<div class="row"><b>${list.length} words</b>${list.some((i) => !retired(i)) ? btn("custom", "Practice set " + icon("arrow-right"), "small") : ""}</div>` +
     list
       .slice(0, limit)
       .map(
         (i) =>
-          `<div class="entry"><small>${i + 1}</small>${hear(i)}<div class="grow"><strong>${deck[i][0]}</strong><br>${deck[i][1]}</div>${mark(i)}</div>`,
+          `<div class="entry"><small>${i + 1}</small>${hear(i)}<div class="grow"><strong>${deck[i][0]}</strong><br>${deck[i][1]}</div>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
       )
       .join("") +
     (list.length > limit
@@ -234,7 +338,11 @@ function results() {
 function render() {
   head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", flame + streak(), "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
   main.innerHTML = [home, bank, progress][page]();
+  $("nav .active")?.setAttribute("aria-current", "page");
   if (page === 1) {
+    const chip = $(".filters .active");
+    $(".filters").scrollLeft =
+      chip.offsetLeft - $(".filters").clientWidth / 2 + chip.offsetWidth / 2;
     $("input").value = q;
     $("input").oninput = (e) => {
       q = e.target.value;
@@ -254,22 +362,13 @@ const shuffle = (a) => {
   return a;
 };
 function speak(i) {
-  const failed = () =>
-    toast("Dutch audio unavailable. Install a Dutch voice or use flashcards.");
-  if (!window.speechSynthesis) return failed();
-  speechSynthesis.cancel();
-  const u = new SpeechSynthesisUtterance(deck[i][0]);
-  u.lang = "nl-NL";
-  u.rate = 0.85;
-  const v = speechSynthesis.getVoices().find((v) => v.lang.startsWith("nl"));
-  if (v) u.voice = v;
-  u.onerror = (e) => {
-    if (!["canceled", "interrupted"].includes(e.error)) failed();
-  };
-  speechSynthesis.speak(u);
+  play(i, deck[i][0], toast);
 }
+preload(0);
 function start(mode, list) {
-  if (!list.length) list = shuffle(ids).slice(0, 10);
+  if (!list.length) list = shuffle(available()).slice(0, 10);
+  if (!list.length)
+    return toast("All words tested out. Restore some in the word bank.");
   navigator.storage?.persist?.().catch(() => {});
   round = { mode, total: list.length, score: 0, queue: [], done: 0 };
   for (let j = 0; j < list.length; j += 4) {
@@ -290,10 +389,12 @@ function example(i) {
     : "";
 }
 function next() {
+  stop();
   window.scrollTo(0, 0);
   const r = round;
   r.item = r.queue.shift();
   if (!r.item) {
+    if (r.sample) return finishTest(r);
     main.innerHTML = `<section class="box panel finish">${target}<h2>Session complete!</h2><p>${r.score} of ${r.total} correct on the first try</p>${btn("exit", "Done", "primary")}</section>`;
     icons();
     return;
@@ -301,7 +402,7 @@ function next() {
   const { i, intro } = r.item,
     [nl, en] = deck[i],
     listen = r.mode === "Listening",
-    typing = r.mode === "Typing",
+    typing = r.mode === "Typing" || r.item.spell,
     cards = r.mode === "Flashcards";
   r.lock = false;
   let opts = [i],
@@ -312,7 +413,7 @@ function next() {
     deck[k][1].split(" / ").forEach((s) => meanings.add(s));
     if (opts.length === 4) break;
   }
-  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : typing ? "Type in Dutch" : listen ? "What did you hear?" : "Choose the meaning"}</h2>
+  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : typing ? "Type in " + language : listen ? "What did you hear?" : "Choose the meaning"}</h2>
  <section class="box prompt"><div class="row"><small>#${i + 1} · ${r.mode}</small>${mark(i)}</div><h1>${listen ? "" : typing ? en : nl} ${typing ? "" : hear(i)}</h1>${intro ? "<h3>" + en + "</h3>" + example(i) : ""}</section>
  <div id="actions">${
    intro
@@ -320,7 +421,7 @@ function next() {
      : cards
        ? btn("flip", "Show meaning", "primary")
        : typing
-         ? `<form><input required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="Dutch · ${nl[0] + "_".repeat(nl.length - 1)}">` +
+         ? `<form><input required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}">` +
            btn("submit", "Check", "primary") +
            "</form>"
          : '<div class="opts">' +
@@ -330,6 +431,12 @@ function next() {
            "</div>"
  }</div><div id="feedback"></div>`;
   icons();
+  preload(i);
+  if (r.sample)
+    $("#actions").insertAdjacentHTML(
+      "beforeend",
+      btn("miss", "I don’t know", "small unsure"),
+    );
   if (typing) $("input").focus();
   if (listen) speak(i);
 }
@@ -338,8 +445,17 @@ function answer(ok) {
   if (r.lock) return;
   r.lock = true;
   let { i, retry } = r.item;
-  if (!retry) {
+  if (r.sample) {
+    if (ok && !r.item.spell) r.correct.push(i);
+    if (ok && r.item.spell && r.correct.includes(i)) {
+      r.passed.push(i);
+      setKnown([i], true);
+    }
+    r.done++;
+    $(".unsure")?.remove();
+  } else if (!retry) {
     let w = rec(i) || { level: 0, count: 0, right: 0 };
+    observe(state, w, deck[i][0], ok, Date.now());
     if (ok) {
       if (!rec(i) || due(i)) w.level = Math.min(7, w.level + 1);
       w.right++;
@@ -354,21 +470,55 @@ function answer(ok) {
     if (!d.includes(i)) d.push(i);
     save();
   }
-  if (!ok && !retry) r.queue.splice(3, 0, { i, retry: true });
-  else r.done++;
+  if (!r.sample) {
+    if (!ok && !retry) r.queue.splice(3, 0, { i, retry: true });
+    else r.done++;
+  }
   document.querySelectorAll(".opts button").forEach((b) => {
     b.disabled = true;
     if (b.dataset.a === "answer" + i) b.classList.add("correct");
   });
   if (!$(".opts")) $("#actions").innerHTML = "";
   $("#feedback").innerHTML =
-    `<div class="row"><div><h3>${ok ? "Correct!" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${btn("next", "Continue", "primary")}`;
+    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${btn("next", "Continue", "primary")}`;
   icons();
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
+let sheetY;
+modal.addEventListener(
+  "touchstart",
+  (e) => {
+    sheetY = e.target.closest(".sheet-title")
+      ? e.touches[0].clientY
+      : undefined;
+  },
+  { passive: true },
+);
+modal.addEventListener(
+  "touchend",
+  (e) => {
+    if (sheetY !== undefined && e.changedTouches[0].clientY - sheetY > 55)
+      modal.close();
+    sheetY = undefined;
+  },
+  { passive: true },
+);
+modal.addEventListener("click", (e) => {
+  if (e.target !== modal) return;
+  const r = modal.getBoundingClientRect();
+  if (
+    e.clientY < r.top ||
+    e.clientY > r.bottom ||
+    e.clientX < r.left ||
+    e.clientX > r.right
+  )
+    modal.close();
+});
 function popup(t, s) {
+  modal.setAttribute("aria-label", t);
+  modal.scrollTop = 0;
   modal.innerHTML =
-    '<div class="row"><h3>' +
+    '<div class="row sheet-title"><h3>' +
     t +
     "</h3>" +
     btn("close", icon("x"), "", "Close") +
@@ -377,27 +527,69 @@ function popup(t, s) {
   icons();
   modal.showModal();
 }
+const snapshotKey = key + "-backup";
+function snapshot() {
+  return JSON.stringify({
+    ...state,
+    version: 1,
+    course,
+    savedAt: new Date().toISOString(),
+  });
+}
 function settings() {
+  let saved;
+  try {
+    saved = JSON.parse(localStorage.getItem(snapshotKey))?.savedAt;
+  } catch {}
+
   popup(
     "Settings",
-    btn("goal", "Daily goal · " + state.goal + " words" + icon("target")) +
-      btn("export", "Export progress" + icon("download")) +
-      btn("import", "Restore backup" + icon("upload")) +
+    '<section class="settings-group">' +
+      btn("courses", "Course · " + language + icon("book-open")) +
+      btn("goal", "Daily goal · " + state.goal + " words" + icon("target")) +
+      btn("update", "Update app" + icon("rotate-ccw")) +
+      '</section><h4>Backup & restore</h4><section class="settings-group">' +
+      btn("snapshot", "Back up on this device" + icon("download")) +
+      (saved
+        ? btn("rollback", "Restore device backup" + icon("rotate-ccw")) +
+          "<small>Saved " +
+          new Date(saved).toLocaleString() +
+          "</small>"
+        : "") +
+      btn("export", "Save JSON to Files" + icon("download")) +
+      btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
+      '</section><h4>About Woord</h4><section class="settings-group">' +
       btn("install", "Install on iPhone" + icon("smartphone")) +
       btn("info", "Learning method & sources" + icon("info")) +
-      "<small>Progress stays on this device. Save a backup to Files regularly. Clearing app data can erase progress.</small>",
+      "</section><small>Backups cover only " +
+      language +
+      ". Clearing app data also deletes the device backup. Save a JSON copy to Files for safekeeping.</small>",
   );
   $("dialog input").onchange = restore;
 }
 async function restore(e) {
-  const file = e.target.files[0];
+  const file = e
+    ? e.target.files[0]
+    : new Blob([localStorage.getItem(snapshotKey)]);
   if (!file) return;
   try {
+    if (e) e.target.value = "";
+    if (file.size > 5000000) throw Error();
     const s = JSON.parse(await file.text());
+    if ((s.course ?? "nl") !== course)
+      return alert(
+        "This backup is for another language. Switch courses first.",
+      );
     const valid = (i) => Number.isInteger(i) && i >= 0 && i < 2000;
     if (
       s.version !== 1 ||
+      [s.days, s.words].some(
+        (x) => !x || typeof x !== "object" || Array.isArray(x),
+      ) ||
+      (s.model !== undefined && !validModel(s.model)) ||
+      (s.known !== undefined &&
+        (!Array.isArray(s.known) || !s.known.every(valid))) ||
       ![5, 10, 15, 20, 30].includes(s.goal) ||
       !s.stars.every(valid) ||
       !Object.entries(s.words).every(
@@ -405,6 +597,10 @@ async function restore(e) {
           valid(+i) &&
           String(+i) === i &&
           Number.isFinite(w.due) &&
+          (w.last === undefined || Number.isFinite(w.last)) &&
+          w.count >= 0 &&
+          w.right >= 0 &&
+          w.right <= w.count &&
           Number.isInteger(w.level) &&
           w.level >= 0 &&
           w.level <= 7 &&
@@ -418,13 +614,21 @@ async function restore(e) {
       throw Error();
     if (
       confirm(
-        "Replace progress on this device with the backup of " +
+        "Replace current progress with this backup? Studied words · " +
           Object.keys(s.words).length +
-          " words?",
+          " · Tested out · " +
+          (s.known?.length || 0),
       )
     ) {
+      try {
+        localStorage.setItem(key, JSON.stringify(s));
+      } catch {
+        return alert(
+          "Not enough space to restore. Current progress is unchanged.",
+        );
+      }
       state = s;
-      save();
+      toast("Backup restored");
       modal.close();
       render();
     }
@@ -468,17 +672,69 @@ document.onclick = (e) => {
       icons();
     } else results();
   }
+  if (a === "update") return update(b);
+  if (a === "placement") {
+    const first = ids.find((i) => category(i) < 2);
+    if (first === undefined) return toast("All 2,000 words conquered!");
+    const index = Math.floor(first / 100);
+    popup(
+      "Vocabulary test",
+      "<p>Pick a frequency range. You’ll match up to 10 words to their meanings, then spell them in " +
+        language +
+        '. Get both right to skip a word in future lessons.</p><select aria-label="Frequency range">' +
+        Array.from(
+          { length: 20 },
+          (_, j) =>
+            '<option value="' +
+            j +
+            '" ' +
+            (index === j ? "selected" : "") +
+            (bandIds(j).every((i) => category(i) > 1) ? " disabled" : "") +
+            ">Words " +
+            (100 * j + 1) +
+            "–" +
+            (100 * j + 100) +
+            "</option>",
+        ).join("") +
+        "</select>" +
+        btn("begin", "Start test " + icon("arrow-right"), "primary"),
+    );
+    return;
+  }
+  if (a === "begin") return placement(+$("select").value);
+  if (/^test\d/.test(a)) return placement(n);
+  if (/^band\d/.test(a)) return band(n);
+  if (a.startsWith("undo") || a.startsWith("restoreBand")) {
+    const group = a.startsWith("undo") ? [n] : bandIds(n);
+    setKnown(group, false);
+    if (modal.open) {
+      render();
+      band(Math.floor(group[0] / 100));
+    } else results();
+    return;
+  }
+  if (a === "skipBand") {
+    setKnown(
+      round.pool.filter((i) => !round.sample.includes(i)),
+      true,
+    );
+    return $('[data-a="exit"]').click();
+  }
   if (a === "daily") start("Daily lesson", daily());
   if (a.startsWith("mode")) {
-    let pool = ids.filter((i) => rec(i) || star(i));
+    let pool = available().filter((i) => rec(i) || star(i));
     start(
       modes[n],
-      shuffle(pool.length ? pool : ids.slice(0, 10)).slice(0, 10),
+      shuffle(pool.length ? pool : available().slice(0, 10)).slice(0, 10),
     );
   }
-  if (a === "custom") start("Flashcards", shuffle(filtered()).slice(0, 10));
+  if (a === "custom")
+    start(
+      "Flashcards",
+      shuffle(filtered().filter((i) => !retired(i))).slice(0, 10),
+    );
   if (a === "exit") {
-    window.speechSynthesis?.cancel();
+    stop();
     round = null;
     head.hidden = false;
     main.className = "";
@@ -503,7 +759,47 @@ document.onclick = (e) => {
     answer(n === round.item.i);
   }
   if (a === "close") modal.close();
+  if (a === "courses")
+    return popup(
+      "Choose a course",
+      "<p>Each language has its own progress and backups.</p>" +
+        ["Dutch", "Spanish"]
+          .map((l, j) =>
+            btn(
+              "language" + j,
+              (j ? "🇪🇸 " : "🇳🇱 ") +
+                l +
+                (l === language ? icon("check") : icon("chevron-right")),
+            ),
+          )
+          .join(""),
+    );
+  if (a.startsWith("language")) {
+    const dest = n ? "es" : "nl";
+    if (dest === course) return modal.close();
+    try {
+      localStorage.setItem("woord-course", dest);
+      location.reload();
+    } catch {
+      alert("Enable local storage to switch courses.");
+    }
+    return;
+  }
   if (a === "settings") settings();
+  if (a === "snapshot") {
+    try {
+      if (
+        localStorage.getItem(snapshotKey) &&
+        !confirm("Replace your previous device backup?")
+      )
+        return;
+      localStorage.setItem(snapshotKey, snapshot());
+      settings();
+    } catch {
+      alert("Could not save on this device. Save a JSON file instead.");
+    }
+  }
+  if (a === "rollback") return restore();
   if (a === "goal")
     popup(
       "Daily goal",
@@ -531,13 +827,13 @@ document.onclick = (e) => {
   if (a === "info")
     popup(
       "How Woord works",
-      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>This schedule is a heuristic based on <a href="https://doi.org/10.1037/0033-2909.132.3.354">spacing</a> and <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">retrieval practice</a>.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p>`,
+      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>This schedule is a heuristic based on <a href="https://doi.org/10.1037/0033-2909.132.3.354">spacing</a> and <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">retrieval practice</a>.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p>Dutch audio generated with <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/mls/medium">Piper NL</a> using a model trained on <a href="https://openslr.org/94/">Multilingual LibriSpeech</a> (CC BY 4.0). Spanish audio uses <a href="https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium">Piper es_ES sharvard</a> (Sharvard dataset, CC BY 3.0).</p>`,
     );
   if (a === "export") {
     let link = document.createElement("a");
-    link.download = "woord-" + day() + ".json";
+    link.download = "woord-" + course + "-" + day() + ".json";
     link.href = URL.createObjectURL(
-      new Blob([JSON.stringify({ ...state, version: 1 })], {
+      new Blob([snapshot()], {
         type: "application/json",
       }),
     );

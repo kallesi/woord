@@ -4,7 +4,7 @@ export default {
   plugins: [
     VitePWA({
       manifest: {
-        name: "Woord · Learn Dutch",
+        name: "Woord · Dutch & Spanish",
         short_name: "Woord",
         start_url: "./",
         display: "standalone",
@@ -17,7 +17,7 @@ export default {
         })),
       },
       workbox: {
-        globPatterns: ["**/*.{html,js,css,svg,png,woff2,webmanifest}"],
+        globPatterns: ["**/*.{html,js,css,svg,png,bin,woff2,webmanifest}"],
       },
     }),
   ],

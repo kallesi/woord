@@ -1,0 +1,29 @@
+import { observe, priority, reviewOrder, validModel } from "./memory.js";
+import assert from "node:assert/strict";
+const now = Date.now(),
+  state = {};
+const difficult = {
+  count: 10,
+  right: 2,
+  level: 0,
+  due: now,
+  last: now - 86400000,
+};
+const easy = { count: 10, right: 10, level: 4, due: now, last: now - 86400000 };
+state.words = [easy, difficult];
+const deck = [["goed"], ["telefoon"]];
+observe(state, { ...easy, last: now - 2000 }, "goed", true, now);
+assert.equal(state.model, undefined);
+for (let i = 0; i < 30; i++) {
+  observe(state, { ...easy }, "goed", true, now);
+  observe(state, { ...difficult }, "telefoon", false, now);
+}
+assert(validModel(state.model));
+assert.equal(state.model.n, 60);
+assert(
+  priority(state.model, difficult, "telefoon", now) >
+    priority(state.model, easy, "goed", now),
+);
+assert.deepEqual(reviewOrder(state, deck, [0, 1], now), [1, 0]);
+easy.due = now - 9 * 86400000;
+assert.deepEqual(reviewOrder(state, deck, [0, 1], now), [0, 1]);

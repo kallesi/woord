@@ -142,3 +142,66 @@ fs.writeFileSync(
       "</g>",
   ),
 );
+const arch = path("M0 25V7A7 7 0 0 1 14 7V25Z", "#514356");
+const villa =
+  rect(0, 0, 50, 40, "#fff6dc") +
+  rect(36, 0, 14, 40, "#efb487") +
+  path("M-4 0L6 -11H46L54 0", "#da5737") +
+  g(14, 15, 1, arch) +
+  rect(4, 6, 6, 8, "#287489") +
+  rect(25, 6, 6, 8, "#287489");
+const tower =
+  rect(-23, 0, 46, 124, "#ffdea7") +
+  rect(11, 0, 12, 124, "#dd885b") +
+  rect(-27, -3, 54, 6, "#ad452c") +
+  path("M-26 -3Q-24 -25 0 -33Q23 -24 26 -3", "#238897") +
+  rect(-2, -43, 4, 13, "#483544") +
+  g(-16, 10, 1.3, arch) +
+  rect(-26, 47, 51, 5, "#c96942") +
+  g(-14, 62, 1, arch);
+let village =
+  '<circle cx="470" cy="93" r="48" fill="#ffb033"/>' +
+  g(167, 82, 1, cloud) +
+  g(492, 98, 0.87, cloud) +
+  g(313, 65, 0.95, bird) +
+  g(279, 87, 0.7, bird) +
+  path(
+    "M0 240L243 152L302 175L405 127L468 158L556 110L600 135V320H0",
+    "#eba383",
+  ) +
+  path("M0 211Q280 165 600 204V320H0", "#55b8c5") +
+  rep(36, () =>
+    rect(rand() * 530, 210 + rand() * 110, 6 + rand() * 40, 2, "#acede7"),
+  ) +
+  path("M90 320L600 136V320", "#699343") +
+  g(387, 105, 1, tower);
+for (let j = 0; j < 3; j++)
+  village += rep(
+    7,
+    (i) =>
+      g(
+        207 + i * 61 + j * 44,
+        228 - i * 12 + j * 32,
+        0.9 + rand() * 0.45,
+        villa,
+      ) + g(203 + i * 61 + j * 44, 260 - i * 12 + j * 32, 0.5 + rand(), tree),
+  );
+village +=
+  path("M244 320Q332 277 415 292Q510 229 600 223V320", "#287359") +
+  rep(
+    87,
+    (i) =>
+      '<circle cx="' +
+      (332 + i * 3.4) +
+      '" cy="' +
+      (309 - i * 0.7 + rand() * 52) +
+      '" r="' +
+      (4 + rand() * 6) +
+      '" fill="' +
+      ["#f04671", "#f76f98", "#f9a527"][i % 3] +
+      '"/>',
+  );
+fs.writeFileSync(
+  "public/spain.svg",
+  fs.readFileSync("public/land.svg", "utf8").replace(scene, village),
+);

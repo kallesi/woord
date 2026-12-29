@@ -9,6 +9,14 @@ const browser = await chromium.launch({
 const p = await browser.newPage();
 p.on("pageerror", console.error);
 p.setDefaultTimeout(2500);
+await p.addInitScript(() => {
+  window.played = 0;
+  const play = HTMLMediaElement.prototype.play;
+  HTMLMediaElement.prototype.play = function () {
+    this.onended = () => window.played++;
+    return play.call(this);
+  };
+});
 await p.goto("http://localhost:4191/");
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
@@ -63,10 +71,75 @@ await click("flip");
 await click("hit");
 await click("exit");
 await click("mode1");
+await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
 await p.click(".opts button");
 await click("exit");
 await p.reload();
 assert.equal((await state()).stars.length, 1);
+await click("placement");
+await click("begin");
+const deck = JSON.parse((await import("node:fs")).readFileSync("deck.json"));
+let missed;
+for (let j = 0; j < 20; j++) {
+  const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+  if (j === 0) {
+    missed = id;
+    await click("miss");
+  } else if (j < 10) await click("answer" + id);
+  else {
+    await p.fill("input", deck[id][0]);
+    await click("submit");
+  }
+  await click("next");
+}
+assert.equal((await state()).known.length, 9);
+await click("skipBand");
+assert.equal((await state()).known.length, 99);
+assert.ok(!(await state()).known.includes(missed));
+await p.reload();
+await click("settings");
+await click("snapshot");
+await p.screenshot({ path: "/tmp/settings.png" });
+await click("close");
+await click("p2");
+await p.locator(".atlas").screenshot({ path: "/tmp/atlas.png" });
+await click("band0");
+await click("restoreBand0");
+await click("close");
+assert.equal((await state()).known.length, 0);
+await click("settings");
+await click("rollback");
+await p.waitForSelector("dialog", { state: "hidden" });
+assert.equal((await state()).known.length, 99);
+await click("p0");
+await click("settings");
+await click("update");
+assert.match(await p.innerText('[data-a="update"]'), /Connect/);
+await click("close");
+await p.context().setOffline(false);
+await click("settings");
+await click("update");
+await p.getByText("App is up to date").waitFor({ timeout: 10000 });
+await click("close");
+await click("courses");
+await click("language1");
+await p.waitForSelector('[data-course="es"] .hero', { timeout: 10000 });
+await p.screenshot({ path: "/tmp/es.png" });
+await p.context().setOffline(true);
+await click("daily");
+assert.match(await p.innerText(".prompt h1"), /de/);
+await click("hear0");
+await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
+await click("star0");
+await click("exit");
+assert.equal(
+  await p.evaluate(() => JSON.parse(localStorage["woord-es-v1"]).stars.length),
+  1,
+);
+await click("courses");
+await click("language0");
+await p.waitForSelector('[data-course="nl"] .hero');
+assert.equal((await state()).known.length, 99);
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

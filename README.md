@@ -2,7 +2,7 @@
 
 Use Node 22.13+ and run `npm ci`, then `npm run build` and `npm run preview`. Deploy the contents of dist to a stable HTTPS origin for production. Development mode uses `npm run dev` without offline caching. Run `npm test` after building with Chromium installed at /usr/bin/chromium. Regenerate art with `node art.mjs`.
 
-On iPhone, use Safari → Share → Add to Home Screen. Open the installed app online before using offline. Speech uses the device's Dutch voice and may require connectivity. Export a JSON backup from Settings before changing sites, moving between Safari and the installed app, or clearing data. Progress uses localStorage with a best-effort persistent storage request. No server sync. Each learner should use one tab at a time.
+On iPhone, use Safari → Share → Add to Home Screen. Open the installed app online before using offline. The initial download includes about 20 MB of Dutch audio. Open Settings → Update app while online to check for releases. Export a JSON backup from Settings before changing sites, moving between Safari and the installed app, or clearing data. Progress uses localStorage with a best-effort persistent storage request. No server sync. Each learner should use one tab at a time.
 
 ## Data
 
@@ -11,3 +11,19 @@ deck.json contains Dutch word form, short English gloss, original rank (one-base
 ## Study design
 
 Spaced retrieval with introductory cards in batches of four. Each daily session prioritizes due words and fills remaining slots in frequency order. One retry follows a miss. Mastery requires five successful scheduled recalls. The exact schedule is heuristic. See [Cepeda et al. 2006](https://doi.org/10.1037/0033-2909.132.3.354) and [Roediger & Karpicke 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x).
+
+## Audio, placement and personalization
+
+The bundled MP3 clips use the [Piper nl_NL-mls-medium model](https://huggingface.co/rhasspy/piper-voices/tree/main/nl/nl_NL/mls/medium), speaker 0, trained on [Multilingual LibriSpeech](https://openslr.org/94/) by Pratap et al. ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)). The voice is synthetic. Each pack in public/voices contains 100 concatenated clips in deck order. offsets.json gives byte boundaries. Media playback requests the playback audio session on supported iOS versions. The device voice is a fallback if a pack cannot load.
+
+Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
+
+Smart review fits a logistic regression online from first attempts separated by at least 10 minutes, using elapsed time, review level, prior misses, word length and lapse status. After 20 qualifying reviews the model ranks due words alongside an overdue bonus. It does not change the intervals. Weights and answer counts stay local and transfer with a backup. This is a learning heuristic with no validated accuracy claim.
+
+Settings → Back up on this device creates one replaceable local JSON snapshot. Restore device backup reads that snapshot. Save JSON to Files creates a separate copy that survives browser data deletion if saved externally. Restore from JSON accepts the original v1 exports as well as current exports. Neither method sends progress to a server.
+
+## Spanish
+
+Tap the flag above Daily lesson to change courses. The installed app caches both courses and about 31 MB of audio. Each course has independent storage keys, model and backups. Backups without a course ID belong to Dutch.
+
+spanish.json is adapted from [Hermit Dave, FrequencyWords, OpenSubtitles 2018 Spanish](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt) with the same filtering approach and CC BY-SA 4.0 terms described above. Spanish audio uses [Piper es_ES-sharvard-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium), speaker 1, trained on [Sharvard](https://datashare.ed.ac.uk/handle/10283/574), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [Sharvard corpus paper](https://doi.org/10.3109/14992027.2014.907507). Spanish byte boundaries are in es-offsets.json.
