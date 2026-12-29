@@ -57,6 +57,10 @@ try {
       type: "touchEnd",
       touchPoints: [],
     });
+    // Slow renderers can still be painting the outgoing tab at 450 ms.
+    await page
+      .locator("main.tab-layer")
+      .waitFor({ state: "detached", timeout: 2000 });
     await page.waitForTimeout(450);
   }
   async function swipe(dx: number, y = 425) {

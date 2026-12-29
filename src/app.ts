@@ -53,7 +53,15 @@ import { recordAttempt } from "./review.ts";
 import { garden } from "./garden.ts";
 import { research } from "./research.ts";
 import { reviewOrder, threshold } from "./memory.ts";
-import { deviceVoice, preload, play, stop } from "./playback.ts";
+import {
+  deviceVoice,
+  preload,
+  play,
+  stop,
+  effect,
+  effects,
+  autoplay,
+} from "./playback.ts";
 import { openProgress } from "./progress.ts";
 import { update } from "./update.ts";
 
@@ -610,6 +618,7 @@ function pickPair(b: HTMLButtonElement) {
   }
   const i = +b.dataset.a!.slice(2);
   if (+first.dataset.a!.slice(2) !== i) {
+    effect("incorrect");
     r.misses++;
     for (const el of [first, b]) el.classList.add("wrong");
     return say(t("Give that pair another try."));
@@ -619,6 +628,7 @@ function pickPair(b: HTMLButtonElement) {
     el.classList.add("matched");
   }
   r.pairs++;
+  effect(r.pairs === r.total ? "complete" : "correct");
   $(".meter div").style.width = (r.pairs / r.total) * 100 + "%";
   $("#score").textContent = r.pairs + " / " + r.total;
   say("Goed zo! " + deck[i][0] + " · " + deck[i][1]);
@@ -755,6 +765,7 @@ function next() {
   const r = round!;
   r.item = r.queue.shift();
   if (!r.item) {
+    effect("complete");
     if (r.test) return finishTest(r.test);
     const earned = milestone(state);
     const awards = [];
@@ -795,7 +806,7 @@ function next() {
   main.scrollTop = 0;
   const input = main.querySelector("input");
   if (input) bindAnswer(input, deck[i][0], answer);
-  if (r.mode === "Listening") speak(i);
+  if (r.mode === "Listening" || (autoplay.enabled && !input)) speak(i);
 }
 function answer(ok: boolean) {
   const r = round!;
@@ -803,6 +814,8 @@ function answer(ok: boolean) {
   r.lock = true;
   if (!r.item) return;
   const { i, retry } = r.item;
+  const revealWord = autoplay.enabled && !!main.querySelector("#actions input");
+  effect(ok ? "correct" : "incorrect", revealWord ? () => speak(i) : undefined);
   const guessed = !!r.guess;
   let delayed = false;
   $(".guess")?.remove();
@@ -917,6 +930,13 @@ async function install() {
  <p>${text("Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.", "切换浏览器或重新安装前请备份。主屏幕应用可能使用独立存储。请先联网打开一次，下载课程和录音。")}</p>`,
   );
 }
+function soundSwitch(
+  action: "effects" | "autoplay",
+  label: string,
+  enabled: boolean,
+) {
+  return `<button data-a="${action}" role="switch" aria-checked="${enabled}">${icon(action === "effects" ? "bell" : "volume-2")}<span>${label}</span><i class="effect-toggle" aria-hidden="true"></i></button>`;
+}
 function settings() {
   const item = (
     action: string,
@@ -964,6 +984,11 @@ function settings() {
         t("Pronunciation"),
         "volume-2",
         state.deviceVoice && deviceVoice() ? t("Device") : t("Offline"),
+      ) +
+      soundSwitch(
+        "effects",
+        text("Sound effects", "练习音效"),
+        effects.enabled,
       ) +
       (native ? "" : item("update", t("Update app"), "rotate-ccw")) +
       "</section><h4>" +
@@ -1351,11 +1376,37 @@ document.onclick = (e) => {
               .join("")
           : ""),
     );
+  if (a === "effects" || a === "autoplay") {
+    const preference = a === "effects" ? effects : autoplay;
+    const saved = preference.toggle();
+    b.setAttribute("aria-checked", String(preference.enabled));
+    if (a === "effects" && preference.enabled) effect("correct");
+    else stop();
+    if (!saved)
+      toast(
+        text(
+          "Audio preference changed for this session only.",
+          "声音设置仅在本次使用中有效。",
+        ),
+      );
+    return;
+  }
   if (a === "voice") {
     const v = deviceVoice();
     popup(
       text(language + " pronunciation", "荷兰语发音"),
-      "<p>" +
+      '<section class="settings-group">' +
+        soundSwitch(
+          "autoplay",
+          text("Autoplay words", "自动播放单词"),
+          autoplay.enabled,
+        ) +
+        "</section><p>" +
+        text(
+          "Play each word when it appears. In spelling exercises, hear it after answering. Listening always plays audio.",
+          "显示单词时自动朗读，拼写题在回答后朗读。听力练习始终播放发音。",
+        ) +
+        "</p><p>" +
         text(
           "Choose a voice for this course. Offline clips use media volume. Device speech can depend on Silent Mode and installed voices.",
           "离线录音使用媒体音量。系统语音可能受静音模式和已安装语音包影响。",

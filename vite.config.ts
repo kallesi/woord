@@ -59,7 +59,7 @@ export default ({ mode }: { mode: string }) => ({
         },
         workbox: {
           globPatterns: [
-            "**/*.{html,js,css,svg,png,bin,woff2,txt,webmanifest}",
+            "**/*.{html,js,css,svg,png,bin,wav,woff2,txt,webmanifest}",
           ],
         },
       }),

@@ -18,21 +18,19 @@
     bottom: calc(4px + env(safe-area-inset-bottom));
     left: 0;
     width: calc(100% / 3);
-    clip-path: inset(0 max(7%, 50% - 64px) round 22px);
-    background: color-mix(in srgb, var(--seal) 11%, transparent);
-    transform: translateX(0);
+    translate: 0%;
     pointer-events: none;
   }
   nav:has([data-a="p1"].active)::before {
-    transform: translateX(100%);
+    translate: 100%;
   }
   nav:has([data-a="p2"].active)::before {
-    transform: translateX(200%);
+    translate: 200%;
   }
 }
 @media (prefers-reduced-motion: no-preference) {
   nav::before {
-    transition: transform 290ms var(--settle);
+    transition: translate 290ms var(--settle);
   }
   nav button.active svg,
   button.marked svg {
@@ -158,6 +156,6 @@
   }
   :root nav.scrubbing::before {
     transition: none;
-    transform: translateX(var(--tab-position));
+    translate: var(--tab-position);
   }
 }

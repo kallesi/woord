@@ -28,6 +28,9 @@ export function preload(i: number) {
 }
 export function stop() {
   token++;
+  player.removeEventListener("ended", finishCue);
+  player.removeEventListener("error", finishCue);
+  afterCue = undefined;
   player.pause();
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = null;
@@ -41,6 +44,62 @@ export function deviceVoice() {
     voices.find((v) => v.lang.split(/[-_]/)[0] === course)
   );
 }
+function mediaSession() {
+  try {
+    if (navigator.audioSession) navigator.audioSession.type = "playback";
+  } catch {}
+}
+
+function preference(key: string) {
+  let enabled = true;
+  try {
+    enabled = localStorage.getItem(key) !== "off";
+  } catch {}
+  return {
+    get enabled() {
+      return enabled;
+    },
+    toggle() {
+      enabled = !enabled;
+      try {
+        localStorage.setItem(key, enabled ? "on" : "off");
+        return true;
+      } catch {
+        return false;
+      }
+    },
+  };
+}
+export const effects = preference("woord-sound-effects");
+export const autoplay = preference("woord-autoplay");
+
+let afterCue: (() => void) | undefined;
+function finishCue() {
+  const callback = afterCue;
+  afterCue = undefined;
+  callback?.();
+}
+
+// Share the media element unlocked by the user's tap. A new question or a
+// manual replay cancels any queued pronunciation via stop().
+export function effect(
+  name: "correct" | "incorrect" | "complete",
+  after?: () => void,
+) {
+  if (!effects.enabled) return after?.();
+  stop();
+  mediaSession();
+  const id = token;
+  player.src = "./effects/" + name + ".wav";
+  if (after) {
+    afterCue = after;
+    player.addEventListener("ended", finishCue, { once: true });
+    player.addEventListener("error", finishCue, { once: true });
+  }
+  void player.play().catch(() => {
+    if (id === token) finishCue();
+  });
+}
 export async function play(
   i: number,
   word: string,
@@ -49,9 +108,7 @@ export async function play(
 ) {
   stop();
   const id = token;
-  try {
-    if (navigator.audioSession) navigator.audioSession.type = "playback";
-  } catch {}
+  mediaSession();
   const pack: Pack = useDevice && deviceVoice() ? {} : preload(i);
   if (!pack.data) await pack.pending;
   if (id !== token) return;
