@@ -1,3 +1,5 @@
+import contextText from "../data/context.txt?raw";
+import type { Band } from "./skills.ts";
 import type { Deck } from "./model.ts";
 import rawDeck from "../data/deck.json";
 import original from "../data/examples.json";
@@ -124,4 +126,27 @@ for (const words of [
     .map((w) => byWord.get(w))
     .filter((i) => i !== undefined);
   for (const i of ids) family[i] = ids.filter((j) => j !== i);
+}
+
+// Bands describe the practice situations, not a standardized Dutch word list.
+export const sets: Record<Band, number[]> = {
+  A1: groups.flatMap((g) => g.ids),
+  A2: [],
+  B1: [],
+};
+let band: Band = "A1";
+for (const line of contextText.trim().split(/\r?\n/)) {
+  if (line === "#A2" || line === "#B1") {
+    band = line === "#A2" ? "A2" : "B1";
+    continue;
+  }
+  const [word, nl, en] = line.split("|");
+  const i = byWord.get(word);
+  const gap = nl.replace(new RegExp("\\b" + word + "\\b", "i"), "___");
+  if (i === undefined || gaps[i] || gap === nl || !en)
+    throw Error("Invalid sentence: " + line);
+  sets[band].push(i);
+  topic[i] = band + " · In context";
+  examples[i] = [nl, en];
+  gaps[i] = gap;
 }

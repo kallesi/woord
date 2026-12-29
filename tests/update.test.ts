@@ -37,7 +37,9 @@ try {
   const page = await browser.newPage();
   page.setDefaultTimeout(15000);
   await page.goto("http://127.0.0.1:" + (server.address() as AddressInfo).port);
-  await page.evaluate(() => navigator.serviceWorker.ready);
+  await page.waitForFunction(
+    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
+  );
   await page.evaluate(() => {
     localStorage.setItem(
       "woord-v1",

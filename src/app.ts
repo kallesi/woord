@@ -1,3 +1,6 @@
+import { statsCard, criteria } from "./ui/stats.ts";
+import { bands, type Band } from "./skills.ts";
+import { sets } from "./course.ts";
 import "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { question, feedback } from "./ui/lesson.ts";
@@ -399,7 +402,7 @@ function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
   return html`<h2>Progress</h2>
-    ${forecastCard(state, p)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
+    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
     <section class="box panel">
       <h3>Learning history</h3>
       ${[
@@ -556,6 +559,21 @@ const cues = deck.map(([word, meaning]) =>
 const counts = new Map<string, number>();
 for (const cue of cues) counts.set(cue, (counts.get(cue) ?? 0) + 1);
 const uniqueCue = new Set(ids.filter((i) => counts.get(cues[i]) === 1));
+function skillPractice(skill: "context" | "listening", band?: Band) {
+  const pool = (band ? sets[band] : bands.flatMap((b) => sets[b])).filter(
+    (i) => !retired(i),
+  );
+  if (!pool.length)
+    return toast(
+      "These words are set aside. Restore them in Word bank to practice.",
+    );
+  const rank = (i: number) =>
+    rec(i)?.[skill] === undefined ? 0 : rec(i)[skill] ? 2 : 1;
+  const list = shuffle(pool)
+    .sort((a, b) => rank(a) - rank(b))
+    .slice(0, 10);
+  start(skill === "context" ? "In context" : "Listening", list);
+}
 function start(mode: string, list: number[]) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
@@ -585,9 +603,10 @@ function start(mode: string, list: number[]) {
         i,
         // Alternate production with recognition. Keep the same task on retries.
         spell:
-          mode === "Daily lesson" &&
-          ([1, 3, 5, 6, 7].includes(rec(i)?.level) || rec(i)?.unsure) &&
-          (!!gaps[i] || uniqueCue.has(i)),
+          mode === "In context" ||
+          (mode === "Daily lesson" &&
+            ([1, 3, 5, 6, 7].includes(rec(i)?.level) || rec(i)?.unsure) &&
+            (!!gaps[i] || uniqueCue.has(i))),
       })),
     );
   }
@@ -697,7 +716,11 @@ function answer(ok: boolean) {
     $(".unsure")?.remove();
   } else if (!retry) {
     state.plan ??= { months: defaultMonths, start: Date.now() };
-    let w = rec(i) || { first: day(), level: 0, count: 0, right: 0 };
+    const w = rec(i) || { first: day(), level: 0, count: 0, right: 0, due: 0 };
+    const independent = ok && !guessed;
+    if (r.mode === "Listening") w.listening = independent;
+    else if (r.item.spell && gaps[i]) w.context = independent;
+    else if (r.mode === "Typing" || r.item.spell) w.typing = independent;
     delayed = recordAttempt(
       state,
       w,
@@ -1060,6 +1083,10 @@ document.onclick = (e) => {
     );
     return $('[data-a="exit"]').click();
   }
+  if (a === "criteria") return popup("About your skill stats", criteria);
+  if (a === "context") return skillPractice("context");
+  if (a.startsWith("gapBand")) return skillPractice("context", bands[n]);
+  if (a.startsWith("listenBand")) return skillPractice("listening", bands[n]);
   if (a === "match") return quickMatch();
   if (b.classList.contains("pair")) return pickPair(b);
   if (a === "daily") start("Daily lesson", daily());

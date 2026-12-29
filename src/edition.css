@@ -1120,3 +1120,108 @@ button,
   font-weight: 600;
   padding: 8px 0;
 }
+
+:root .context-start {
+  width: 100%;
+  margin: 10px 0 0;
+  padding: 14px 18px;
+  gap: 14px;
+  background: #d5efff;
+  color: #124360;
+  border: 0;
+  border-radius: 17px;
+  text-align: left;
+}
+.context-start b {
+  display: block;
+  font: 700 19px var(--serif);
+}
+.context-start span {
+  font-size: 13px;
+  flex: 1;
+}
+:root .skills {
+  margin-top: 16px;
+  text-align: left;
+}
+.skills .level-summary {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin: 12px 0;
+  padding: 15px;
+  background: var(--wash);
+  border-radius: 16px;
+}
+.skills .level-summary strong {
+  font: 700 36px var(--serif);
+  color: var(--jade);
+}
+.skills small {
+  display: block;
+  line-height: 1.4;
+}
+.band-scores {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  padding: 12px 0;
+}
+.skills h4 {
+  grid-column: 1/-1;
+  margin: 0;
+  font: 650 17px var(--serif);
+  color: var(--ink);
+}
+:root .skill {
+  display: grid;
+  gap: 5px;
+  text-align: left;
+  background: var(--wash);
+  color: var(--ink);
+  border: 0;
+  border-radius: 13px;
+  padding: 12px;
+  font-size: 14px;
+  min-width: 0;
+}
+.skill span:first-child {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.skill svg.lucide,
+.skills h4 svg.lucide {
+  width: 15px;
+  height: 15px;
+}
+.skill .meter {
+  display: block;
+  height: 6px;
+  margin: 3px 0;
+  background: var(--line);
+}
+.skill .meter span {
+  display: block;
+  height: 100%;
+  background: var(--jade);
+  border-radius: inherit;
+}
+.skill:last-child .meter span {
+  background: var(--seal);
+}
+.skills .all-scores {
+  padding-top: 16px;
+}
+.skills .all-scores p {
+  font-size: 14px;
+  gap: 6px;
+  flex-wrap: wrap;
+  margin: 9px 0;
+}
+:root .prompt h1.sentence {
+  font-size: clamp(23px, 6.4vw, 32px);
+  line-height: 1.24;
+  letter-spacing: -0.02em;
+}

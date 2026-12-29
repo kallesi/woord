@@ -37,6 +37,15 @@ const studies = [
     "10.1037/a0023956",
   ],
   [
+    "Complete a sentence",
+    "Hulstijn & Laufer · 2001",
+    "In two experiments with learners of English, vocabulary retention was highest after writing a composition, followed by reading with gap-fills, then reading alone. The tasks took different amounts of time.",
+    "In context asks you to retrieve a word that fits a Dutch sentence. Type it, then read the complete sentence and check the meaning.",
+    "Some Empirical Evidence for the Involvement Load Hypothesis in Vocabulary Acquisition",
+    "Language Learning",
+    "10.1111/0023-8333.00164",
+  ],
+  [
     "Go from reading to writing",
     "Webb · 2005",
     "Japanese learners of English benefited more from reading when time was held equal. Writing sentences took longer and was more effective when learners had the time to finish.",
@@ -69,7 +78,7 @@ export const research = `<article class="research">
 <p>Woord combines retrieval practice, spaced reviews and immediate feedback to help you remember 2,000 Dutch word forms.</p></section>
 <div class="evidence"><strong>80%</strong><p>of translations recalled a week later with repeated testing, compared with <b>33–36%</b> when testing stopped after one success.</p>
 <small>Swahili vocabulary experiment · Karpicke & Roediger, 2008</small></div>
-<h4>Seven studies behind your lessons</h4>
+<h4>${studies.length} studies behind your lessons</h4>
 ${studies
   .map(
     ([
@@ -86,6 +95,7 @@ ${studies
   )
   .join("")}
 <h4>Your study plan</h4>
+<details><summary>Vocabulary and the CEFR</summary><p>The <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe’s CEFR scale</a> describes communication skills. Woord uses familiar phrases, routine situations and reasons or opinions to organize A1, A2 and B1 practice. See Skill stats in Progress for your listening and sentence results.</p></details>
 <details><summary>How scoring and reviews work</summary>
 <p><b>Mastery.</b> Five successful scheduled answers, including the first, earn mastery. Correct guesses hold your level. A miss resets it and schedules a review after ten minutes. Immediate retries give no extra credit. You score your own flashcards.</p>
 <p><b>Study effort.</b> Woord budgets 5% more time per letter beyond five, up to 1.5×. For example, <i>water</i> counts as 1× and <i>bedankt</i> as 1.1×. This rule estimates the work of introducing each word. Your answers determine mastery.</p>

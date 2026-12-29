@@ -26,6 +26,9 @@ export function validate(s: Progress, size: number): Progress {
         valid(+i) &&
         String(+i) === i &&
         Number.isFinite(w.due) &&
+        [w.context, w.listening, w.typing].every(
+          (v) => v === undefined || typeof v === "boolean",
+        ) &&
         (w.unsure === undefined || typeof w.unsure === "boolean") &&
         (w.guessedRight === undefined ||
           (Number.isInteger(w.guessedRight) &&

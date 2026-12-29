@@ -32,7 +32,7 @@ export function question(
   const { i, intro, spell, retry } = item,
     [nl, en] = deck[i];
   const listen = r.mode === "Listening",
-    context = spell && r.mode === "Daily lesson" && gaps[i],
+    context = spell && !r.test && gaps[i],
     typing = context || r.mode === "Typing" || spell,
     cards = r.mode === "Flashcards";
   const title = intro
@@ -70,7 +70,7 @@ export function question(
             ${glyph("bookmark")}
           </button>
         </div>
-        <h1>
+        <h1 class=${context ? "sentence" : ""}>
           ${listen ? "" : context ? gaps[i] : typing ? en : nl}
           ${typing ? nothing : speaker(i)}
         </h1>
@@ -131,7 +131,7 @@ export function feedback(
     </div>
     ${delayed ? html`<p>30-day recall · ${ok && !r.guess ? "Passed" : "Missed"}</p>` : nothing}
     ${ok && r.guess ? html`<p>Correct guess. Your level stays the same. Due again within a day.</p>` : nothing}
-    ${(!ok || r.guess) && !r.test ? example(i) : nothing}<button
+    ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button
       data-a="next"
       class="primary"
     >

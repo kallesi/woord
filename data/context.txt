@@ -1,0 +1,42 @@
+#A2
+bus|Ik neem de bus naar mijn werk.|I take the bus to work.
+raam|Wil je het raam even dichtdoen?|Could you close the window?
+tas|Mijn sleutels zitten in mijn tas.|My keys are in my bag.
+keuken|We eten meestal in de keuken.|We usually eat in the kitchen.
+verjaardag|Wat wil je voor je verjaardag?|What do you want for your birthday?
+ontbijt|Na het ontbijt ga ik naar school.|After breakfast I go to school.
+brief|Ik heb een brief van mijn oma gekregen.|I received a letter from my grandma.
+computer|Ik gebruik mijn computer voor mijn werk.|I use my computer for work.
+gratis|Kinderen onder de zes mogen gratis mee.|Children under six can travel for free.
+gesloten|De winkel is op zondag gesloten.|The shop is closed on Sundays.
+strand|Bij mooi weer gaan we naar het strand.|When the weather is nice we go to the beach.
+buren|Onze nieuwe buren hebben twee kinderen.|Our new neighbours have two children.
+zwemmen|In de zomer gaan we vaak zwemmen.|In summer we often go swimming.
+tuin|De kinderen spelen in de tuin.|The children are playing in the garden.
+taart|Wil je nog een stukje taart?|Would you like another slice of cake?
+trap|De lift is kapot, dus ik neem de trap.|The lift is broken so I take the stairs.
+taxi|Kun je een taxi voor ons bellen?|Can you call a taxi for us?
+glas|Mag ik nog een glas water?|May I have another glass of water?
+minuut|Wacht je nog een minuut op mij?|Will you wait another minute for me?
+kleur|Welke kleur heeft je nieuwe fiets?|What colour is your new bike?
+#B1
+ondanks|Ondanks de regen ging de wedstrijd door.|Despite the rain the match went ahead.
+daardoor|De trein had vertraging. Daardoor kwam ik te laat.|The train was delayed. As a result I arrived late.
+mening|Wat is jouw mening over het nieuwe plan?|What is your opinion of the new plan?
+beslissing|Na lang overleg namen we eindelijk een beslissing.|After lengthy discussions we finally made a decision.
+twijfel|Ik twijfel nog of ik de baan moet aannemen.|I still doubt whether I should take the job.
+verantwoordelijk|Wie is verantwoordelijk voor de veiligheid van de gasten?|Who is responsible for guests’ safety?
+vergadering|Tijdens de vergadering bespraken we de kosten.|During the meeting we discussed the costs.
+aanbod|Ik heb besloten om hun aanbod te accepteren.|I have decided to accept their offer.
+mogelijkheid|Is er een mogelijkheid om thuis te werken?|Is there a possibility of working from home?
+verandering|Na de verhuizing moest ik wennen aan de verandering.|After the move I had to get used to the change.
+overtuigd|Ik ben ervan overtuigd dat het gaat lukken.|I am convinced it will work.
+nauwelijks|Door het lawaai kon ik haar nauwelijks verstaan.|Because of the noise I could barely understand her.
+tegenwoordig|Tegenwoordig werken steeds meer mensen thuis.|Nowadays more and more people work from home.
+waarschijnlijk|Als we nu vertrekken, halen we waarschijnlijk de trein.|If we leave now we will probably catch the train.
+herinneringen|Deze foto brengt mooie herinneringen terug.|This photo brings back fond memories.
+ontslag|Hij nam ontslag omdat hij meer tijd voor zijn gezin wilde.|He resigned because he wanted more time for his family.
+verzoek|Op verzoek van de klant hebben we de afspraak verzet.|At the customer’s request we moved the appointment.
+vergissing|Ik heb per vergissing het verkeerde bestand gestuurd.|I sent the wrong file by mistake.
+geïnteresseerd|Ze is vooral geïnteresseerd in de geschiedenis van de stad.|She is especially interested in the history of the city.
+doorgaan|Dankzij de extra hulp kon het concert toch doorgaan.|Thanks to the extra help the concert could go ahead after all.

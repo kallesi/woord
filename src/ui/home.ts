@@ -82,5 +82,10 @@ export function practice() {
             </div>
           </button>`,
       )}
-    </section>`;
+    </section>
+    <button class="row context-start" data-a="context">
+      ${glyph("book-open")}<span
+        ><b>In context</b>Fill in the missing Dutch word</span
+      >${glyph("arrow-right")}
+    </button>`;
 }

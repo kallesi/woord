@@ -3,6 +3,9 @@ export interface Model {
   weights: number[];
 }
 export interface Word {
+  context?: boolean;
+  listening?: boolean;
+  typing?: boolean;
   first?: string;
   level: number;
   due: number;
