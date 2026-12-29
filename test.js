@@ -78,6 +78,25 @@ assert.ok(
 );
 await p.screenshot({ path: "/tmp/woord-research.png" });
 await click("close");
+const beforeGame = await state();
+await click("match");
+const matches = await p
+  .locator(".board [lang=nl] button")
+  .evaluateAll((els) => els.map((el) => el.dataset.a.slice(2)));
+assert.equal(matches.length, 4);
+await click("nl" + matches[0]);
+await click("en" + matches[1]);
+assert.equal(await p.locator(".pair.wrong").count(), 2);
+await p.screenshot({ path: "/tmp/woord-match.png" });
+for (const id of matches) {
+  await click("en" + id);
+  await click("nl" + id);
+}
+assert.equal(await p.locator(".pair.matched").count(), 8);
+await click("match");
+assert.equal(await p.innerText("#score"), "0 / 4");
+await click("exit");
+assert.deepEqual(await state(), beforeGame);
 await click("guide");
 assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
 await click("close");

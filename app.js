@@ -226,10 +226,12 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached" : "Daily lesson"}</h1>
- <div class="meta">${list.length - n} new <em></em>${n} review${n === 1 ? "" : "s"}</div>
+  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Explore Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goed zo!" : today() ? "Welkom!" : "Hallo!"}</h1>
+ <div class="meta">${today() >= p.total ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? [list.length - n ? list.length - n + " new word" + (list.length - n === 1 ? "" : "s") : "", n ? n + " review" + (n === 1 ? "" : "s") : ""].filter(Boolean).join(" · ") : ""}</div>
  ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- ${goal(p)}${tracker()}${btn("placement", icon("book-open") + "<div><h3>Placement test</h3><span>Set aside words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, icon(["layers", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
+ <div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
+ <section class="modes">${["Match", ...modes].map((m, i) => btn(i === 0 ? "match" : "mode" + (i - 1), icon(["layers", "book-open", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Pair four words", "Recall meanings", "Train your ear", "Spell in Dutch"][i] + "</span></div>")).join("")}</section>
+ <div class="record">${goal(p)}${tracker()}</div>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
@@ -432,7 +434,7 @@ function results() {
   icons();
 }
 function render() {
-  head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", streak() + (streak() === 1 ? " day" : " days"), "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
+  head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", streak() ? streak() + (streak() === 1 ? " day" : " days") : "Study record", "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
   main.innerHTML = [home, bank, progress][page]();
   $("nav .active")?.setAttribute("aria-current", "page");
   if (page === 1) {
@@ -457,6 +459,91 @@ const shuffle = (a) => {
   }
   return a;
 };
+// Recreational rounds are deliberately separate from recorded review attempts.
+function quickMatch() {
+  const pool = order.filter((i) => !retired(i));
+  const selected = [],
+    used = new Set();
+  const preferred = pool.filter((i) => rec(i) || star(i));
+  for (const i of [
+    ...shuffle(preferred),
+    ...shuffle(pool.slice(0, 20)),
+    ...pool,
+  ]) {
+    const meanings = deck[i][1]
+      .split(" / ")
+      .map((s) => s.replace(/ \(.+\)$/, ""));
+    if (meanings.some((m) => used.has(m))) continue;
+    selected.push(i);
+    meanings.forEach((m) => used.add(m));
+    if (selected.length === 4) break;
+  }
+  if (selected.length < 2)
+    return toast("Restore more words in the word bank to play.");
+  const right = shuffle(selected);
+  if (right.every((i, k) => i === selected[k])) right.push(right.shift());
+  const column = (list, side) =>
+    list
+      .map((i) => btn(side + i, deck[i][side === "nl" ? 0 : 1], "pair"))
+      .join("");
+  round = { pairs: 0, misses: 0, total: selected.length };
+  head.hidden = true;
+  main.className = "lesson match";
+  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End game")}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
+ <h2>Quick match</h2><p>Pair each Dutch word with its meaning.</p>
+ <div class="board"><section lang="nl">${column(selected, "nl")}</section><section>${column(right, "en")}</section></div>
+ <p class="verdict" aria-live="polite">Pick a card to start.</p><div id="again"></div>`;
+  document
+    .querySelectorAll(".pair")
+    .forEach((b) => b.setAttribute("aria-pressed", "false"));
+  icons();
+  window.scrollTo(0, 0);
+}
+function pickPair(b) {
+  const r = round,
+    first = r.pick;
+  const say = (text) => ($(".verdict").textContent = text);
+  for (const el of document.querySelectorAll(".pair.wrong"))
+    el.classList.remove("wrong");
+  if (first) first.setAttribute("aria-pressed", "false");
+  r.pick = null;
+  if (first === b) return say("Pick a card to start.");
+  const side = b.dataset.a.slice(0, 2);
+  if (!first || first.dataset.a.startsWith(side)) {
+    r.pick = b;
+    b.setAttribute("aria-pressed", "true");
+    return say(
+      side === "nl" ? "Find the English meaning." : "Find the Dutch word.",
+    );
+  }
+  const i = +b.dataset.a.slice(2);
+  if (+first.dataset.a.slice(2) !== i) {
+    r.misses++;
+    for (const el of [first, b]) el.classList.add("wrong");
+    return say("Give that pair another try.");
+  }
+  for (const el of [first, b]) {
+    el.disabled = true;
+    el.classList.add("matched");
+  }
+  r.pairs++;
+  $(".meter div").style.width = (r.pairs / r.total) * 100 + "%";
+  $("#score").textContent = r.pairs + " / " + r.total;
+  say("Goed zo! " + deck[i][0] + " · " + deck[i][1]);
+  if (r.pairs === r.total) {
+    say(
+      r.misses
+        ? "Lekker bezig! You found every pair."
+        : "Perfect round! Every pair on the first try.",
+    );
+    $("#again").innerHTML =
+      btn("match", "Play again " + icon("rotate-ccw"), "primary") +
+      btn("exit", "Back to lessons", "small");
+    icons();
+    $("#again").scrollIntoView({ block: "nearest" });
+  }
+}
+
 function speak(i) {
   play(i, deck[i][0], toast, state.deviceVoice);
 }
@@ -547,7 +634,7 @@ function next() {
             "primary",
           )
         : "";
-    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + " words recalled</h2>" : target + "<h2>Session complete!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
+    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + " words recalled</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
     icons();
     return;
   }
@@ -839,6 +926,8 @@ document.onclick = (e) => {
     );
     return $('[data-a="exit"]').click();
   }
+  if (a === "match") return quickMatch();
+  if (b.classList.contains("pair")) return pickPair(b);
   if (a === "daily") start("Daily lesson", daily());
   if (a.startsWith("mode")) {
     let pool = available().filter((i) => rec(i) || star(i));

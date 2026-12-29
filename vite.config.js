@@ -8,8 +8,8 @@ export default {
         short_name: "Woord",
         start_url: "./",
         display: "standalone",
-        background_color: "#f7f4ec",
-        theme_color: "#f7f4ec",
+        background_color: "#fffbf6",
+        theme_color: "#fffbf6",
         icons: [192, 512].map((n) => ({
           src: n + ".png",
           sizes: n + "x" + n,
