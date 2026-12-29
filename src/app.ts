@@ -1074,11 +1074,14 @@ document.onclick = (e) => {
     void cloud.prepare();
     return;
   }
+  if (a === "cancelLogin") return cloud.cancelLogin();
   if (a === "driveLogin") {
     if (!cloud.ready) return cloud.prepare();
-    return cloud.connect(
-      modal.querySelector<HTMLInputElement>("#drive-id")!.value.trim(),
-    );
+    const input = modal.querySelector<HTMLInputElement>("#drive-id")!;
+    const login = cloud.connect(input.value.trim());
+    if (!cloud.busy) input.focus();
+    modal.querySelector(".drive-state")?.scrollIntoView({ block: "nearest" });
+    return login;
   }
   if (a === "disconnect") {
     cloud.disconnect();

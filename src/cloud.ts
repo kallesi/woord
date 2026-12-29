@@ -16,6 +16,7 @@ export class Cloud {
   status = "Offline only";
   busy = false;
   ready = false;
+  loading = false;
   private drive?: Drive;
   private timer?: number;
   private generation = 0;
@@ -69,33 +70,52 @@ export class Cloud {
     this.hooks.changed();
   }
   async prepare() {
-    if (this.ready || this.authorized) return;
+    if (this.ready || this.authorized || this.loading) return;
+    this.loading = true;
+    this.hooks.changed();
     try {
       await loadIdentity();
       this.ready = true;
-      this.hooks.changed();
+      this.status = this.config ? "Sign in to resume" : "Offline only";
     } catch {
-      this.message("Can’t reach Google. Check your connection and retry.");
+      this.status =
+        "Can’t reach Google. Check your connection or content blocker and retry.";
+    } finally {
+      this.loading = false;
+      this.hooks.changed();
     }
   }
   private persist(config: Config) {
     localStorage.setItem(storageKey, JSON.stringify(config));
     this.config = config;
   }
+  cancelLogin() {
+    if (!this.busy || this.authorized) return;
+    this.generation++;
+    this.busy = false;
+    this.message(
+      "Sign-in cancelled. Allow pop-ups for Woord before trying again.",
+    );
+  }
   async connect(id: string) {
     if (this.busy) return;
     if (!validClient(id))
       return this.message(
-        "Enter a Web OAuth client ID ending in .apps.googleusercontent.com.",
+        id
+          ? "Use the full Web client ID ending in .apps.googleusercontent.com."
+          : "Paste your client ID first. Open “Get your own client ID” above for setup.",
       );
     const version = ++this.generation;
     this.busy = true;
-    this.message("Waiting for Google…");
+    this.message(
+      "Finish in the Google window. If it didn’t open, cancel and retry with pop-ups allowed.",
+    );
     let session: Drive | undefined;
     try {
       this.hooks.current();
       session = await authorize(id);
       if (version !== this.generation) return session.close();
+      this.message("Connecting to Drive…");
       const account = await session.account();
       if (version !== this.generation) return session.close();
       if (

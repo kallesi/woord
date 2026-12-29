@@ -12,7 +12,7 @@ interface Identity {
     scope: string;
     include_granted_scopes: boolean;
     callback: (token: Token) => void;
-    error_callback: () => void;
+    error_callback: (error: { type: string }) => void;
   }): { requestAccessToken(): void };
 }
 declare global {
@@ -22,13 +22,22 @@ declare global {
 }
 let loading: Promise<void> | undefined;
 export function loadIdentity() {
-  if (window.google?.accounts?.oauth2) return Promise.resolve();
+  if (window.google?.accounts?.oauth2?.initTokenClient)
+    return Promise.resolve();
   return (loading ??= new Promise<void>((resolve, reject) => {
     const script = document.createElement("script");
     script.src = "https://accounts.google.com/gsi/client";
     script.async = true;
-    script.onload = () => resolve();
-    script.onerror = () => {
+    const timeout = window.setTimeout(failed, 12000);
+    script.onload = () => {
+      if (!window.google?.accounts?.oauth2?.initTokenClient) return failed();
+      clearTimeout(timeout);
+      resolve();
+    };
+    script.onerror = failed;
+    function failed() {
+      clearTimeout(timeout);
+      script.onload = script.onerror = null;
       loading = undefined;
       script.remove();
       reject(
@@ -36,32 +45,58 @@ export function loadIdentity() {
           "Google sign-in is unavailable. Check your connection and try again.",
         ),
       );
-    };
+    }
     document.head.append(script);
   }));
 }
 export function authorize(client: string) {
   return new Promise<Drive>((resolve, reject) => {
-    const fail = () =>
+    let settled = false;
+    const timeout = window.setTimeout(() => fail("timeout"), 120000);
+    function fail(type?: string) {
+      if (settled) return;
+      settled = true;
+      clearTimeout(timeout);
       reject(
         new DriveError(
-          "Sign-in didn’t finish. Check your client ID, allowed origin and popup settings.",
+          type === "popup_failed_to_open"
+            ? "Google couldn’t open. Allow pop-ups for Woord and try again."
+            : type === "popup_closed"
+              ? "Google sign-in closed. Tap Sign in to try again."
+              : type === "access_denied"
+                ? "Drive access was declined. Approve access to sync."
+                : type === "timeout"
+                  ? "Google didn’t respond. Check pop-up settings and try again."
+                  : "Sign-in failed. Check your Web client ID and authorize " +
+                    location.origin +
+                    " in Google Cloud.",
         ),
       );
+    }
     const google = window.google?.accounts?.oauth2;
     if (!google || !validClient(client)) return fail();
-    google
-      .initTokenClient({
-        client_id: client,
-        scope,
-        include_granted_scopes: false,
-        error_callback: fail,
-        callback: (t) => {
-          if (t.error || !t.access_token || !(t.expires_in > 0)) return fail();
-          resolve(new Drive(t.access_token, Date.now() + t.expires_in * 1000));
-        },
-      })
-      .requestAccessToken();
+    try {
+      google
+        .initTokenClient({
+          client_id: client,
+          scope,
+          include_granted_scopes: false,
+          error_callback: (e) => fail(e?.type),
+          callback: (t) => {
+            if (settled) return;
+            if (t.error || !t.access_token || !(t.expires_in > 0))
+              return fail(t.error);
+            settled = true;
+            clearTimeout(timeout);
+            resolve(
+              new Drive(t.access_token, Date.now() + t.expires_in * 1000),
+            );
+          },
+        })
+        .requestAccessToken();
+    } catch {
+      fail();
+    }
   });
 }
 interface Entry {

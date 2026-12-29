@@ -27,7 +27,10 @@ async function open() {
       contentType: "application/javascript",
       body: `window.google={accounts:{oauth2:{initTokenClient(options){
  if(options.scope!=="https://www.googleapis.com/auth/drive.appdata" || options.client_id!=="${client}" || options.include_granted_scopes)throw Error()
- return {requestAccessToken(){options.callback({access_token:"test-access-token",expires_in:3600})}}
+ return {requestAccessToken(){
+ if(window.popup==="blocked")return options.error_callback({type:"popup_failed_to_open"})
+ if(window.popup==="silent"){window.late=options.callback;return}
+ options.callback({access_token:"test-access-token",expires_in:3600})}}
  }}}}`,
     });
   });
@@ -140,7 +143,37 @@ try {
       animations: "disabled",
     });
   }
+  const signIn = b.locator('[data-a="driveLogin"]');
+  await signIn.tap();
+  await b.getByText(/Paste your client ID first/).waitFor();
+  assert.ok(
+    await b
+      .locator("#drive-id")
+      .evaluate((el) => el === document.activeElement),
+  );
   await b.fill("#drive-id", client);
+  await b.evaluate(() => {
+    Object.assign(window, { popup: "blocked" });
+  });
+  await signIn.tap();
+  await b.getByText(/Allow pop-ups/).waitFor();
+  assert.equal(await b.inputValue("#drive-id"), client);
+  await b.evaluate(() => {
+    Object.assign(window, { popup: "silent" });
+  });
+  await signIn.tap();
+  await b.locator('[data-a="cancelLogin"]').tap();
+  await b.evaluate(() => {
+    Object.assign(window, { popup: "ok" });
+    (window as unknown as { late: (token: object) => void }).late({
+      access_token: "stale",
+      expires_in: 3600,
+    });
+  });
+  assert.equal(
+    await b.evaluate(() => localStorage.getItem("woord-drive-v1")),
+    null,
+  );
   await click(b, "driveLogin");
   await synced(b);
   assert.deepEqual(await stars(b), [0]);

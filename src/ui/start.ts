@@ -89,7 +89,7 @@ export function drivePanel(cloud: Cloud, state: Progress) {
               spellcheck="false"
               placeholder="Paste your client ID"
               .value=${config?.client ?? ""}
-              ?readOnly=${!!config}
+              ?readOnly=${!!config || busy}
             />
             <small
               >Woord remembers the client ID on this device. Sign in again after
@@ -105,23 +105,29 @@ export function drivePanel(cloud: Cloud, state: Progress) {
       ${cloud.status}${config?.last ? html`<small>Last synced ${new Date(config.last).toLocaleString()}</small>` : nothing}
     </p>
     ${
-      !authorized
-        ? html`<button class="primary" data-a="driveLogin" ?disabled=${busy}>
-            ${cloud.ready ? "Sign in with Google" : "Load Google sign-in"}
-          </button>`
-        : conflict
-          ? html`<p>
-                Both copies changed. Choose one to replace progress across
-                devices. Save a backup first to keep this device’s copy.
-              </p>
-              <button data-a="shareFile">Save a backup</button>
-              <button data-a="keepLocal" ?disabled=${busy}>
-                Keep this device<small>${summary(state)}</small>
-              </button>
-              ${conflict.copies.map((c, i) => html`<button data-a="keepDrive${i}" ?disabled=${busy}>Keep Drive · ${new Date(c.savedAt).toLocaleString()}<small>${summary(c.data)}</small></button>`)}`
-          : html`<button class="primary" data-a="syncNow" ?disabled=${busy}>
-              Sync now
+      !authorized && busy
+        ? html`<button data-a="cancelLogin">Cancel sign-in</button>`
+        : !authorized
+          ? html`<button
+              class="primary"
+              data-a="driveLogin"
+              ?disabled=${cloud.loading}
+            >
+              ${cloud.loading ? "Loading Google…" : cloud.ready ? "Sign in with Google" : "Retry loading Google"}
             </button>`
+          : conflict
+            ? html`<p>
+                  Both copies changed. Choose one to replace progress across
+                  devices. Save a backup first to keep this device’s copy.
+                </p>
+                <button data-a="shareFile">Save a backup</button>
+                <button data-a="keepLocal" ?disabled=${busy}>
+                  Keep this device<small>${summary(state)}</small>
+                </button>
+                ${conflict.copies.map((c, i) => html`<button data-a="keepDrive${i}" ?disabled=${busy}>Keep Drive · ${new Date(c.savedAt).toLocaleString()}<small>${summary(c.data)}</small></button>`)}`
+            : html`<button class="primary" data-a="syncNow" ?disabled=${busy}>
+                Sync now
+              </button>`
     }
     ${config ? html`<button data-a="disconnect">Disconnect on this device</button><small>Disconnecting keeps your progress here and in Drive.</small>` : html`<button data-a="offline">Skip · Offline only</button>`}
   </section>`;
