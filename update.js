@@ -1,4 +1,4 @@
-export async function update(button) {
+export async function update(button, prepare) {
   const message = (text) => (button.textContent = text);
   if (!navigator.onLine || !navigator.serviceWorker)
     return message("Connect to the internet to update");
@@ -10,6 +10,7 @@ export async function update(button) {
     if (!reg.waiting && !reg.installing) await reg.update();
     const worker = reg.waiting || reg.installing;
     if (!worker) return message("App is up to date");
+    if (!prepare(false)) return message("Update paused · Check progress");
     message("Installing update…");
     await new Promise((resolve, reject) => {
       const timeout = setTimeout(() => reject(Error()), 90000);
@@ -24,6 +25,7 @@ export async function update(button) {
       worker.addEventListener("statechange", check);
       check();
     });
+    if (!prepare(true)) return message("Update paused · Check progress");
     location.reload();
   } catch {
     message("Update failed · Tap to retry");

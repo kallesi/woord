@@ -876,3 +876,32 @@ button,
     min-height: 44px;
   }
 }
+:root .tracker .grow > .track:nth-child(2) div {
+  background: var(--jade);
+}
+.tracker .track + .row {
+  margin-top: 12px;
+}
+:root .tracker .row {
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.tracker .row b {
+  white-space: nowrap;
+}
+@media (max-width: 400px) {
+  :root .tracker .medal {
+    display: none;
+  }
+}
+#storage-warning {
+  position: fixed;
+  left: 50%;
+  transform: translateX(-50%);
+  bottom: calc(80px + env(safe-area-inset-bottom));
+  width: min(94%, 440px);
+  padding: 14px;
+  z-index: 20;
+  background: #802e17;
+  color: white;
+}

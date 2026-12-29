@@ -5,7 +5,7 @@ export const emptyProgress = () => ({
   stars: [],
   days: {},
 });
-function validate(s, size) {
+export function validate(s, size) {
   const valid = (i) => Number.isInteger(i) && i >= 0 && i < size;
   if (
     [s.days, s.words].some(
@@ -53,13 +53,32 @@ function validate(s, size) {
   const { plan, words, stars, days, known, model, deviceVoice } = s;
   return { plan, words, stars, days, known, model, deviceVoice };
 }
-export function makeBackup(state, size) {
-  return JSON.stringify({
-    app: "Woord",
-    version: 2,
-    savedAt: new Date().toISOString(),
-    courses: { nl: validate(state, size) },
-  });
+export function makeBackup(state, size, deck) {
+  return JSON.stringify(
+    {
+      app: "Woord",
+      version: 2,
+      savedAt: new Date().toISOString(),
+      courses: { nl: validate(state, size) },
+      // Make numeric IDs useful outside Woord without duplicating the full deck.
+      wordIndex: deck
+        ? Object.fromEntries(
+            [
+              ...new Set([
+                ...Object.keys(state.words).map(Number),
+                ...state.stars,
+                ...(state.known || []),
+              ]),
+            ].map((i) => [i, deck[i][0]]),
+          )
+        : undefined,
+      source: deck
+        ? "Dutch word forms adapted from Hermit Dave, FrequencyWords, OpenSubtitles 2018, https://github.com/hermitdave/FrequencyWords (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)"
+        : undefined,
+    },
+    null,
+    2,
+  );
 }
 export function parseBackup(text, size) {
   const b = JSON.parse(text);

@@ -25,6 +25,7 @@ import { recordAttempt } from "./review.js";
 import { research } from "./research.js";
 import { reviewOrder, threshold } from "./memory.js";
 import { deviceVoice, preload, play, stop } from "./playback.js";
+import { openProgress } from "./progress.js";
 import { update } from "./update.js";
 
 import "@fontsource-variable/source-serif-4";
@@ -114,17 +115,66 @@ function toast(s) {
   $("[role=status]").textContent = s;
   timer = setTimeout(() => ($("[role=status]").textContent = ""), 4200);
 }
-try {
-  state = JSON.parse(localStorage.getItem(key)) || state;
-} catch {
-  toast("Storage unavailable. Export progress before closing.");
+const progressStore = openProgress(key, deck.length);
+state = progressStore.data;
+let blocked = progressStore.issue;
+function warn(message) {
+  blocked = message;
+  if (!$("#storage-warning")) {
+    const banner = document.createElement("button");
+    banner.id = "storage-warning";
+    banner.dataset.a = "recovery";
+    document.body.append(banner);
+  }
+  $("#storage-warning").textContent = message + " Tap for recovery.";
 }
 function save() {
   try {
-    localStorage.setItem(key, JSON.stringify(state));
+    progressStore.save(state);
   } catch {
-    toast("Could not save on device. Export a backup in Settings.");
+    warn("Progress could not be saved. Export JSON before closing.");
   }
+}
+function prepareUpdate(transfer) {
+  try {
+    if (blocked) throw Error();
+    progressStore.prepare(state, transfer);
+    return true;
+  } catch {
+    warn("Update paused. Keep this window open and export your progress.");
+    return false;
+  }
+}
+addEventListener("storage", (e) => {
+  if (e.key !== key && e.key !== null) return;
+  try {
+    progressStore.current();
+  } catch {
+    warn(
+      "The saved record changed in another window. This window won’t overwrite it.",
+    );
+  }
+});
+let recoveries = [];
+function recovery() {
+  recoveries = progressStore.candidates();
+  const describe = (data) =>
+    Object.keys(data.words).length +
+    " words studied · " +
+    Object.keys(data.days).length +
+    " days active";
+  popup(
+    "Find progress",
+    `<p>${blocked || "Open in this window"}<br><b>${describe(state)}</b></p>
+ ${recoveries.map(({ name, value }, i) => btn("recover" + i, name + " · " + describe(value))).join("")}
+ <p>If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save JSON to Files, then restore that file here. Check Downloads and iCloud Drive for a Woord JSON file.</p>
+ <p>Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.</p>
+ ${btn("export", "Save current JSON to Files" + icon("download"))}
+ ${btn("import", "Restore from JSON" + icon("upload"))}
+ <input hidden type=file accept=".json,application/json">
+ ${btn("settings", "Back to Settings", "small")}`,
+  );
+  $("dialog input").onchange = restore;
 }
 const rec = (i) => state.words[i],
   due = (i) => !retired(i) && rec(i)?.due <= Date.now(),
@@ -200,21 +250,27 @@ function timeline() {
 const medal =
   '<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function tracker() {
-  const { count, last, next, percent } = milestone(state);
-  const left = next - count;
+  const recalled = milestone(state);
+  const line = (label, track) =>
+    `<div class="row"><h3>${label}</h3><b>${track.count} / ${track.next ?? track.last}</b></div><div class="track"><div style="width:${track.percent}%"></div></div>`;
+  const remaining = recalled.next - recalled.count;
   return btn(
     "milestones",
     medal +
-      `<div class="grow"><div class="row"><h3>${next ? "Words recalled" : "2,000 words recalled"}</h3><b>${count} / ${next ?? last}</b></div>
- <div class="track"><div style="width:${percent}%"></div></div><span>${!count ? "First milestone at 10 words" : next ? left + " more " + (left === 1 ? "word" : "words") + " to your next milestone" : "2,000 words recalled"}</span></div>`,
+      `<div class="grow">${line("New words studied", recalled.studied)}${line("Words recalled", recalled)}
+ <span>${recalled.next ? remaining + " more word" + (remaining === 1 ? "" : "s") + " to your next recall milestone" : "All 2,000 words recalled"}</span></div>`,
     "tracker",
   );
 }
 function badges() {
-  const { count, next } = milestone(state);
+  const recalled = milestone(state);
+  const grid = (label, track) =>
+    `<h4>${label} · ${track.count} / 2,000</h4><div class="badges">${milestones.map((n) => '<div class="' + (n <= track.count ? "earned" : n === track.next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`;
   popup(
-    "Recall milestones",
-    `<p>You've recalled <b>${count.toLocaleString()}</b> different words on the first try. Each word counts once. Marked guesses and immediate retries don’t count. Milestones stay in your record.</p><div class="badges">${milestones.map((n) => '<div class="' + (n <= count ? "earned" : n === next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`,
+    "Word milestones",
+    `<p>Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.</p>
+ <p><b>${recalled.recalls.toLocaleString()} successful recalls</b> including repeat practice. Immediate retries, matches and placement skips earn no credit.</p>
+ ${grid("New words studied", recalled.studied)}${grid("Words recalled", recalled)}`,
   );
 }
 function home() {
@@ -560,7 +616,7 @@ function start(mode, list) {
     return toast("All words set aside. Restore some in the word bank.");
   navigator.storage?.persist?.().catch(() => {});
   round = {
-    badge: milestone(state).last,
+    badge: milestone(state),
     mode,
     total: list.length,
     score: 0,
@@ -621,7 +677,12 @@ function next() {
   r.item = r.queue.shift();
   if (!r.item) {
     if (r.sample) return finishTest(r);
-    const earned = milestone(state).last;
+    const earned = milestone(state);
+    const awards = [];
+    if (earned.studied.last > r.badge.studied.last)
+      awards.push(earned.studied.last + " words studied");
+    if (earned.last > r.badge.last)
+      awards.push(earned.last + " words recalled");
     const pending = plan().total - today();
     const followup =
       r.mode === "Daily lesson" && pending > 0
@@ -634,7 +695,7 @@ function next() {
             "primary",
           )
         : "";
-    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + " words recalled</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
+    main.innerHTML = `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " Save a backup", "small")}</div></section>`;
     icons();
     return;
   }
@@ -791,7 +852,11 @@ function settings() {
       ) +
       btn("update", "Update app" + icon("rotate-ccw")) +
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
+      btn("recovery", "Find missing progress" + icon("search")) +
       btn("backupHelp", "How backups work" + icon("info")) +
+      (navigator.share
+        ? btn("shareFile", "Share backup to Files" + icon("upload"))
+        : "") +
       btn("export", "Save JSON to Files" + icon("download")) +
       btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
@@ -801,6 +866,35 @@ function settings() {
       "</section><small>Progress saves automatically in Woord. Save a JSON file to iCloud Drive for a separate backup.</small>",
   );
   $("dialog input").onchange = restore;
+}
+async function exportFile(share) {
+  let file;
+  try {
+    const time = new Date().toISOString().replaceAll(":", "-").slice(0, 19);
+    file = new File(
+      [makeBackup(state, deck.length, deck)],
+      "woord-dutch-" + time + "Z.json",
+      { type: "application/json" },
+    );
+  } catch {
+    return alert("Could not export Dutch progress.");
+  }
+  if (share && navigator.share) {
+    try {
+      const payload = { files: [file] };
+      if (navigator.canShare?.(payload)) {
+        await navigator.share(payload);
+        return;
+      }
+    } catch (error) {
+      if (error.name === "AbortError") return;
+    }
+  }
+  const link = document.createElement("a");
+  link.download = file.name;
+  link.href = URL.createObjectURL(file);
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
 async function restore(e) {
   let data;
@@ -812,6 +906,9 @@ async function restore(e) {
   } catch {
     return alert("Invalid Woord backup. Progress has not been changed.");
   }
+  restoreData(data);
+}
+function restoreData(data) {
   if (
     !confirm(
       `Replace Dutch progress with this backup?\n\n${Object.keys(data.words).length} studied · ${data.known?.length || 0} set aside`,
@@ -819,11 +916,13 @@ async function restore(e) {
   )
     return;
   try {
-    localStorage.setItem(key, JSON.stringify(data));
+    progressStore.replace(data);
   } catch {
     return alert("Could not restore progress. Check available storage.");
   }
   state = data;
+  blocked = "";
+  $("#storage-warning")?.remove();
   modal.close();
   render();
   toast("Backup restored");
@@ -878,7 +977,25 @@ document.onclick = (e) => {
       icons();
     } else results();
   }
-  if (a === "update") return update(b);
+  if (a === "recovery") {
+    if (round) {
+      round = null;
+      head.hidden = false;
+      main.className = "";
+      render();
+    }
+    return recovery();
+  }
+  if (/^recover\d+$/.test(a)) return restoreData(recoveries[n].value);
+  if (a === "update") {
+    try {
+      progressStore.current();
+      if (blocked) throw Error();
+    } catch {
+      return recovery();
+    }
+    return update(b, prepareUpdate);
+  }
   if (a === "placement") {
     const first = ids.find((i) => category(i) < 2);
     if (first === undefined) return toast("All words mastered or set aside.");
@@ -1080,7 +1197,7 @@ document.onclick = (e) => {
     popup(
       "How backups work",
       `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
- <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone.</p>
+ <h4>In Files or iCloud Drive</h4><p>On iPhone, tap <b>Save a backup</b> after a lesson, then <b>Save to Files → iCloud Drive → Save</b>. You can also use <b>Save JSON to Files</b> in Settings and move the download to a folder you own. Each file has a date and time. Woord never uploads your history.</p>
  <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
@@ -1101,23 +1218,11 @@ document.onclick = (e) => {
       "<p>Open this site in Safari. Tap Share, then Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p><p>Open the installed app online once before going offline. Safari and the installed app may have separate progress. Use Export and Restore to transfer it.</p>",
     );
   if (a === "info") popup("Research & method", research);
-  if (a === "export") {
-    let link = document.createElement("a");
-    link.download = "woord-dutch-" + day() + ".json";
-    let json;
-    try {
-      json = makeBackup(state, deck.length);
-    } catch {
-      return alert("Could not export Dutch progress.");
-    }
-    link.href = URL.createObjectURL(
-      new Blob([json], {
-        type: "application/json",
-      }),
-    );
-    link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 30000);
-  }
+  if (a === "shareFile" || a === "export") return exportFile(a === "shareFile");
   if (a === "import") $("dialog input").click();
 };
 render();
+
+if (blocked) warn(blocked);
+else if (!Object.keys(state.words).length && progressStore.candidates().length)
+  recovery();

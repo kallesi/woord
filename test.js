@@ -120,6 +120,36 @@ while (await p.locator(".prompt").count()) {
 }
 assert.equal(attempts, 11);
 assert.match(await p.innerText(".tracker"), /1 more word/);
+assert.match(await p.innerText(".tracker"), /New words studied\s*10 \/ 25/);
+assert.match(await p.innerText(".tracker"), /Words recalled\s*9 \/ 10/);
+await p.screenshot({ path: "/tmp/woord-milestones.png" });
+await p.evaluate(() => {
+  Object.defineProperty(navigator, "canShare", {
+    configurable: true,
+    value: () => true,
+  });
+  Object.defineProperty(navigator, "share", {
+    configurable: true,
+    value: async ({ files }) => {
+      window.sharedFile = JSON.parse(await files[0].text());
+    },
+  });
+});
+await click("shareFile");
+await p.waitForFunction(() => window.sharedFile);
+assert.deepEqual(
+  await p.evaluate(() => window.sharedFile.courses.nl),
+  await state(),
+);
+assert.ok(
+  Object.values(await p.evaluate(() => window.sharedFile.wordIndex)).includes(
+    "hallo",
+  ),
+);
+await p.evaluate(() => {
+  delete navigator.canShare;
+  delete navigator.share;
+});
 await click("milestones");
 await p.waitForSelector(".badges .upnext");
 await click("close");

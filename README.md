@@ -43,3 +43,13 @@ Settings → Save JSON to Files exports the Dutch plan, practice history, placem
 The default is Steady (12 months). Plans run from 2 to 36 calendar months, anchored on selection or the first practice answer. Each day, the remaining new words are divided across the available introduction days, reserving 25 days for the four scheduled reviews after a correct first answer. Due reviews are additional. Sessions contain at most 10 distinct words, with retries as needed. The target date assumes daily study and can slip after missed sessions or incorrect answers.
 
 Milestones count each distinct word once after a successful first attempt in a practice round. Marked guesses, immediate retries and placement skips do not earn milestones. Current mastery is tracked separately.
+
+## Progress and updates
+
+The new-word track counts distinct attempted words. The recall track counts distinct words with at least one successful first try without a marked guess. Repeat successes appear in the milestone details. The tracks use existing records and require no migration.
+
+The Dutch record remains in localStorage under woord-v1. The app checks its last read before saving and pauses writes on unreadable or conflicting records. During an explicit update it temporarily carries the validated record through the reload in sessionStorage. This cannot survive clearing site data or removing the installation. Settings → Find missing progress checks for existing saved records in this storage context. Safari and Home Screen installations can use different stores.
+
+Save a backup after a lesson uses file sharing where supported and downloads JSON otherwise. Numeric word IDs are accompanied by a Dutch word index. Files remain under learner control. No server receives progress. Use Save to Files on iPhone and choose iCloud Drive for an external copy.
+
+Run node update.test.js with an optional previous build directory after building to exercise two service-worker upgrades and an offline relaunch.

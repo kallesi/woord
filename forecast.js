@@ -83,10 +83,7 @@ export const milestones = [
   100,
   ...Array.from({ length: 19 }, (_, i) => (i + 2) * 100),
 ];
-export function milestone(state) {
-  const count = Object.values(state.words).filter(
-    (w) => w.right > (w.guessedRight || 0),
-  ).length;
+function track(count) {
   const earned = milestones.filter((n) => n <= count);
   const last = earned.at(-1) ?? 0;
   const next = milestones[earned.length];
@@ -95,5 +92,15 @@ export function milestone(state) {
     last,
     next,
     percent: next ? (100 * count) / next : 100,
+  };
+}
+
+export function milestone(state) {
+  const words = Object.values(state.words);
+  const hits = words.map((w) => w.right - (w.guessedRight || 0));
+  return {
+    ...track(hits.filter((n) => n > 0).length),
+    studied: track(words.length),
+    recalls: hits.reduce((sum, n) => sum + n, 0),
   };
 }
