@@ -238,6 +238,12 @@ function timeline() {
     f = forecast(state, p);
   const row = (label: string, value: string | number) =>
     `<div><span>${label}</span><b>${value}</b></div>`;
+  const delta = Math.abs(f.difference);
+  const comparison = delta
+    ? delta +
+      (delta === 1 ? " day " : " days ") +
+      (f.difference < 0 ? "ahead of target" : "behind target")
+    : "On target";
   const progress = f.active
     ? `${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered`
     : "All words set aside";
@@ -246,20 +252,21 @@ function timeline() {
     `<section class="forecast-summary">
  <span>${duration(p.months)} · ${f.started ? "Day " + f.dayNumber : "Starts with your first answer"}</span>
  <h3>${f.estimated ? longDate(f.estimated) : f.active ? "Plan complete" : "No active words"}</h3>
- <p>${f.estimated ? "Estimated mastery · " + (f.days ? f.days + " day" + (f.days === 1 ? "" : "s") + " left" : "Today") : ""}</p>
+ <p>${f.estimated ? (f.history ? "At your pace · " + comparison : "Plan estimate · " + (f.days ? f.days + " day" + (f.days === 1 ? "" : "s") + " left" : "Today")) : ""}</p>
  <b>${progress}</b></section>
  <div class="forecast-list">
  ${row("Today’s new words", p.learned + " of " + p.quota)}
  ${row("Reviews left today", p.reviews.length)}
- ${f.recent !== null ? row("Last 7 full days", f.recent + " new words") : ""}
+ ${f.history ? row("Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + " new words/day" : f.sessions + " study days") : ""}
  ${f.nextDate ? row(f.nextMark === 1 ? "First word mastered" : f.nextMark!.toLocaleString("en-US") + " mastered", formatDate(f.nextDate)) : ""}
  ${row("Last new word", f.lastNew ? formatDate(f.lastNew) : "None left")}
  ${row("Plan target", formatDate(p.end))}
  </div>
- ${f.delay ? `<p>Your estimate is ${f.delay} day${f.delay === 1 ? "" : "s"} past the target. You can choose a fresh timeline without losing progress.</p>` : ""}
+ ${f.estimated && !f.history && f.span >= 3 ? "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>" : ""}
  <p>${p.remaining.toLocaleString("en-US")} words left to master. ${deck.length - f.active ? deck.length - f.active + " set aside by placement." : ""}</p>
  <details class="estimate-help"><summary>How the dates are calculated ${icon("chevron-right")}</summary>
- <p>The estimate assumes you finish each day’s new words and answer scheduled reviews correctly when due. It uses each word’s current level and next review date.</p>
+ <p>After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.</p>
+ <p>Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.</p>
  <p>Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.</p>
  <p>A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.</p></details>
  ${btn("goal", "Change study intensity", "primary")}`,

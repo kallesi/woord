@@ -148,3 +148,46 @@ assert.equal(
   introductions(budgets([...Array(60).fill(30), ...Array(60).fill(20)]), 0, 2),
   60,
 );
+
+// A change of plan should not erase the observed pace.
+function projection(counts: number[], months = 6, today = 0, weight = 20) {
+  const record: Progress = {
+    days: {},
+    words: {},
+    stars: [],
+    plan: { months, start: +now },
+  };
+  let id = 0;
+  [today, ...counts].forEach((n, age) => {
+    const date = new Date(2026, 0, 1 - age);
+    const first = [
+      date.getFullYear(),
+      date.getMonth() + 1,
+      date.getDate(),
+    ].join("-");
+    for (let i = 0; i < n; i++) {
+      (record.days[first] ??= []).push(id);
+      record.words[id++] = { ...base, first, level: 1, due: +date + 86400000 };
+    }
+  });
+  const size = 2000;
+  const work = {
+    order: Array.from({ length: size }, (_, i) => i),
+    weights: Array.from({ length: size }, (_, i) => (i < id ? 20 : weight)),
+  };
+  return forecast(record, pace(record, size, day, months, now, work), now);
+}
+const fast = projection([20, 20, 20]);
+assert.equal(fast.history, true);
+assert.equal(fast.days, 96 + 25);
+assert.ok(fast.difference < 0);
+assert.ok(projection([5, 5, 5]).difference > 0);
+assert.equal(projection([10, 30, 20], 2).days, fast.days);
+assert.equal(projection([20, 20, 20], 6, 20).days, fast.days);
+assert.equal(projection([20, 20, 20], 6, 40).days, fast.days - 1);
+assert.ok(projection([20, 20, 20], 6, 0, 30).days > fast.days);
+assert.equal(projection([20, 20]).history, false);
+assert.equal(projection([0, 20, 0, 20]).daily, 10);
+assert.ok(projection([0, 20, 0, 20]).days > projection([10, 10, 10, 10]).days);
+assert.equal(projection([...Array(14).fill(0), 20]).history, false);
+assert.equal(projection([...Array(14).fill(5), 20]).daily, 5);

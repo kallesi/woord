@@ -24,7 +24,11 @@ export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
     p.mastered.toLocaleString("en-US") +
     " / " +
     f.active.toLocaleString("en-US");
-  const label = f.estimated ? "Estimated mastery" : "Study plan";
+  const label = f.estimated
+    ? f.history
+      ? "At your pace"
+      : "Plan estimate"
+    : "Study plan";
   return html`<button
     data-a="forecast"
     class="forecast-card"

@@ -96,6 +96,7 @@ export function pace(
     reviews,
     quota,
     effortLeft,
+    weights: workload?.weights,
     upcoming,
     fresh,
     behind:
@@ -130,14 +131,41 @@ export function forecast(
   function add(day: number, count: number) {
     if (count) events.set(day, (events.get(day) || 0) + count);
   }
-  let recent = 0;
-  const priorDays = new Set();
-  for (let i = 1; i <= 7; i++) {
-    const d = dateAt(-i);
-    priorDays.add([d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"));
+  // Use full local calendar days, independent of changes to the chosen plan.
+  const activity = new Set<number>();
+  for (const [key, ids] of Object.entries(state.days)) {
+    if (!ids.length) continue;
+    const [y, m, d] = key.split("-").map(Number);
+    const age = today - Date.UTC(y, m - 1, d) / 86400000;
+    if (age > 0) activity.add(age);
   }
+  const span = Math.min(14, Math.max(0, ...activity));
+  const recent = new Set<string>();
+  let missedWait = 0,
+    sessions = 0;
+  for (let age = 1; age <= span; age++) {
+    const d = dateAt(-age);
+    recent.add([d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-"));
+    if (activity.has(age)) sessions++;
+    // Average wait from a due date to a study day if the pattern repeats.
+    for (
+      let i = 0;
+      i < span && !activity.has(((age - 1 - i + span) % span) + 1);
+      i++
+    )
+      missedWait++;
+  }
+  let points = 0,
+    count = 0;
   for (const [id, w] of Object.entries(state.words)) {
-    if (priorDays.has(w.first)) recent++;
+    if (w.first && recent.has(w.first)) {
+      points += p.weights?.[+id] ?? unit;
+      count++;
+    }
+  }
+  const history = span >= 3 && sessions > 0 && (!p.unseen || points > 0);
+  const reviewWait = history ? missedWait / span : 0;
+  for (const [id, w] of Object.entries(state.words)) {
     if (skip.has(+id) || w.level >= 5) continue;
     const due = new Date(w.due);
     const wait = Number.isFinite(+due)
@@ -145,25 +173,41 @@ export function forecast(
       : 0;
     // The next due success advances one level. Only later gaps remain.
     add(
-      wait + intervals.slice((w.level ?? 0) + 1, 5).reduce((a, b) => a + b, 0),
+      wait +
+        Math.round(reviewWait * (5 - w.level)) +
+        intervals.slice((w.level ?? 0) + 1, 5).reduce((a, b) => a + b, 0),
       1,
     );
   }
   let left = p.unseen,
     offset = 0;
-  while (left > 0) {
-    const count =
-      offset === 0
-        ? p.fresh
-        : introductions(
-            p.effortLeft,
-            p.learned + p.unseen - left,
-            p.days - reserve + 1 - offset,
-          );
-    add(offset + reserve, count);
-    left -= count;
-    offset++;
-  }
+  if (history && left) {
+    // Credit today's work immediately, but never charge excess work to tomorrow.
+    const available = Math.max(
+      0,
+      points - span * (p.effortLeft[0] - p.effortLeft[p.learned]),
+    );
+    const total = p.effortLeft[p.learned];
+    for (let i = 1; i <= left; i++) {
+      const cost = total - p.effortLeft[p.learned + i];
+      const day = Math.max(0, Math.ceil((cost * span - available) / points));
+      add(day + reserve + Math.round(4 * reviewWait), 1);
+      offset = day + 1;
+    }
+  } else
+    while (left > 0) {
+      const count =
+        offset === 0
+          ? p.fresh
+          : introductions(
+              p.effortLeft,
+              p.learned + p.unseen - left,
+              p.days - reserve + 1 - offset,
+            );
+      add(offset + reserve, count);
+      left -= count;
+      offset++;
+    }
   const active = p.mastered + p.remaining;
   const nextMark = [1, 10, 25, 50, 100, 250, 500, 1000, 1500].find(
     (n) => n > p.mastered && n < active,
@@ -186,7 +230,11 @@ export function forecast(
     lastNew: p.unseen ? dateAt(offset - 1) : null,
     dayNumber: elapsed + 1,
     started: !!state.plan,
-    recent: elapsed >= 7 ? recent : null,
+    history: history && !!p.remaining,
+    span,
+    daily: span ? count / span : 0,
+    sessions,
+    difference: days - p.days,
     delay: p.remaining ? Math.max(0, days - p.days) : 0,
   };
 }
