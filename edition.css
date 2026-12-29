@@ -905,3 +905,62 @@ button,
   background: #802e17;
   color: white;
 }
+.journey {
+  --skyline: #ccf0ff;
+  display: block;
+  width: 100%;
+  margin: 16px 0;
+  padding: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 20px;
+  background: var(--surface);
+}
+[data-theme="dark"] .journey {
+  --skyline: #385474;
+}
+.journey svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  max-height: 300px;
+  background: var(--skyline);
+}
+.journey > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 13px 15px;
+  gap: 6px;
+  flex-wrap: wrap;
+}
+.journey b {
+  font-size: 14px;
+  color: var(--jade);
+}
+.journey span {
+  color: var(--muted);
+  font-size: 14px;
+}
+@media (max-width: 390px) {
+  .journey > div {
+    padding: 12px;
+  }
+  .journey span,
+  .journey b {
+    font-size: 12px;
+  }
+  :root .journey h3 {
+    font-size: 17px;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .journey .sails {
+    animation: windmill 22s linear infinite;
+  }
+  @keyframes windmill {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+}

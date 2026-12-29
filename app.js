@@ -22,6 +22,7 @@ import {
 } from "./course.js";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
 import { recordAttempt } from "./review.js";
+import { journey, itinerary } from "./journey.js";
 import { research } from "./research.js";
 import { reviewOrder, threshold } from "./memory.js";
 import { deviceVoice, preload, play, stop } from "./playback.js";
@@ -167,7 +168,7 @@ function recovery() {
     "Find progress",
     `<p>${blocked || "Open in this window"}<br><b>${describe(state)}</b></p>
  ${recoveries.map(({ name, value }, i) => btn("recover" + i, name + " · " + describe(value))).join("")}
- <p>If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save JSON to Files, then restore that file here. Check Downloads and iCloud Drive for a Woord JSON file.</p>
+ <p>If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save a backup, then restore that file here. Check Downloads and your cloud drive for a Woord JSON file.</p>
  <p>Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.</p>
  ${btn("export", "Save current JSON to Files" + icon("download"))}
  ${btn("import", "Restore from JSON" + icon("upload"))}
@@ -273,6 +274,12 @@ function badges() {
  ${grid("New words studied", recalled.studied)}${grid("Words recalled", recalled)}`,
   );
 }
+function routeCard() {
+  return journey(
+    Object.keys(state.words).length,
+    ids.filter((i) => category(i) === 2).length,
+  );
+}
 function home() {
   const p = plan();
   let list = daily(p),
@@ -287,7 +294,7 @@ function home() {
  ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
  <div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
  <section class="modes">${["Match", ...modes].map((m, i) => btn(i === 0 ? "match" : "mode" + (i - 1), icon(["layers", "book-open", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Pair four words", "Recall meanings", "Train your ear", "Spell in Dutch"][i] + "</span></div>")).join("")}</section>
- <div class="record">${goal(p)}${tracker()}</div>
+ ${routeCard()}<div class="record">${goal(p)}${tracker()}</div>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
@@ -402,7 +409,7 @@ function retention() {
 function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${tracker()}${goal()}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${routeCard()}${tracker()}${goal()}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -832,6 +839,40 @@ function popup(t, s) {
   icons();
   modal.showModal();
 }
+let installPrompt;
+window.addEventListener("beforeinstallprompt", (event) => {
+  event.preventDefault();
+  installPrompt = event;
+});
+window.addEventListener("appinstalled", () => {
+  installPrompt = null;
+  toast("Woord installed");
+});
+async function install() {
+  if (
+    window.matchMedia("(display-mode: standalone)").matches ||
+    navigator.standalone
+  )
+    return popup(
+      "Woord is installed",
+      "<p>Open Woord online once to cache lessons and pronunciation for offline study.</p>",
+    );
+  if (installPrompt) {
+    const prompt = installPrompt;
+    installPrompt = null;
+    try {
+      await prompt.prompt();
+      await prompt.userChoice;
+      return;
+    } catch {}
+  }
+  popup(
+    "Install Woord",
+    `<h4>Android</h4><p>Open Woord in Chrome. Tap ⋮ → Add to Home screen → Install. On some phones choose Install app directly from the menu.</p>
+ <h4>iPhone or iPad</h4><p>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
+ <p>Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.</p>`,
+  );
+}
 function settings() {
   popup(
     "Settings",
@@ -854,16 +895,14 @@ function settings() {
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
       btn("recovery", "Find missing progress" + icon("search")) +
       btn("backupHelp", "How backups work" + icon("info")) +
-      (navigator.share
-        ? btn("shareFile", "Share backup to Files" + icon("upload"))
-        : "") +
-      btn("export", "Save JSON to Files" + icon("download")) +
+      btn("shareFile", "Save a backup" + icon("download")) +
+      btn("export", "Download JSON" + icon("download")) +
       btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
-      btn("install", "Install on iPhone" + icon("smartphone")) +
+      btn("install", "Install Woord" + icon("smartphone")) +
       btn("info", "Research & method" + icon("info")) +
-      "</section><small>Progress saves automatically in Woord. Save a JSON file to iCloud Drive for a separate backup.</small>",
+      "</section><small>Progress saves automatically in Woord. Keep a separate JSON file in a folder you own. No Woord account is required.</small>",
   );
   $("dialog input").onchange = restore;
 }
@@ -878,6 +917,37 @@ async function exportFile(share) {
     );
   } catch {
     return alert("Could not export Dutch progress.");
+  }
+  if (share && window.showSaveFilePicker) {
+    let handle;
+    try {
+      handle = await window.showSaveFilePicker({
+        id: "woord-progress",
+        suggestedName: file.name,
+        types: [
+          {
+            description: "Woord JSON backup",
+            accept: { "application/json": [".json"] },
+          },
+        ],
+      });
+      const output = await handle.createWritable();
+      try {
+        await output.write(file);
+        await output.close();
+      } catch (error) {
+        await output.abort().catch(() => {});
+        throw error;
+      }
+      toast("Backup saved");
+      return;
+    } catch (error) {
+      if (error.name === "AbortError") return;
+      if (handle)
+        return alert(
+          "Could not save this file. Try another location or Download JSON in Settings.",
+        );
+    }
   }
   if (share && navigator.share) {
     try {
@@ -1197,10 +1267,19 @@ document.onclick = (e) => {
     popup(
       "How backups work",
       `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
- <h4>In Files or iCloud Drive</h4><p>On iPhone, tap <b>Save a backup</b> after a lesson, then <b>Save to Files → iCloud Drive → Save</b>. You can also use <b>Save JSON to Files</b> in Settings and move the download to a folder you own. Each file has a date and time. Woord never uploads your history.</p>
+ <h4>Save on your phone</h4><p>Tap <b>Save a backup</b> here or after a lesson. Choose a folder or storage app. If no picker opens, look in Downloads.</p>
+ <p><b>Android</b> · Choose Files or a cloud drive in the save or share menu. You can also move the JSON file from Downloads.</p>
+ <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
+ <p>Only choose a destination you trust. Your JSON file is readable and contains your study history. Woord never uploads it.</p>
  <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
+    );
+  if (a === "route")
+    popup(
+      "Road to Amsterdam",
+      itinerary(Object.keys(state.words).length) +
+        btn("milestones", "Word milestones " + icon("arrow-right"), "primary"),
     );
   if (a === "milestones") badges();
   if (a === "timeline") timeline();
@@ -1212,11 +1291,7 @@ document.onclick = (e) => {
     modal.close();
     render();
   }
-  if (a === "install")
-    popup(
-      "Install on iPhone",
-      "<p>Open this site in Safari. Tap Share, then Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p><p>Open the installed app online once before going offline. Safari and the installed app may have separate progress. Use Export and Restore to transfer it.</p>",
-    );
+  if (a === "install") return install();
   if (a === "info") popup("Research & method", research);
   if (a === "shareFile" || a === "export") return exportFile(a === "shareFile");
   if (a === "import") $("dialog input").click();

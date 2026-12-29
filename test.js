@@ -1,6 +1,6 @@
 import { preview } from "vite";
 const server = await preview({ preview: { port: 4191, strictPort: true } });
-import { chromium } from "playwright";
+import { chromium, devices } from "playwright";
 import assert from "node:assert/strict";
 const browser = await chromium.launch({
   executablePath: "/usr/bin/chromium",
@@ -97,6 +97,10 @@ await click("match");
 assert.equal(await p.innerText("#score"), "0 / 4");
 await click("exit");
 assert.deepEqual(await state(), beforeGame);
+assert.match(await p.innerText(".journey"), /0 \/ 2,000/);
+await click("route");
+assert.match(await p.innerText("dialog"), /Delft/);
+await click("close");
 await click("guide");
 assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
 await click("close");
@@ -124,6 +128,10 @@ assert.match(await p.innerText(".tracker"), /New words studied\s*10 \/ 25/);
 assert.match(await p.innerText(".tracker"), /Words recalled\s*9 \/ 10/);
 await p.screenshot({ path: "/tmp/woord-milestones.png" });
 await p.evaluate(() => {
+  Object.defineProperty(window, "showSaveFilePicker", {
+    configurable: true,
+    value: undefined,
+  });
   Object.defineProperty(navigator, "canShare", {
     configurable: true,
     value: () => true,
@@ -324,6 +332,64 @@ await click("p2");
 assert.match(await p.innerText(".retention"), /1 of 1/);
 await click("checks");
 assert.match(await p.innerText(".entry"), /Passed/);
+const mobile = await browser.newPage({ ...devices["Pixel 7"] });
+await mobile.goto("http://localhost:4191/");
+await mobile.evaluate(() => navigator.serviceWorker.ready);
+const tap = (a) => mobile.tap('[data-a="' + a + '"]');
+await tap("settings");
+await tap("install");
+await mobile.waitForSelector("dialog h4");
+assert.match(await mobile.innerText("dialog"), /Android/);
+await tap("close");
+await tap("settings");
+await mobile.addInitScript(() => {
+  window.showSaveFilePicker = async (options) => {
+    window.selectedName = options.suggestedName;
+    return {
+      createWritable: async () => ({
+        write: async (file) => {
+          window.backupText = await file.text();
+        },
+        close: async () => {
+          window.saved = true;
+        },
+      }),
+    };
+  };
+});
+mobile.on("dialog", (d) => d.accept());
+await mobile.setInputFiles("dialog input", file);
+await mobile.waitForSelector("dialog", { state: "hidden" });
+await mobile.context().setOffline(true);
+await mobile.reload();
+await tap("settings");
+await tap("shareFile");
+await mobile.waitForFunction(() => window.saved, null, { timeout: 4000 });
+assert.deepEqual(
+  JSON.parse(await mobile.evaluate(() => window.backupText)).courses.nl,
+  exported.courses.nl,
+);
+assert.match(
+  await mobile.evaluate(() => window.selectedName),
+  /woord-dutch-.*json$/,
+);
+await mobile.screenshot({ path: "/tmp/woord-android.png" });
+let downloads = 0;
+mobile.on("download", () => downloads++);
+await mobile.evaluate(() => {
+  window.showSaveFilePicker = async () => {
+    throw new DOMException("cancel", "AbortError");
+  };
+});
+await tap("shareFile");
+await tap("close");
+assert.equal(downloads, 0);
+assert.deepEqual(
+  await mobile.evaluate(() => JSON.parse(localStorage["woord-v1"])),
+  exported.courses.nl,
+);
+assert.match(await mobile.innerText(".journey"), /10 \/ 2,000/);
+await mobile.locator(".journey").screenshot({ path: "/tmp/ride.png" });
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");
