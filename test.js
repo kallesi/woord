@@ -23,6 +23,15 @@ await p.evaluate(() => document.fonts.ready);
 for (let width of [1280, 390]) {
   await p.setViewportSize({ width, height: 900 });
   await p.screenshot({ path: "/tmp/" + width + ".png" });
+  const bar = p.locator("header");
+  const before = await bar.boundingBox();
+  assert.ok((await p.locator(".hero").boundingBox()).y >= before.height);
+  await p.evaluate(() => window.scrollTo(0, 320));
+  assert.ok(await p.evaluate(() => window.scrollY > 0));
+  assert.deepEqual(await bar.boundingBox(), before);
+  assert.notEqual(await bar.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
+  await p.screenshot({ path: "/tmp/scrolled-" + width + ".png" });
+  await p.evaluate(() => window.scrollTo(0, 0));
 }
 const click = (a) => p.click('[data-a="' + a + '"]');
 const state = () => p.evaluate(() => JSON.parse(localStorage["woord-v1"]));

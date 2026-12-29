@@ -2,6 +2,9 @@
   box-sizing: border-box;
 }
 :root {
+  --bar-height: 80px;
+  --bar-top: env(safe-area-inset-top, 0px);
+  --bar-space: calc(var(--bar-top) + var(--bar-height));
   --ink: #172e47;
   --muted: #566880;
   --line: #e4e6e5;
@@ -56,9 +59,18 @@ svg {
   flex-shrink: 0;
 }
 header {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 10;
   background: white;
   border-bottom: 1px solid var(--line);
-  padding-top: env(safe-area-inset-top);
+  padding-top: var(--bar-top);
+}
+header:not([hidden]) + main {
+  margin-top: var(--bar-space);
+}
+html:has(header:not([hidden])) {
+  scroll-padding-top: var(--bar-space);
 }
 .wrap,
 main {
@@ -84,7 +96,7 @@ label,
   justify-content: space-between;
 }
 .wrap {
-  height: 80px;
+  height: var(--bar-height);
 }
 .logo {
   font-size: 30px;
@@ -517,9 +529,7 @@ label input {
   nav .active {
     background: none;
   }
-  .wrap {
-    height: 65px;
-  }
+
   .logo {
     font-size: 26px;
   }
@@ -900,12 +910,14 @@ button:active {
   .atlas strong {
     font-family: "Nunito Variable", sans-serif;
   }
-  header {
-    background: transparent;
-    border: 0;
+  :root {
+    --bar-height: 56px;
+    /* Keep controls clear of the iOS status bar fade. */
+    --bar-top: calc(env(safe-area-inset-top, 0px) + 10px);
   }
-  .wrap {
-    height: 56px;
+  header {
+    background: var(--paper);
+    border: 0;
   }
   aside button {
     min-width: 44px;
