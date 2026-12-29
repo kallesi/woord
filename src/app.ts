@@ -1,3 +1,4 @@
+import { bindAnswer } from "./typing.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
@@ -698,7 +699,8 @@ function next() {
   );
   preload(i);
   main.scrollTop = 0;
-  main.querySelector("input")?.focus({ preventScroll: true });
+  const input = main.querySelector("input");
+  if (input) bindAnswer(input, deck[i][0], answer);
   if (r.mode === "Listening") speak(i);
 }
 function answer(ok: boolean) {
@@ -968,14 +970,6 @@ function applyRestore(data: Progress) {
   render();
   toast("Backup restored");
 }
-document.onsubmit = (e) => {
-  e.preventDefault();
-  if (!$("input").value.trim()) return $("input").focus();
-  answer(
-    $("input").value.trim().normalize().toLowerCase() ===
-      deck[round!.item!.i][0],
-  );
-};
 document.onclick = (e) => {
   const b = (e.target as Element).closest("button");
   if (!b) return;

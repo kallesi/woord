@@ -291,8 +291,8 @@ await click("restoreNow");
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).plan.months, 2);
 await click("mode2");
-await p.fill("input", "wrong");
-await click("submit");
+await p.fill("input", "x".repeat(24));
+await p.waitForSelector("#feedback .primary");
 await click("exit");
 await click("mode0");
 await click("flip");
@@ -321,7 +321,7 @@ for (let j = 0; j < 20; j++) {
   } else if (j < 10) await click("answer" + id);
   else {
     await p.fill("input", deck[id][0]);
-    await click("submit");
+    await p.waitForSelector("#feedback .primary");
   }
   await click("next");
 }
@@ -388,7 +388,7 @@ await click("daily");
 assert.match(await p.innerText(".prompt h1"), /___/);
 const reviewId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
 await p.fill("input", deck[reviewId][0]);
-await click("submit");
+await p.waitForSelector("#feedback .primary");
 assert.equal((await state()).words[reviewId].level, 2);
 await click("exit");
 assert.match(await p.innerText(".today-detail"), /1 reviewed/);
@@ -420,7 +420,7 @@ await p.evaluate((id) => {
 await p.reload();
 await click("daily");
 await p.fill("input", deck[reviewId][0]);
-await click("submit");
+await p.waitForSelector("#feedback .primary");
 assert.equal((await state()).words[reviewId].check30.passed, true);
 await click("exit");
 await click("p2");
@@ -434,7 +434,7 @@ const gapId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
 assert.equal(gapId, reviewId);
 assert.match(await p.innerText(".lesson > .row"), /0 \/ 1/);
 await p.fill("input", deck[gapId][0]);
-await click("submit");
+await p.waitForSelector("#feedback .primary");
 assert.equal((await state()).words[gapId].context, true);
 assert.ok(await p.locator("#feedback [lang=nl]").count());
 await click("exit");

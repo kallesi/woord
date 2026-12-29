@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import assert from "node:assert/strict";
 import { preview } from "vite";
 import { launchBrowser } from "../scripts/browser.ts";
@@ -17,7 +18,12 @@ try {
   await page.click('[data-a="gapBand2"]');
   await page.evaluate(() => document.fonts.ready);
   const input = page.locator("#actions input");
-  await input.fill("test");
+  assert.equal(await page.locator("#actions form button").count(), 0);
+  const id = parseInt((await page.innerText(".prompt small")).slice(1)) - 1;
+  const word: string = JSON.parse(readFileSync("data/deck.json", "utf8"))[
+    id
+  ][0];
+  await input.fill(word.slice(0, -1));
   // Reproduce a keyboard resize followed by Safari panning the visual viewport.
   async function keyboard(height: number, offsetTop: number) {
     await page.evaluate(
@@ -38,19 +44,14 @@ try {
     );
   }
   async function visible(height: number, top: number) {
-    for (const selector of [
-      ".prompt h1",
-      ".prompt p",
-      "#actions input",
-      "[data-a=submit]",
-    ]) {
+    for (const selector of [".prompt h1", ".prompt p", "#actions input"]) {
       const rect = await page.locator(selector).boundingBox();
       assert.ok(
         rect && rect.y >= top && rect.y + rect.height <= top + height,
         selector + " " + JSON.stringify(rect),
       );
     }
-    assert.equal(await input.inputValue(), "test");
+    assert.equal(await input.inputValue(), word.slice(0, -1));
   }
   await keyboard(490, 130);
   await visible(490, 130);
@@ -84,7 +85,13 @@ try {
     "static",
   );
   await keyboard(350, 0);
-  await page.tap('[data-a="submit"]');
+  await input.fill("x".repeat(word.length));
+  await input.fill(word.slice(0, -1));
+  await input.dispatchEvent("compositionstart");
+  await input.fill(word.toUpperCase());
+  assert.equal(await input.count(), 1);
+  await input.dispatchEvent("compositionend");
+  assert.match(await page.innerText("#feedback"), /Correct!/);
   await page.waitForSelector("#feedback .primary");
   assert.equal(
     await page.locator("main").evaluate((el) => getComputedStyle(el).position),

@@ -89,7 +89,7 @@ try {
   await shot("skills");
   await click("gapBand1");
   const id = parseInt((await page.innerText(".prompt small")).slice(1)) - 1;
-  await page.fill("input", deck[id][0]);
+  await page.fill("input", deck[id][0].slice(0, -1));
   await shot("sentence");
   await click("exit");
   await click("p0");

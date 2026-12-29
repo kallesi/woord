@@ -103,7 +103,7 @@ export function question(
                       autocorrect="off"
                       spellcheck="false"
                       placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}"
-                    /><button data-a="submit" class="primary">Check</button>
+                    />
                   </form>`
                 : html`<div class="opts">
                     ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}

@@ -1269,20 +1269,12 @@ button,
 .compact-answer #actions form {
   grid-column: 1 / -1;
   grid-row: 4;
-  display: flex;
-  gap: 10px;
   margin: 4px 0;
 }
 .compact-answer #actions form input {
   min-width: 0;
   padding: 12px;
   font-size: 17px;
-}
-.compact-answer #actions form .primary {
-  width: auto;
-  padding: 10px 18px;
-  margin: 0;
-  font-size: 16px;
 }
 .compact-answer .lesson:has(#actions form) :is(.guess, .unsure) {
   grid-row: 5;
