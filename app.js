@@ -625,16 +625,7 @@ function popup(t, s) {
   icons();
   modal.showModal();
 }
-const snapshotKey = "woord-backup-all-v2";
-function snapshot() {
-  return makeBackup(courses, localStorage, course, state);
-}
 function settings() {
-  let saved;
-  try {
-    saved = JSON.parse(localStorage.getItem(snapshotKey))?.savedAt;
-  } catch {}
-
   popup(
     "Settings",
     '<section class="settings-group">' +
@@ -652,33 +643,23 @@ function settings() {
       btn("update", "Update app" + icon("rotate-ccw")) +
       '</section><h4>Backup & restore · All languages</h4><section class="settings-group">' +
       btn("backupHelp", "How backups work" + icon("info")) +
-      btn("snapshot", "Back up on this device" + icon("download")) +
-      (saved
-        ? btn("rollback", "Restore device backup" + icon("rotate-ccw")) +
-          "<small>Saved " +
-          new Date(saved).toLocaleString() +
-          "</small>"
-        : "") +
       btn("export", "Save JSON to Files" + icon("download")) +
       btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
       btn("install", "Install on iPhone" + icon("smartphone")) +
       btn("info", "Learning method & sources" + icon("info")) +
-      "</section><small>Clearing app data also deletes the device backup. Save a JSON copy to Files for safekeeping.</small>",
+      "</section><small>Progress saves automatically in Woord. Save a JSON file to iCloud Drive for a separate backup.</small>",
   );
   $("dialog input").onchange = restore;
 }
 async function restore(e) {
   let entries;
   try {
-    const file = e?.target.files[0];
-    if (e && !file) return;
-    if (e) e.target.value = "";
-    entries = parseBackup(
-      file ? await file.text() : localStorage.getItem(snapshotKey),
-      courses,
-    );
+    const file = e.target.files[0];
+    if (!file) return;
+    e.target.value = "";
+    entries = parseBackup(await file.text(), courses);
   } catch {
     return alert("Invalid Woord backup. Progress has not been changed.");
   }
@@ -700,7 +681,7 @@ async function restore(e) {
   try {
     applyBackup(entries, localStorage);
   } catch {
-    return alert("Could not save your backup. Check available storage.");
+    return alert("Could not restore progress. Check available storage.");
   }
   state = entries.find((x) => x.code === course)?.data ?? state;
   modal.close();
@@ -884,26 +865,10 @@ document.onclick = (e) => {
     return;
   }
   if (a === "settings") settings();
-  if (a === "snapshot") {
-    try {
-      if (
-        localStorage.getItem(snapshotKey) &&
-        !confirm("Replace your previous device backup?")
-      )
-        return;
-      localStorage.setItem(snapshotKey, snapshot());
-      settings();
-    } catch {
-      alert("Could not save on this device. Save a JSON file instead.");
-    }
-  }
-  if (a === "rollback") return restore();
-
   if (a === "backupHelp")
     popup(
       "How backups work",
-      `<p>One backup saves all languages together. They include your daily goal, practice history, review schedule, bookmarks, placement results and smart review model.</p>
- <h4>On this device</h4><p>Tap <b>Back up on this device</b> to save one snapshot. The next backup replaces it after confirmation. Tap <b>Restore device backup</b> to roll back to the date shown. Removing the app or clearing site data can erase both copies.</p>
+      `<p>One JSON file contains your study plans, practice history, review schedules, bookmarks, placement results and smart review models for all languages.</p>
  <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone.</p>
  <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces progress for every language listed in the confirmation. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
@@ -934,7 +899,7 @@ document.onclick = (e) => {
     link.download = "woord-all-" + day() + ".json";
     let json;
     try {
-      json = snapshot();
+      json = makeBackup(courses, localStorage, course, state);
     } catch {
       return alert("Could not read all language progress.");
     }

@@ -20,7 +20,7 @@ Placement samples 10 eligible words per frequency block, testing recognition and
 
 Smart review fits a logistic regression online from first attempts separated by at least 10 minutes, using elapsed time, review level, prior misses, word length and lapse status. After 20 qualifying reviews the model ranks due words alongside an overdue bonus. It does not change the intervals. Weights and answer counts stay local and transfer with a backup. This is a learning heuristic with no validated accuracy claim.
 
-Settings → Back up on this device creates one replaceable local JSON snapshot. Restore device backup reads that snapshot. Save JSON to Files creates a separate copy that survives browser data deletion if saved externally. Both methods include every course in a single version 2 snapshot. Restoration replaces each included course after validation and confirmation. Neither method sends progress to a server.
+Settings → Save JSON to Files exports all courses into one file. Keep the file outside Woord, for example in iCloud Drive. Settings → Restore from JSON validates the file and asks for confirmation before replacing progress for the listed courses. Ordinary progress is saved automatically inside the app. Backups are manual.
 
 ## Spanish
 

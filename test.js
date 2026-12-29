@@ -72,7 +72,7 @@ await click("voice");
 await click("offlineVoice");
 await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
 await click("backupHelp");
-await p.getByText("On this device", { exact: true }).waitFor();
+await p.getByText("In Files or iCloud Drive", { exact: true }).waitFor();
 await p.locator("dialog [data-a=settings]").click();
 const spanishState = {
   plan: { months: 6, start: Date.now() },
@@ -149,7 +149,17 @@ assert.equal((await state()).known.length, 99);
 assert.ok(!(await state()).known.includes(missed));
 await p.reload();
 await click("settings");
-await click("snapshot");
+assert.equal(
+  await p.locator('[data-a="snapshot"], [data-a="rollback"]').count(),
+  0,
+);
+const secondDownload = p.waitForEvent("download");
+await click("export");
+const secondFile = await (await secondDownload).path();
+assert.equal(
+  await p.evaluate(() => localStorage.getItem("woord-backup-all-v2")),
+  null,
+);
 await p.screenshot({ path: "/tmp/settings.png" });
 await click("close");
 await click("p2");
@@ -160,7 +170,7 @@ await click("close");
 assert.equal((await state()).known.length, 0);
 await click("settings");
 await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
-await click("rollback");
+await p.setInputFiles("dialog input", secondFile);
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).known.length, 99);
 await click("p0");
