@@ -39,9 +39,6 @@ button {
   font-weight: 800;
   border-radius: 14px;
   min-height: 44px;
-  transition:
-    transform 0.15s,
-    filter 0.15s;
 }
 @media (hover: hover) {
   button:hover {
@@ -49,9 +46,7 @@ button {
     transform: translateY(-2px);
   }
 }
-button:active {
-  transform: translateY(2px);
-}
+
 svg {
   width: 23px;
   height: 23px;
@@ -1009,26 +1004,6 @@ button:active {
 
   .lower {
     margin-top: 7px;
-  }
-}
-@media (prefers-reduced-motion: no-preference) {
-  dialog[open] {
-    animation: sheet 0.21s ease-out;
-  }
-  .prompt {
-    animation: appear 0.18s ease-out;
-  }
-  @keyframes sheet {
-    from {
-      transform: translateY(40px);
-      opacity: 0;
-    }
-  }
-  @keyframes appear {
-    from {
-      transform: translateY(5px);
-      opacity: 0.3;
-    }
   }
 }
 button.badge {

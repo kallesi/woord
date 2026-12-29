@@ -1,0 +1,131 @@
+:root {
+  --settle: cubic-bezier(0.2, 0.82, 0.22, 1);
+}
+@media (max-width: 760px) {
+  nav {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0;
+  }
+  nav button {
+    position: relative;
+    width: 100%;
+  }
+  nav::before {
+    content: "";
+    position: absolute;
+    top: 5px;
+    bottom: calc(4px + env(safe-area-inset-bottom));
+    left: 0;
+    width: calc(100% / 3);
+    clip-path: inset(0 max(7%, 50% - 64px) round 22px);
+    background: color-mix(in srgb, var(--seal) 11%, transparent);
+    transform: translateX(0);
+    pointer-events: none;
+  }
+  nav:has([data-a="p1"].active)::before {
+    transform: translateX(100%);
+  }
+  nav:has([data-a="p2"].active)::before {
+    transform: translateX(200%);
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  nav::before {
+    transition: transform 290ms var(--settle);
+  }
+  nav button.active svg,
+  button.marked svg {
+    animation: pop 310ms var(--settle);
+  }
+  @keyframes pop {
+    0% {
+      transform: scale(0.8);
+    }
+    55% {
+      transform: scale(1.13);
+    }
+  }
+  button {
+    transition:
+      transform 230ms var(--settle),
+      opacity 150ms,
+      color 160ms,
+      background-color 160ms,
+      filter 150ms;
+  }
+  button:enabled:active {
+    transform: scale(0.966);
+    opacity: 0.84;
+    transition-duration: 65ms;
+  }
+  .lesson .prompt,
+  .finish,
+  .board,
+  #actions > h3,
+  [role="status"]:not(:empty) {
+    animation: lift 250ms var(--settle);
+  }
+  .lesson #actions:not(:has(form)) {
+    animation: lift 290ms var(--settle);
+  }
+  @keyframes lift {
+    from {
+      opacity: 0.3;
+      translate: 0 12px;
+    }
+  }
+  .lesson .meter div {
+    transition: width 300ms var(--settle);
+  }
+  dialog {
+    --rest: 0 22px;
+    opacity: 0;
+    translate: var(--rest);
+    transition:
+      translate 185ms ease-in,
+      opacity 160ms;
+  }
+  dialog::backdrop {
+    opacity: 0;
+    transition: opacity 185ms;
+  }
+  @supports (transition-behavior: allow-discrete) {
+    dialog,
+    dialog::backdrop {
+      transition-property: translate, opacity, display, overlay;
+      transition-behavior: normal, normal, allow-discrete, allow-discrete;
+    }
+  }
+  dialog[open] {
+    opacity: 1;
+    translate: 0 var(--pull, 0px);
+    transition-duration: 300ms, 170ms, 300ms, 300ms;
+    transition-timing-function: var(--settle);
+  }
+  dialog[open]::backdrop {
+    opacity: var(--shade, 1);
+  }
+  dialog:not([open]),
+  dialog:not([open])::backdrop {
+    pointer-events: none;
+  }
+  @media (max-width: 760px) {
+    dialog {
+      --rest: 0 100%;
+    }
+  }
+  dialog.dragging,
+  dialog.dragging::backdrop {
+    transition: none;
+  }
+  @starting-style {
+    dialog[open] {
+      opacity: 0;
+      translate: var(--rest);
+    }
+    dialog[open]::backdrop {
+      opacity: 0;
+    }
+  }
+}

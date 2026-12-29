@@ -52,6 +52,7 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
+import { draggableSheet, reveal } from "./motion.ts";
 
 const $ = <K extends string>(s: K) =>
     document.querySelector<
@@ -98,6 +99,7 @@ function enterApp() {
     main.className = "";
     head.hidden = false;
     render();
+    reveal(main);
     window.scrollTo(0, 0);
   }
 }
@@ -824,6 +826,8 @@ function answer(ok: boolean) {
     if (!ok && !retry) r.queue.splice(3, 0, { ...r.item, retry: true });
     else r.done++;
   }
+  $(".lesson .meter div").style.width = (100 * r.done) / r.total + "%";
+  $(".lesson > .row > b").textContent = r.done + " / " + r.total;
   document.querySelectorAll<HTMLButtonElement>(".opts button").forEach((b) => {
     b.disabled = true;
     if (b.dataset.a === "answer" + i) b.classList.add("correct");
@@ -832,25 +836,7 @@ function answer(ok: boolean) {
   mount(feedback(r, r.item, ok, delayed), $("#feedback"));
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
-let sheetY: number | undefined;
-modal.addEventListener(
-  "touchstart",
-  (e) => {
-    sheetY = (e.target as Element).closest(".sheet-title")
-      ? e.touches[0].clientY
-      : undefined;
-  },
-  { passive: true },
-);
-modal.addEventListener(
-  "touchend",
-  (e) => {
-    if (sheetY !== undefined && e.changedTouches[0].clientY - sheetY > 55)
-      modal.close();
-    sheetY = undefined;
-  },
-  { passive: true },
-);
+draggableSheet(modal);
 modal.addEventListener("click", (e) => {
   if (e.target !== modal) return;
   const r = modal.getBoundingClientRect();
@@ -1094,23 +1080,24 @@ document.onclick = (e) => {
       index: a === "keepLocal" ? -1 : n,
     });
   }
-  if (/^p\d/.test(a)) {
-    page = n;
+  if (/^p\d/.test(a) || a === "checks") {
+    const previous = page;
+    if (a === "checks") {
+      page = 1;
+      q = "";
+      filter = filters.indexOf("30-day checks");
+      limit = 60;
+    } else page = n;
     render();
     window.scrollTo(0, 0);
+    if (page !== previous) reveal(main, page - previous);
   }
   if (/^f\d/.test(a)) {
+    const previous = filter;
     filter = n;
     limit = 60;
     render();
-  }
-  if (a === "checks") {
-    page = 1;
-    q = "";
-    filter = filters.indexOf("30-day checks");
-    limit = 60;
-    render();
-    window.scrollTo(0, 0);
+    if (previous !== filter) reveal($("article"), filter - previous);
   }
   if (a === "guess") {
     if (!round || round.lock) return;
@@ -1229,6 +1216,7 @@ document.onclick = (e) => {
     head.hidden = false;
     main.className = "";
     render();
+    reveal(main, -1);
     window.scrollTo(0, 0);
   }
   if (a === "next") next();
