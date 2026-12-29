@@ -63,7 +63,11 @@ await click("p0");
 await click("goal");
 await p.locator("dialog").screenshot({ path: "/tmp/plans.png" });
 await click("set2");
+await click("guide");
+assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
+await click("close");
 await click("daily");
+assert.match(await p.innerText(".prompt"), /Hallo, hoe gaat het/);
 let attempts = 0;
 while (await p.locator(".prompt").count()) {
   if (await p.locator(".opts").count()) {
@@ -88,6 +92,10 @@ await click("close");
 assert.equal(Object.keys((await state()).words).length, 10);
 await click("exit");
 await click("p1");
+await p.fill("input", "slim");
+await p.locator(".detail").first().click();
+assert.match(await p.innerText("dialog"), /slank/);
+await click("close");
 await p.fill("input", "fiets");
 await p.fill("input", "water");
 await p.locator(".entry button:last-child").first().click();
@@ -99,26 +107,12 @@ await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
 await click("backupHelp");
 await p.getByText("In Files or iCloud Drive", { exact: true }).waitFor();
 await p.locator("dialog [data-a=settings]").click();
-const spanishState = {
-  plan: { months: 6, start: Date.now() },
-  words: {},
-  stars: [12],
-  known: [44],
-  days: {},
-};
-await p.evaluate(
-  (data) => localStorage.setItem("woord-es-v1", JSON.stringify(data)),
-  spanishState,
-);
-const readSpanish = () =>
-  p.evaluate(() => JSON.parse(localStorage["woord-es-v1"]));
 let dl = p.waitForEvent("download");
 await click("export");
 let file = await (await dl).path();
 const exported = JSON.parse((await import("node:fs")).readFileSync(file));
-assert.deepEqual(exported.courses.es, spanishState);
+assert.deepEqual(Object.keys(exported.courses), ["nl"]);
 assert.deepEqual(exported.courses.nl, await state());
-await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
 await click("close");
 await click("p0");
 await click("goal");
@@ -134,7 +128,6 @@ p.on("dialog", (d) => d.accept());
 await p.setInputFiles("dialog input", file);
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).plan.months, 2);
-assert.deepEqual(await readSpanish(), spanishState);
 await click("mode2");
 await p.fill("input", "wrong");
 await click("submit");
@@ -194,13 +187,11 @@ await click("restoreBand0");
 await click("close");
 assert.equal((await state()).known.length, 0);
 await click("settings");
-await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
 await p.setInputFiles("dialog input", secondFile);
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).known.length, 99);
 await click("p0");
 await click("settings");
-assert.deepEqual(await readSpanish(), spanishState);
 await click("update");
 assert.match(await p.innerText('[data-a="update"]'), /Connect/);
 await click("close");
@@ -209,29 +200,35 @@ await click("settings");
 await click("update");
 await p.getByText("App is up to date").waitFor({ timeout: 10000 });
 await click("close");
-await click("courses");
-await click("language1");
-await p.waitForSelector('[data-course="es"] .hero', { timeout: 10000 });
-await p.screenshot({ path: "/tmp/es.png" });
-await p.context().setOffline(true);
-await click("daily");
-assert.match(await p.innerText(".prompt h1"), /de/);
-await click("hear0");
-await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
-await click("star0");
-await click("exit");
-assert.equal(
-  await p.evaluate(() => JSON.parse(localStorage["woord-es-v1"]).stars.length),
-  2,
-);
-await click("courses");
-await click("language0");
-await p.waitForSelector('[data-course="nl"] .hero');
 assert.equal((await state()).known.length, 99);
 await click("settings");
 await click("appearance");
 await click("theme0");
 assert.equal(await theme(), "light");
+await click("close");
+await p.evaluate((deck) => {
+  const s = JSON.parse(localStorage["woord-v1"]);
+  s.known = [];
+  s.days = {}; // Simulate the following day.
+  delete s.words[deck.findIndex(([word]) => word === "water")];
+  for (const w of Object.values(s.words)) {
+    w.level = 1;
+    w.first = "2024-1-1";
+    w.due = Date.now() - 10000;
+  }
+  localStorage["woord-v1"] = JSON.stringify(s);
+}, deck);
+await p.reload();
+await click("daily");
+assert.match(await p.innerText(".prompt h1"), /___/);
+const reviewId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+await p.fill("input", deck[reviewId][0]);
+await click("submit");
+assert.equal((await state()).words[reviewId].level, 2);
+await click("exit");
+await click("guide");
+await click("topic1");
+assert.match(await p.innerText(".prompt"), /Mag ik wat water/);
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

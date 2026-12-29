@@ -4,7 +4,7 @@ export default {
   plugins: [
     VitePWA({
       manifest: {
-        name: "Woord · Dutch & Spanish",
+        name: "Woord · Learn Dutch",
         short_name: "Woord",
         start_url: "./",
         display: "standalone",

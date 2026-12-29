@@ -9,21 +9,20 @@ import {
   milestones,
 } from "./forecast.js";
 import {
-  course,
+  groups,
+  order,
+  topic,
+  gaps,
+  links,
+  traps,
+  family,
   language,
   deck,
   examples,
   key,
-  choices,
-  courses,
   active,
 } from "./course.js";
-import {
-  makeBackup,
-  parseBackup,
-  applyBackup,
-  emptyProgress,
-} from "./backup.js";
+import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
 import { observe, reviewOrder, threshold } from "./memory.js";
 import { deviceVoice, preload, play, stop } from "./playback.js";
 import { update } from "./update.js";
@@ -147,7 +146,7 @@ const streak = () => {
 const today = () => state.days[day()]?.length || 0;
 function daily(p = plan()) {
   const reviews = reviewOrder(state, deck, p.reviews);
-  const fresh = available().filter((i) => !rec(i));
+  const fresh = order.filter((i) => !retired(i) && !rec(i));
   if (!reviews.length && !p.fresh)
     return reviewOrder(state, deck, ids.filter(due)).concat(fresh).slice(0, 10);
   return reviews.concat(fresh.slice(0, p.fresh)).slice(0, 10);
@@ -229,7 +228,7 @@ function home() {
   const p = plan();
   let list = daily(p),
     n = list.filter(due).length;
-  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached!" : "Daily lesson"}</h1>
+  return `<section class="hero"><button class="badge" data-a="guide" aria-label="Dutch starter lessons"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached!" : "Daily lesson"}</h1>
  <div class="meta">${icon("layers")}${list.length - n} new words <em></em>${icon("rotate-ccw")}${n} review${n === 1 ? "" : "s"}</div>
  ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
  ${tracker()}${goal(p)}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
@@ -363,6 +362,10 @@ const filters = [
   "Mastered",
   "New",
   "Tested out",
+  "In context",
+  "English links",
+  "False friends",
+  "Verb forms",
 ];
 const filtered = () =>
   ids.filter(
@@ -375,6 +378,10 @@ const filtered = () =>
         category(i) === 2,
         category(i) === 0,
         retired(i),
+        examples[i],
+        links[deck[i][0]],
+        traps[deck[i][0]],
+        family[i],
       ][filter] &&
       deck[i]
         .slice(0, 2)
@@ -403,7 +410,7 @@ function results() {
       .slice(0, limit)
       .map(
         (i) =>
-          `<div class="entry"><small>${i + 1}</small>${hear(i)}<div class="grow"><strong>${deck[i][0]}</strong><br>${deck[i][1]}</div>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
+          `<div class="entry"><small>${i + 1}</small>${hear(i)}<button class="grow detail" data-a="detail${i}"><strong>${deck[i][0]}</strong><br>${deck[i][1]}</button>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
       )
       .join("") +
     (list.length > limit
@@ -443,6 +450,12 @@ function speak(i) {
   play(i, deck[i][0], toast, state.deviceVoice);
 }
 preload(0);
+const cues = deck.map(([word, meaning]) =>
+  [meaning, word[0], word.length].join("|"),
+);
+const uniqueCue = new Set(
+  ids.filter((i) => cues.indexOf(cues[i]) === cues.lastIndexOf(cues[i])),
+);
 function start(mode, list) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
@@ -456,22 +469,52 @@ function start(mode, list) {
     queue: [],
     done: 0,
   };
-  for (let j = 0; j < list.length; j += 4) {
+  for (let j = 0; j < list.length;) {
     const group = list.slice(j, j + 4);
+    if (mode === "Daily lesson" && rec(group[0])) {
+      const split = group.findIndex((i) => !rec(i));
+      if (split > 0) group.splice(split);
+    }
+    j += group.length;
     if (mode === "Daily lesson")
       round.queue.push(
         ...group.filter((i) => !rec(i)).map((i) => ({ i, intro: true })),
       );
-    round.queue.push(...shuffle(group).map((i) => ({ i })));
+    round.queue.push(
+      ...shuffle(group).map((i) => ({
+        i,
+        // Alternate production with recognition. Keep the same task on retries.
+        spell:
+          mode === "Daily lesson" &&
+          [1, 3, 5, 7].includes(rec(i)?.level) &&
+          (!!gaps[i] || uniqueCue.has(i)),
+      })),
+    );
   }
   head.hidden = true;
   main.className = "lesson";
   next();
 }
 function example(i) {
-  return examples[i]
-    ? "<p>" + examples[i][0] + "<br><small>" + examples[i][1] + "</small></p>"
-    : "";
+  const word = deck[i][0],
+    sentence = examples[i],
+    hint = traps[word] || links[word];
+  return (
+    (sentence
+      ? '<p lang="nl">' +
+        sentence[0] +
+        '<br><small lang="en">' +
+        sentence[1] +
+        "</small></p>"
+      : "") +
+    (hint
+      ? '<p class="note"><b>' +
+        (traps[word] ? "False friend" : "English link") +
+        "</b> · " +
+        hint +
+        "</p>"
+      : "")
+  );
 }
 function next() {
   stop();
@@ -500,7 +543,8 @@ function next() {
   const { i, intro } = r.item,
     [nl, en] = deck[i],
     listen = r.mode === "Listening",
-    typing = r.mode === "Typing" || r.item.spell,
+    context = r.item.spell && r.mode === "Daily lesson" && gaps[i],
+    typing = context || r.mode === "Typing" || r.item.spell,
     cards = r.mode === "Flashcards";
   r.lock = false;
   let opts = [i],
@@ -511,8 +555,8 @@ function next() {
     deck[k][1].split(" / ").forEach((s) => meanings.add(s));
     if (opts.length === 4) break;
   }
-  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : typing ? "Type in " + language : listen ? "What did you hear?" : "Choose the meaning"}</h2>
- <section class="box prompt"><div class="row"><small>#${i + 1} · ${r.mode}</small>${mark(i)}</div><h1>${listen ? "" : typing ? en : nl} ${typing ? "" : hear(i)}</h1>${intro ? "<h3>" + en + "</h3>" + example(i) : ""}</section>
+  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : context ? "Fill in the missing word" : typing ? "Type in " + language : listen ? "What did you hear?" : "Choose the meaning"}</h2>
+ <section class="box prompt"><div class="row"><small>#${i + 1} · ${((intro || context) && topic[i]) || r.mode}</small>${mark(i)}</div><h1>${listen ? "" : context ? gaps[i] : typing ? en : nl} ${typing ? "" : hear(i)}</h1>${context ? "<p>" + examples[i][1] + "</p>" : ""}${intro ? "<h3>" + en + "</h3>" + example(i) : ""}</section>
  <div id="actions">${
    intro
      ? btn("next", "Continue " + icon("arrow-right"), "primary")
@@ -530,7 +574,7 @@ function next() {
  }</div><div id="feedback"></div>`;
   icons();
   preload(i);
-  if (r.sample)
+  if (r.sample || typing)
     $("#actions").insertAdjacentHTML(
       "beforeend",
       btn("miss", "I don’t know", "small unsure"),
@@ -571,7 +615,7 @@ function answer(ok) {
     save();
   }
   if (!r.sample) {
-    if (!ok && !retry) r.queue.splice(3, 0, { i, retry: true });
+    if (!ok && !retry) r.queue.splice(3, 0, { ...r.item, retry: true });
     else r.done++;
   }
   document.querySelectorAll(".opts button").forEach((b) => {
@@ -580,7 +624,7 @@ function answer(ok) {
   });
   if (!$(".opts")) $("#actions").innerHTML = "";
   $("#feedback").innerHTML =
-    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${btn("next", "Continue", "primary")}`;
+    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${!ok && !r.sample ? example(i) : ""}${btn("next", "Continue", "primary")}`;
   icons();
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
@@ -635,7 +679,6 @@ function settings() {
         "appearance",
         "Appearance · " + window.woordTheme.preference + icon("moon"),
       ) +
-      btn("courses", "Course · " + language + icon("book-open")) +
       btn(
         "goal",
         "Study intensity · " + duration(plan().months) + icon("target"),
@@ -647,7 +690,7 @@ function settings() {
           icon("volume-2"),
       ) +
       btn("update", "Update app" + icon("rotate-ccw")) +
-      '</section><h4>Backup & restore · All languages</h4><section class="settings-group">' +
+      '</section><h4>Backup & restore</h4><section class="settings-group">' +
       btn("backupHelp", "How backups work" + icon("info")) +
       btn("export", "Save JSON to Files" + icon("download")) +
       btn("import", "Restore from JSON" + icon("upload")) +
@@ -660,36 +703,27 @@ function settings() {
   $("dialog input").onchange = restore;
 }
 async function restore(e) {
-  let entries;
+  let data;
   try {
     const file = e.target.files[0];
     if (!file) return;
     e.target.value = "";
-    entries = parseBackup(await file.text(), courses);
+    data = parseBackup(await file.text(), deck.length);
   } catch {
     return alert("Invalid Woord backup. Progress has not been changed.");
   }
-  const summary = entries
-    .map(({ code, data }) => {
-      const c = choices.find((x) => x.code === code);
-      return (
-        (c?.name ?? code) +
-        " · " +
-        Object.keys(data.words).length +
-        " studied · " +
-        (data.known?.length || 0) +
-        " tested out"
-      );
-    })
-    .join("\n");
-  if (!confirm("Replace progress for all listed languages?\n\n" + summary))
+  if (
+    !confirm(
+      `Replace Dutch progress with this backup?\n\n${Object.keys(data.words).length} studied · ${data.known?.length || 0} tested out`,
+    )
+  )
     return;
   try {
-    applyBackup(entries, localStorage);
+    localStorage.setItem(key, JSON.stringify(data));
   } catch {
     return alert("Could not restore progress. Check available storage.");
   }
-  state = entries.find((x) => x.code === course)?.data ?? state;
+  state = data;
   modal.close();
   render();
   toast("Backup restored");
@@ -783,7 +817,9 @@ document.onclick = (e) => {
     let pool = available().filter((i) => rec(i) || star(i));
     start(
       modes[n],
-      shuffle(pool.length ? pool : available().slice(0, 10)).slice(0, 10),
+      shuffle(
+        pool.length ? pool : order.filter((i) => !retired(i)).slice(0, 10),
+      ).slice(0, 10),
     );
   }
   if (a === "custom")
@@ -817,33 +853,57 @@ document.onclick = (e) => {
     answer(n === round.item.i);
   }
   if (a === "close") modal.close();
-  if (a === "courses")
-    return popup(
-      "Choose a course",
-      "<p>Each language has its own progress.</p>" +
-        choices
-          .map(({ name: l, flag }, j) =>
-            btn(
-              "language" + j,
-              flag +
-                " " +
-                l +
-                (l === language ? icon("check") : icon("chevron-right")),
-            ),
-          )
-          .join(""),
+  if (a === "guide")
+    popup(
+      "Dutch starter lessons",
+      "<p>Start with 100 words in everyday situations. Daily lessons introduce the remaining words in subtitle frequency order. Due reviews always come first in daily lessons.</p>" +
+        '<section class="settings-group">' +
+        groups
+          .map(({ title, ids }, j) => {
+            const count = ids.filter((i) => rec(i) || retired(i)).length;
+            return btn(
+              "topic" + j,
+              title + "<small>" + count + " / 10 seen</small>",
+            );
+          })
+          .join("") +
+        "</section>",
     );
-  if (a.startsWith("language")) {
-    const dest = choices[n].code;
-    if (dest === course) return modal.close();
-    try {
-      localStorage.setItem("woord-course", dest);
-      location.reload();
-    } catch {
-      alert("Enable local storage to switch courses.");
-    }
-    return;
+  if (a.startsWith("topic")) {
+    const list = groups[n].ids.filter((i) => !retired(i));
+    if (!list.length)
+      return popup(
+        groups[n].title,
+        "<p>All ten words are set aside. Restore them in the word bank to practice again.</p>",
+      );
+    modal.close();
+    start("Daily lesson", list);
   }
+  if (a.startsWith("detail"))
+    popup(
+      deck[n][0],
+      '<div class="row"><b>' +
+        deck[n][1] +
+        "</b>" +
+        hear(n) +
+        "</div>" +
+        example(n) +
+        (family[n]
+          ? "<h4>Related verb forms</h4>" +
+            family[n]
+              .map(
+                (i) =>
+                  '<div class="entry">' +
+                  hear(i) +
+                  "<span><strong>" +
+                  deck[i][0] +
+                  "</strong> · " +
+                  deck[i][1] +
+                  "</span></div>",
+              )
+              .join("")
+          : ""),
+    );
   if (a === "voice") {
     const v = deviceVoice();
     popup(
@@ -898,9 +958,9 @@ document.onclick = (e) => {
   if (a === "backupHelp")
     popup(
       "How backups work",
-      `<p>One JSON file contains your study plans, practice history, review schedules, bookmarks, placement results and smart review models for all languages.</p>
+      `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
  <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone.</p>
- <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces progress for every language listed in the confirmation. Export a fresh copy first if you want to keep both versions.</p>
+ <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
@@ -922,16 +982,16 @@ document.onclick = (e) => {
   if (a === "info")
     popup(
       "How Woord works",
-      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>This schedule is a heuristic based on <a href="https://doi.org/10.1037/0033-2909.132.3.354">spacing</a> and <a href="https://doi.org/10.1111/j.1467-9280.2006.01693.x">retrieval practice</a>.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p><a href="./credits.html">Pronunciation sources and credits</a></p>`,
+      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>Research supports <a href="https://doi.org/10.1111/lang.12479">spreading practice over time</a> and <a href="https://doi.org/10.1126/science.1152408">testing again after success</a>. The intervals, starter sequence and mastery threshold are Woord’s design choices. <a href="https://doi.org/10.1111/0023-8333.00110">Similar words</a> can be easier to learn. English links are hints and never count as a correct answer.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p><a href="./credits.html">Pronunciation sources and credits</a></p>`,
     );
   if (a === "export") {
     let link = document.createElement("a");
-    link.download = "woord-all-" + day() + ".json";
+    link.download = "woord-dutch-" + day() + ".json";
     let json;
     try {
-      json = makeBackup(courses, localStorage, course, state);
+      json = makeBackup(state, deck.length);
     } catch {
-      return alert("Could not read all language progress.");
+      return alert("Could not export Dutch progress.");
     }
     link.href = URL.createObjectURL(
       new Blob([json], {

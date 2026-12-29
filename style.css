@@ -168,11 +168,10 @@ main {
   border-radius: 3px;
   line-height: 15px;
 }
-[data-course="nl"] .badge span,
-[data-course="es"] .badge span {
+.badge span {
   font-size: 0;
 }
-[data-course="nl"] .badge span {
+.badge span {
   background: linear-gradient(#ce3542 33%, white 33% 66%, #2756aa 66%);
 }
 h1,
@@ -1132,14 +1131,6 @@ button.badge {
   height: 16px;
   transform: rotate(90deg);
 }
-[data-course="es"] .badge span {
-  background: linear-gradient(#c42a29 25%, #ffcb36 25% 75%, #c42a29 75%);
-}
-[data-course="es"] .hero {
-  background-image:
-    linear-gradient(90deg, #ffecd2, transparent 30%), url(/spain.svg),
-    linear-gradient(#ffdaa9, #fff2ce);
-}
 .goal {
   flex-wrap: wrap;
   row-gap: 12px;
@@ -1353,9 +1344,6 @@ dialog .plan.chosen {
   --accent: #ff996d;
   --sky: url(/land-night.svg);
 }
-:root[data-theme="dark"][data-course="es"] {
-  --sky: url(/spain-night.svg);
-}
 [data-theme="dark"] header,
 [data-theme="dark"] dialog,
 [data-theme="dark"] .sheet-title {
@@ -1516,4 +1504,19 @@ dialog .plan.chosen {
   [data-theme="dark"] .sheet-title:before {
     background: #59687b;
   }
+}
+.entry .detail {
+  display: block;
+  text-align: left;
+  color: inherit;
+  padding: 0;
+  background: transparent;
+  font-weight: inherit;
+}
+.note {
+  font-size: 0.94rem;
+  line-height: 1.45;
+  text-align: left;
+  border-left: 3px solid var(--line);
+  padding-left: 12px;
 }

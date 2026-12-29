@@ -1,0 +1,110 @@
+#Meeting someone
+hallo|Hallo, hoe gaat het?|Hello, how are you?
+ik|Ik ben Noor.|I’m Noor.
+ben|Ik ben hier.|I’m here.
+jij|En jij?|And you?
+hoe|Hoe heet je?|What’s your name?
+heet|Ik heet Sam.|My name is Sam.
+goed|Het gaat goed.|I’m doing well.
+ja|Ja, graag!|Yes, please!
+nee|Nee, bedankt.|No, thanks.
+bedankt|Bedankt voor je hulp.|Thanks for your help.
+#At a café
+water|Mag ik wat water?|May I have some water?
+graag|Ik wil graag koffie.|I’d like coffee.
+een|Een koffie, graag.|A coffee, please.
+koffie|Wil je koffie?|Would you like coffee?
+of|Koffie of thee?|Coffee or tea?
+thee|Thee zonder melk, graag.|Tea without milk, please.
+met|Met melk, graag.|With milk, please.
+melk|Heb je melk?|Do you have milk?
+mag|Mag ik de rekening?|May I have the bill?
+alsjeblieft|Een glas water, alsjeblieft.|A glass of water, please.
+#Getting around
+waar|Waar is het station?|Where is the station?
+is|Is dit de trein naar Delft?|Is this the train to Delft?
+het|Het station is hier.|The station is here.
+station|Ik ga naar het station.|I’m going to the station.
+hier|Ik woon hier.|I live here.
+de|De trein is laat.|The train is late.
+trein|Ik neem de trein.|I’m taking the train.
+naar|Ga je naar huis?|Are you going home?
+links|Ga hier naar links.|Turn left here.
+rechts|Het hotel is rechts.|The hotel is on the right.
+#Making plans
+wil|Ik wil naar huis.|I want to go home.
+gaan|Zullen we samen gaan?|Shall we go together?
+we|We gaan morgen.|We’re going tomorrow.
+vandaag|Ik werk vandaag.|I’m working today.
+morgen|Tot morgen!|See you tomorrow!
+kan|Kan ik mee?|Can I come along?
+niet|Vandaag kan ik niet.|I can’t today.
+maar|Maar morgen kan ik wel.|But I can tomorrow.
+samen|We eten samen.|We eat together.
+wanneer|Wanneer kom je?|When are you coming?
+#Asking for help
+sorry|Sorry, ik begrijp het niet.|Sorry, I don’t understand.
+begrijp|Ik begrijp je.|I understand you.
+je|Kun je me helpen?|Can you help me?
+kun|Kun je dat herhalen?|Can you repeat that?
+helpen|Zal ik je helpen?|Shall I help you?
+wat|Wat betekent dit?|What does this mean?
+dit|Wat is dit?|What’s this?
+woord|Ik ken dat woord niet.|I don’t know that word.
+langzaam|Praat langzaam, alsjeblieft.|Speak slowly, please.
+engels|Spreek je Engels?|Do you speak English?
+#At home
+huis|Dit is mijn huis.|This is my house.
+mijn|Mijn huis is klein.|My house is small.
+deur|De deur is open.|The door is open.
+open|Is de winkel nog open?|Is the shop still open?
+kamer|Waar is mijn kamer?|Where is my room?
+in|Ik ben in de keuken.|I’m in the kitchen.
+op|Het boek ligt op tafel.|The book is on the table.
+boek|Ik lees een boek.|I’m reading a book.
+tafel|De tafel staat hier.|The table is here.
+thuis|Ben je thuis?|Are you at home?
+#Buying something
+winkel|Ik ga naar de winkel.|I’m going to the shop.
+heb|Ik heb een vraag.|I have a question.
+u|Heeft u een tas?|Do you have a bag?
+dat|Ik wil dat boek.|I want that book.
+hoeveel|Hoeveel kost dit?|How much does this cost?
+kost|Het kost tien euro.|It costs ten euros.
+geld|Ik heb geen geld bij me.|I have no money with me.
+geen|Ik heb geen tas.|I don’t have a bag.
+betalen|Kan ik hier betalen?|Can I pay here?
+kaart|Kan ik met de kaart betalen?|Can I pay by card?
+#People you know
+wie|Wie is dat?|Who’s that?
+vriend|Hij is een vriend van mij.|He’s a friend of mine.
+van|Dit is de fiets van Noor.|This is Noor’s bike.
+hij|Hij woont hier.|He lives here.
+zij|Zij is mijn zus.|She’s my sister.
+moeder|Mijn moeder komt morgen.|My mother is coming tomorrow.
+vader|Mijn vader werkt thuis.|My father works at home.
+en|Mijn moeder en ik gaan mee.|My mother and I are coming along.
+zus|Mijn zus heet Eva.|My sister’s name is Eva.
+kind|Het kind speelt buiten.|The child is playing outside.
+#Talking about time
+tijd|Heb je tijd?|Do you have time?
+nu|Ik ga nu weg.|I’m leaving now.
+uur|Hoe laat is het? Twee uur.|What time is it? Two o’clock.
+twee|Twee kaartjes, graag.|Two tickets, please.
+dag|Fijne dag!|Have a nice day!
+avond|Tot vanavond. Fijne avond!|See you tonight. Have a nice evening!
+nacht|De nacht is stil.|The night is quiet.
+laat|Hoe laat kom je?|What time are you coming?
+tot|Tot straks!|See you later!
+weer|Wanneer zie ik je weer?|When will I see you again?
+#Out and about
+zijn|We zijn er bijna.|We’re almost there.
+er|Is er een toilet?|Is there a bathroom?
+toilet|Waar is het toilet?|Where is the bathroom?
+restaurant|Het restaurant is dicht.|The restaurant is closed.
+eten|Wat wil je eten?|What do you want to eat?
+lekker|Dat is lekker!|That’s delicious!
+meer|Wil je meer water?|Would you like more water?
+ook|Ik wil ook mee.|I want to come along too.
+nodig|Ik heb hulp nodig.|I need help.
+hulp|Heb je hulp nodig?|Do you need help?

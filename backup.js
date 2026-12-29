@@ -45,68 +45,22 @@ function validate(s, size) {
   const { plan, words, stars, days, known, model, deviceVoice } = s;
   return { plan, words, stars, days, known, model, deviceVoice };
 }
-function sizeOf(c) {
-  return Object.values(c.locales)[0].deck.length;
-}
-export function makeBackup(catalog, storage, active, state) {
-  const courses = {};
-  for (const c of catalog) {
-    const data =
-      c.code === active
-        ? state
-        : (JSON.parse(storage.getItem(c.key)) ?? emptyProgress());
-    courses[c.code] = validate(data, sizeOf(c));
-  }
+export function makeBackup(state, size) {
   return JSON.stringify({
     app: "Woord",
     version: 2,
     savedAt: new Date().toISOString(),
-    courses,
+    courses: { nl: validate(state, size) },
   });
 }
-export function parseBackup(text, catalog) {
+export function parseBackup(text, size) {
   const b = JSON.parse(text);
   if (
     b.app !== "Woord" ||
     b.version !== 2 ||
-    !b.courses ||
-    Array.isArray(b.courses) ||
+    !b.courses?.nl ||
     !Number.isFinite(Date.parse(b.savedAt))
   )
     throw Error();
-  const entries = Object.entries(b.courses);
-  if (!entries.length) throw Error();
-  // Validate every included course before writing any progress.
-  return entries.map(([code, data]) => {
-    const c = catalog.find((c) => c.code === code);
-    if (!c) throw Error();
-    return { code, key: c.key, data: validate(data, sizeOf(c)) };
-  });
-}
-export function applyBackup(entries, storage) {
-  const changes = entries.map(({ key, data }) => ({
-    key,
-    before: storage.getItem(key),
-    after: JSON.stringify(data),
-  }));
-  // Apply shrinking changes first so rollback also fits within the quota.
-  changes.sort(
-    (a, b) =>
-      a.after.length -
-      (a.before?.length ?? 0) -
-      (b.after.length - (b.before?.length ?? 0)),
-  );
-  const applied = [];
-  try {
-    for (const change of changes) {
-      storage.setItem(change.key, change.after);
-      applied.push(change);
-    }
-  } catch (error) {
-    for (const { key, before } of applied.reverse()) {
-      if (before === null) storage.removeItem(key);
-      else storage.setItem(key, before);
-    }
-    throw error;
-  }
+  return validate(b.courses.nl, size);
 }

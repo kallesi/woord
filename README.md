@@ -2,7 +2,7 @@
 
 Use Node 22.13+ and run `npm ci`, then `npm run build` and `npm run preview`. Deploy the contents of dist to a stable HTTPS origin for production. Development mode uses `npm run dev` without offline caching. Run `npm test` after building with Chromium installed at /usr/bin/chromium. Regenerate art with `node art.mjs`.
 
-On iPhone, use Safari → Share → Add to Home Screen. Open the installed app online before using offline. The initial download includes about 20 MB of Dutch audio. Open Settings → Update app while online to check for releases. Export a JSON backup from Settings before changing sites, moving between Safari and the installed app, or clearing data. Progress uses localStorage with a best-effort persistent storage request. No server sync. Each learner should use one tab at a time.
+On iPhone, use Safari → Share → Add to Home Screen. Open the installed app online before using offline. The initial download includes about 16 MB of Dutch audio. Open Settings → Update app while online to check for releases. Export a JSON backup from Settings before changing sites, moving between Safari and the installed app, or clearing data. Progress uses localStorage with a best-effort persistent storage request. No server sync. Each learner should use one tab at a time.
 
 ## Data
 
@@ -10,7 +10,16 @@ deck.json contains Dutch word form, short English gloss, original rank (one-base
 
 ## Study design
 
-Spaced retrieval with introductory cards in batches of four. Each daily session prioritizes due words and fills remaining slots in frequency order. One retry follows a miss. Mastery requires five successful scheduled recalls. The exact schedule is heuristic. See [Cepeda et al. 2006](https://doi.org/10.1037/0033-2909.132.3.354) and [Roediger & Karpicke 2006](https://doi.org/10.1111/j.1467-9280.2006.01693.x).
+Daily sessions prioritize due words. The first 100 introductions use short everyday situations in dutch-lessons.txt. The other 1,900 follow filtered subtitle frequency. The word bank, placement bands, recordings and stored progress use the unchanged deck order. Tap the Dutch badge to revisit any starter set.
+
+After an introduction, learners choose the meaning. At review levels 1, 3, 5 and 7, daily lessons ask for typed Dutch using a sentence gap for starter words or the English gloss elsewhere. If the gloss, first letter and length together identify multiple entries, gloss-based daily reviews stay multiple choice. Misses receive feedback and one retry without extra credit. Five successful scheduled answers mark mastery. This threshold, the intervals, the balance of question types, the lesson sequence and forecast are design choices. They have not been independently validated for Woord.
+
+### Evidence and limits
+
+- [Karpicke & Roediger, 2008](https://doi.org/10.1126/science.1152408) found a large delayed vocabulary benefit from continuing retrieval after one success. [Rawson & Dunlosky, 2011](https://doi.org/10.1037/a0023956) found that relearning across sessions improved retention of conceptual material for months.
+- [Kim & Webb, 2022](https://doi.org/10.1111/lang.12479) found benefits of spaced second-language practice, with no clear overall advantage of expanding over equal intervals.
+- [De Groot & Keijzer, 2000](https://doi.org/10.1111/0023-8333.00110) found a recall advantage for cognate-like pairs in artificial vocabulary. English links are optional memory cues. Similarity never earns mastery or a skip.
+- [Keuleers et al., 2010](https://doi.org/10.3758/BRM.42.3.643) studied Dutch lexical decisions using SUBTLEX-NL. This supports subtitle-based frequency as a proxy for familiarity. Woord uses a different subtitle corpus and does not infer a guaranteed conversation level.
 
 ## Audio, placement and personalization
 
@@ -20,13 +29,7 @@ Placement samples 10 eligible words per frequency block, testing recognition and
 
 Smart review fits a logistic regression online from first attempts separated by at least 10 minutes, using elapsed time, review level, prior misses, word length and lapse status. After 20 qualifying reviews the model ranks due words alongside an overdue bonus. It does not change the intervals. Weights and answer counts stay local and transfer with a backup. This is a learning heuristic with no validated accuracy claim.
 
-Settings → Save JSON to Files exports all courses into one file. Keep the file outside Woord, for example in iCloud Drive. Settings → Restore from JSON validates the file and asks for confirmation before replacing progress for the listed courses. Ordinary progress is saved automatically inside the app. Backups are manual.
-
-## Spanish
-
-Tap the flag above Daily lesson to change courses. The installed app caches both courses and about 31 MB of audio. Each course has its own progress and model. The registry in course.js connects each learning language to its audio and localized decks. Add meanings and examples under the app display locale, keeping the same word IDs across locales. The document language selects the prompt language. Each new target needs a stable code, unique storage key, and matching pronunciation assets.
-
-spanish.json is adapted from [Hermit Dave, FrequencyWords, OpenSubtitles 2018 Spanish](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt) with the same filtering approach and CC BY-SA 4.0 terms described above. Spanish audio uses [Piper Davefx](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/davefx/medium). Both synthetic voices use CC0 training datasets. Spanish byte boundaries are in es-offsets.json.
+Settings → Save JSON to Files exports the Dutch plan, practice history, placement, bookmarks, voice preference, review schedule and model. Keep this manual backup outside Woord, for example in iCloud Drive. Settings → Restore from JSON validates the Dutch data before offering to replace local progress.
 
 ## Study plans and badges
 
