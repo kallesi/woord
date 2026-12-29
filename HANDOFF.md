@@ -2,7 +2,7 @@
 
 ## Release checklist
 
-1. Use the [build instructions](README.md#quick-start) from a clean checkout. Run `npm run build` and `npm test`. Save a copy of the previous release outside the build folder.
+1. Use the [build instructions](DEVELOPMENT.md#quick-start) from a clean checkout. Run `npm run build` and `npm test`. Save a copy of the previous release outside the build folder.
 2. Run `node tests/update.test.ts path/to/previous/dist`. This checks progress across two service-worker upgrades and an offline relaunch. On a real phone, test lesson audio, a JSON round trip, offline launch and Settings → Update app.
 3. Publish the contents of `dist/` to the Pages branch `gh-pages`. The source branch is `main`. Keep the site at its existing HTTPS origin and path whenever possible. Check the live HTML, hashed assets and service worker together.
 4. Retain the previous release commit. If a rollback is needed, republish that build after checking that it can read records saved by the new release.
@@ -18,7 +18,7 @@ The Dutch record uses `woord-v1` and the external JSON format uses version 2. Wo
 | Material | Evidence and transfer checks |
 | --- | --- |
 | Application code and artwork | The package declares ISC. Confirm copyright holders, contributor permissions and the scope of any transfer. Existing public releases may be reused under their original terms. |
-| Dutch deck | The [data notes](README.md#data) identify the source and CC BY-SA 4.0 terms. Preserve attribution and share-alike terms for the adapted deck. Arrange Dutch editorial review of glosses and examples. |
+| Dutch deck | The [data notes](DEVELOPMENT.md#data) identify the source and CC BY-SA 4.0 terms. Preserve attribution and share-alike terms for the adapted deck. Arrange Dutch editorial review of glosses and examples. |
 | Audio | [Recording credits](public/credits.html) identify human recordings and the Piper voice. Preserve attribution, check the terms for each recording and the voice model, and retain source files and generation settings where available. The runtime packs are checked in. There is no audio regeneration tool in this repository. |
 | Dependencies | [Notices](public/notices.txt) accompany the shipped assets. Review the locked dependencies and native SDK licenses for each distribution channel. |
 | Infrastructure | Confirm repository administration, Pages settings, domains and any signing or store accounts separately. Use the recipient’s credentials and keep private keys outside Git. |
