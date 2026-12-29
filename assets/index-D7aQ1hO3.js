@@ -325,7 +325,7 @@ ${rp.map(([e,t,n,r,i,a,o])=>`<details class="study"><summary>${e}<span>${t}</spa
               autocomplete="off"
               autocorrect="off"
               spellcheck="false"
-              placeholder="…apps.googleusercontent.com"
+              placeholder="Paste your client ID"
               .value=${n?.client??``}
               ?readOnly=${!!n}
             />
@@ -333,7 +333,11 @@ ${rp.map(([e,t,n,r,i,a,o])=>`<details class="study"><summary>${e}<span>${t}</spa
               >Woord remembers the client ID on this device. Sign in again after
               restarting or when Google access expires.</small
             >`}
-    <p class="drive-state" aria-live="polite">
+    <p
+      class="drive-state"
+      aria-live="polite"
+      ?hidden=${e.status===`Offline only`}
+    >
       ${e.status}${n?.last?w`<small>Last synced ${new Date(n.last).toLocaleString()}</small>`:E}
     </p>
     ${r?i?w`<p>
@@ -468,7 +472,7 @@ ${rp.map(([e,t,n,r,i,a,o])=>`<details class="study"><summary>${e}<span>${t}</spa
       </button>
     </div>
     ${k(ug())}`}():sm===1?function(e,t,n){return w`<h2>Word bank</h2>
-    <label
+    <label class="bank-search"
       >${j(`search`)}<input
         type="search"
         placeholder="Search words or meanings"
