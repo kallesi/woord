@@ -25,6 +25,14 @@ function validate(s, size) {
         valid(+i) &&
         String(+i) === i &&
         Number.isFinite(w.due) &&
+        (w.unsure === undefined || typeof w.unsure === "boolean") &&
+        (w.guessedRight === undefined ||
+          (Number.isInteger(w.guessedRight) &&
+            w.guessedRight >= 0 &&
+            w.guessedRight <= w.right)) &&
+        (w.check30 === undefined ||
+          (Number.isFinite(w.check30?.at) &&
+            typeof w.check30.passed === "boolean")) &&
         (w.reached === undefined || typeof w.reached === "boolean") &&
         (w.last === undefined || Number.isFinite(w.last)) &&
         w.count >= 0 &&

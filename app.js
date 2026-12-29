@@ -1,7 +1,6 @@
 import {
   plans,
   names,
-  intervals,
   formatDate,
   duration,
   pace,
@@ -20,15 +19,18 @@ import {
   deck,
   examples,
   key,
-  active,
 } from "./course.js";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
-import { observe, reviewOrder, threshold } from "./memory.js";
+import { recordAttempt } from "./review.js";
+import { research } from "./research.js";
+import { reviewOrder, threshold } from "./memory.js";
 import { deviceVoice, preload, play, stop } from "./playback.js";
 import { update } from "./update.js";
 
-import "@fontsource-variable/nunito";
+import "@fontsource-variable/source-serif-4";
+import "@fontsource-variable/dm-sans";
 import "./style.css";
+import "./edition.css";
 
 import {
   createIcons,
@@ -93,17 +95,7 @@ const $ = (s) => document.querySelector(s),
 const icon = (n) => '<i data-lucide="' + n + '"></i>';
 const btn = (a, t, c = "", label = "") =>
   `<button data-a="${a}" class="${c}" ${label ? 'aria-label="' + label + '"' : ""}>${t}</button>`;
-const flame =
-  '<svg viewBox="0 0 32 36"><path fill="#ff622e" d="M12 1C22 5 24 11 23 16Q27 14 27 10C44 43 -7 42 3 17Q4 13 9 10Q7 17 10 18Q16 10 12 1"/><path fill="#ffc33b" d="M15 16Q29 31 16 33Q4 31 15 16"/></svg>';
-const art = [
-  '<g transform="rotate(-16 50 50)"><rect x="14" y="12" rx="8" width="56" height="70" fill="#227963"/><rect x="14" y="9" rx="8" width="56" height="70" fill="#5ac6a0"/></g><g transform="rotate(10 55 50)"><rect x="31" y="19" width="54" height="71" rx="8" fill="#17765e"/><rect x="31" y="16" width="54" height="70" rx="8" stroke="#199372" stroke-width="3" fill="#fffdf3"/><path d="M58 29L64 42L78 44L68 55L70 68L58 62L46 68L48 55L38 44L52 42Z" fill="#ffb632"/></g>',
-  '<g transform="rotate(12 50 50)"><path d="M14 60V47A36 36 0 0 1 86 47V60" fill="none" stroke="#6146ba" stroke-width="12"/><path d="M14 46A36 36 0 0 1 86 46" fill="none" stroke="#a08af6" stroke-width="9"/><rect x="5" y="49" width="90" height="29" rx="14" fill="#6245bb"/><rect x="30" y="48" width="40" height="31" fill="#eee9ff"/><path d="M24 55V76M76 55V76" stroke="#6146ba" stroke-width="21" stroke-linecap="round"/><path d="M22 52V72M74 52V72" stroke="#9675ee" stroke-width="17" stroke-linecap="round"/></g>',
-  '<g transform="rotate(-11 50 50)"><rect x="4" y="26" width="92" height="60" rx="11" fill="#326bb2"/><rect x="4" y="20" width="92" height="60" rx="11" fill="#599ef3"/><path d="M18 34H82M18 49H82" stroke="white" stroke-width="9" stroke-dasharray="9 5"/><rect x="28" y="60" width="44" height="9" rx="3" fill="white"/></g>',
-];
-const draw = (s) => '<svg class="art" viewBox="0 0 100 100">' + s + "</svg>";
-const target = draw(
-  '<circle cx="46" cy="55" r="41" fill="#f35a32"/><circle cx="46" cy="55" r="28" fill="white"/><circle cx="46" cy="55" r="15" fill="#f35a32"/><path d="M46 55L82 18" stroke="#21344c" stroke-width="6" stroke-linecap="round"/><path d="M67 31V16L83 0V15H99L82 31Z" fill="#ffad20"/>',
-);
+const target = icon("book-open");
 const ids = deck.map((_, i) => i),
   modes = ["Flashcards", "Listening", "Typing"];
 const day = (offset = 0) => {
@@ -173,7 +165,7 @@ function goal(p = plan()) {
       ? "Adjust your target"
       : "Target · " + formatDate(p.end)
     : "Deck complete";
-  return `<section class="goal box">${target}<div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", (p.total ? today() + " / " + p.total + " words" : "All caught up") + icon("chevron-right"), "small")}</div>${meter(p.total ? today() / p.total : 1)}</div>${week()}
+  return `<section class="goal box"><div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", (p.total ? today() + " / " + p.total + " words" : "All caught up") + icon("chevron-right"), "small")}</div>${meter(p.total ? today() / p.total : 1)}</div>${week()}
  ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>" + label + "</span></div>" + icon("chevron-right"), "timeline")}
  </section>`;
 }
@@ -200,38 +192,44 @@ function timeline() {
     "Your study plan",
     `<p><b>${p.remaining.toLocaleString()} words left</b> to reach mastery for the first time. Placement skips are excluded.</p>
  <p>Today you have ${p.fresh} new words and ${p.reviews.length} reviews left. Lessons cover up to 10 words at a time.</p>
- <p>We spread new words across your plan and reserve the last 25 days for reviews. Five correct scheduled answers in a row earn mastery. Reviews come after 1, 3, 7 and 14 days, then continue at longer intervals.</p>
+ <p>We spread new words across your plan and reserve the last 25 days for reviews. Five successful scheduled answers earn mastery. Correct guesses hold your level. Reviews come after 1, 3, 7 and 14 days, then continue at longer intervals.</p>
  <p>Dates are targets. Missed answers and days off can delay mastery. The daily pace adjusts up to 60 new words. You can start a fresh timeline without losing progress.</p>
  ${btn("goal", "Compare plans", "primary")}`,
   );
 }
-const medal = `<svg class="medal" viewBox="0 0 80 82" aria-hidden="true"><path fill="#3176cd" d="M22 40L9 80L25 74L34 82L42 52L50 82L60 72L74 76L57 38Z"/><circle cx="40" cy="35" r="32" fill="#ed901d"/><circle cx="40" cy="32" r="31" fill="#ffce47"/><circle cx="40" cy="32" r="24" fill="#f8a11e" stroke="#fff1a1" stroke-width="3"/><path d="M40 11L46 24L61 26L50 37L53 52L40 45L27 52L30 37L19 26L34 24Z" fill="#fff3ac"/><path d="M6 3L8 9L14 11L8 13L6 19L4 13L0 11L4 9ZM72 42L74 48L80 50L74 52L72 58L70 52L64 50L70 48Z" fill="#f8a11e"/></svg>`;
+const medal =
+  '<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function tracker() {
   const { count, last, next, percent } = milestone(state);
   const left = next - count;
   return btn(
     "milestones",
     medal +
-      `<div class="grow"><div class="row"><h3>${next ? next + "-word badge" : "All badges earned!"}</h3><b>${count} / ${next ?? last}</b></div>
- <div class="track"><div style="width:${percent}%"></div></div><span>${!count ? "Recall your first 10 words to earn it" : next ? left + " more " + (left === 1 ? "word" : "words") + (last ? " · " + last + "-word badge earned" : " to your first badge") : "2,000 words recalled"}</span></div>`,
+      `<div class="grow"><div class="row"><h3>${next ? "Words recalled" : "2,000 words recalled"}</h3><b>${count} / ${next ?? last}</b></div>
+ <div class="track"><div style="width:${percent}%"></div></div><span>${!count ? "First milestone at 10 words" : next ? left + " more " + (left === 1 ? "word" : "words") + " to your next milestone" : "2,000 words recalled"}</span></div>`,
     "tracker",
   );
 }
 function badges() {
   const { count, next } = milestone(state);
   popup(
-    "Word badges",
-    `<p>You've recalled <b>${count.toLocaleString()}</b> different words on the first try. Each word counts once. Reviews keep your memory fresh and earned badges stay yours.</p><div class="badges">${milestones.map((n) => '<div class="' + (n <= count ? "earned" : n === next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`,
+    "Recall milestones",
+    `<p>You've recalled <b>${count.toLocaleString()}</b> different words on the first try. Each word counts once. Marked guesses and immediate retries don’t count. Milestones stay in your record.</p><div class="badges">${milestones.map((n) => '<div class="' + (n <= count ? "earned" : n === next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`,
   );
 }
 function home() {
   const p = plan();
   let list = daily(p),
     n = list.filter(due).length;
-  return `<section class="hero"><button class="badge" data-a="guide" aria-label="Dutch starter lessons"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached!" : "Daily lesson"}</h1>
- <div class="meta">${icon("layers")}${list.length - n} new words <em></em>${icon("rotate-ccw")}${n} review${n === 1 ? "" : "s"}</div>
+  const date = new Date().toLocaleDateString("en-GB", {
+    weekday: "long",
+    day: "numeric",
+    month: "long",
+  });
+  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached" : "Daily lesson"}</h1>
+ <div class="meta">${list.length - n} new <em></em>${n} review${n === 1 ? "" : "s"}</div>
  ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- ${tracker()}${goal(p)}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
+ ${goal(p)}${tracker()}${btn("placement", icon("book-open") + "<div><h3>Placement test</h3><span>Set aside words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, icon(["layers", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
@@ -239,14 +237,14 @@ const retired = (i) => state.known?.includes(i) || false;
 const available = () => ids.filter((i) => !retired(i));
 const bandIds = (b) => ids.slice(b * 100, b * 100 + 100);
 const category = (i) => (retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0);
-const labels = ["New", "Learning", "Mastered", "Tested out"];
+const labels = ["New", "Learning", "Mastered", "Set aside"];
 function stats() {
   const counts = labels.map(
     (_, k) => ids.filter((i) => category(i) === k).length,
   );
-  const total = counts[2] + counts[3],
+  const total = counts[2],
     percent = +(total / 20).toFixed(2);
-  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>Words conquered</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
+  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>Words mastered</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
  <div class="map">${Array.from({ length: 20 }, (_, b) =>
    btn(
      "band" + b,
@@ -265,13 +263,13 @@ function band(b) {
   popup(
     "Words " + (b * 100 + 1) + "–" + (b + 1) * 100,
     "<p>" +
-      group.filter((i) => category(i) > 1).length +
-      " of 100 conquered</p>" +
+      group.filter((i) => category(i) === 2).length +
+      " of 100 mastered</p>" +
       (group.some((i) => category(i) < 2)
         ? btn("test" + b, "Take vocabulary test " + icon("arrow-right"))
         : "") +
       (group.some(retired)
-        ? btn("restoreBand" + b, "Return tested words to lessons")
+        ? btn("restoreBand" + b, "Return skipped words to lessons")
         : "") +
       '<div class="details">' +
       group
@@ -317,7 +315,7 @@ function placement(b) {
 function finishTest(r) {
   const missed = r.sample.filter((i) => !r.passed.includes(i));
   const canSkip = r.passed.length >= 9 && r.pool.length > r.sample.length;
-  main.innerHTML = `<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} conquered</h2><p>Words you got right in both directions are now out of practice. Restore them anytime in Word bank → Tested out.</p>
+  main.innerHTML = `<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} passed</h2><p>Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.</p>
  ${missed.length ? "<p>Keep learning · " + missed.map((i) => deck[i][0]).join(", ") + "</p>" : ""}
  ${canSkip ? "<p>Confident with the rest of this block? Skip the " + (r.pool.length - r.sample.length) + " untested words too. Missed words stay in lessons.</p>" + btn("skipBand", "Skip remaining words", "secondary") : ""}
  ${btn("exit", "Done", "primary")}</section>`;
@@ -334,10 +332,19 @@ function adaptive() {
  <p>${n >= threshold ? "Your model prioritizes likely misses among due words. Very overdue words still get a turn." : "Review previously studied words at least 10 minutes later to personalize your review order."}</p>
  ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} spaced answers · Trained on this device</small></section>`;
 }
+function retention() {
+  const checks = Object.values(state.words).filter((w) => w.check30);
+  const passed = checks.filter((w) => w.check30.passed).length;
+  return `<section class="box panel retention"><h3>30-day recall</h3>
+ <p><strong>${checks.length ? Math.round((passed / checks.length) * 100) + "%" : "—"}</strong> · ${passed} of ${checks.length} words passed</p>
+ ${meter(passed / (checks.length || 1))}
+ <p>After mastery, type the Dutch word on a due review at least 30 days after your last recorded attempt. Only the latest qualifying result for each word counts. Guesses don’t pass.</p>
+ ${checks.length ? btn("checks", "See checked words " + icon("arrow-right"), "small") : ""}</section>`;
+}
 function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${tracker()}${goal()}${stats()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${tracker()}${goal()}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -352,7 +359,7 @@ function progress() {
     .map(([t, n]) => '<p class="row">' + t + "<b>" + n + "</b></p>")
     .join(
       "",
-    )}<small>Mastered words have passed five spaced reviews including the first successful recall. You’ll keep seeing them at longer intervals.</small></section>${btn("info", "Learning method & sources " + icon("info"), "small")}`;
+    )}<small>Mastered words have passed five spaced reviews including the first successful recall. You’ll keep seeing them at longer intervals.</small></section>${btn("info", "Research & method " + icon("info"), "small")}`;
 }
 const filters = [
   "All",
@@ -361,11 +368,13 @@ const filters = [
   "Learning",
   "Mastered",
   "New",
-  "Tested out",
+  "Set aside",
   "In context",
   "English links",
   "False friends",
   "Verb forms",
+  "Guessed correctly",
+  "30-day checks",
 ];
 const filtered = () =>
   ids.filter(
@@ -382,6 +391,8 @@ const filtered = () =>
         links[deck[i][0]],
         traps[deck[i][0]],
         family[i],
+        rec(i)?.unsure,
+        rec(i)?.check30,
       ][filter] &&
       deck[i]
         .slice(0, 2)
@@ -410,7 +421,7 @@ function results() {
       .slice(0, limit)
       .map(
         (i) =>
-          `<div class="entry"><small>${i + 1}</small>${hear(i)}<button class="grow detail" data-a="detail${i}"><strong>${deck[i][0]}</strong><br>${deck[i][1]}</button>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
+          `<div class="entry"><small>${i + 1}</small>${hear(i)}<button class="grow detail" data-a="detail${i}"><strong>${deck[i][0]}</strong><br>${deck[i][1]}${rec(i)?.check30 && filters[filter] === "30-day checks" ? "<br><span>" + (rec(i).check30.passed ? "Passed" : "Missed") + " · " + new Date(rec(i).check30.at).toLocaleDateString() + "</span>" : ""}</button>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
       )
       .join("") +
     (list.length > limit
@@ -421,7 +432,7 @@ function results() {
   icons();
 }
 function render() {
-  head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", flame + streak(), "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
+  head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", streak() + (streak() === 1 ? " day" : " days"), "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
   main.innerHTML = [home, bank, progress][page]();
   $("nav .active")?.setAttribute("aria-current", "page");
   if (page === 1) {
@@ -459,7 +470,7 @@ const uniqueCue = new Set(
 function start(mode, list) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
-    return toast("All words tested out. Restore some in the word bank.");
+    return toast("All words set aside. Restore some in the word bank.");
   navigator.storage?.persist?.().catch(() => {});
   round = {
     badge: milestone(state).last,
@@ -486,7 +497,7 @@ function start(mode, list) {
         // Alternate production with recognition. Keep the same task on retries.
         spell:
           mode === "Daily lesson" &&
-          [1, 3, 5, 7].includes(rec(i)?.level) &&
+          ([1, 3, 5, 6, 7].includes(rec(i)?.level) || rec(i)?.unsure) &&
           (!!gaps[i] || uniqueCue.has(i)),
       })),
     );
@@ -536,7 +547,7 @@ function next() {
             "primary",
           )
         : "";
-    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + "-word badge earned!</h2>" : target + "<h2>Session complete!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
+    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + " words recalled</h2>" : target + "<h2>Session complete!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
     icons();
     return;
   }
@@ -547,6 +558,7 @@ function next() {
     typing = context || r.mode === "Typing" || r.item.spell,
     cards = r.mode === "Flashcards";
   r.lock = false;
+  r.guess = false;
   let opts = [i],
     meanings = new Set(en.split(" / "));
   for (let k of shuffle(ids)) {
@@ -557,6 +569,7 @@ function next() {
   }
   main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : context ? "Fill in the missing word" : typing ? "Type in " + language : listen ? "What did you hear?" : "Choose the meaning"}</h2>
  <section class="box prompt"><div class="row"><small>#${i + 1} · ${((intro || context) && topic[i]) || r.mode}</small>${mark(i)}</div><h1>${listen ? "" : context ? gaps[i] : typing ? en : nl} ${typing ? "" : hear(i)}</h1>${context ? "<p>" + examples[i][1] + "</p>" : ""}${intro ? "<h3>" + en + "</h3>" + example(i) : ""}</section>
+ ${!intro && !cards && !r.sample && !r.item.retry ? '<button data-a="guess" class="guess" aria-pressed="false">I’m guessing</button>' : ""}
  <div id="actions">${
    intro
      ? btn("next", "Continue " + icon("arrow-right"), "primary")
@@ -587,6 +600,9 @@ function answer(ok) {
   if (r.lock) return;
   r.lock = true;
   let { i, retry } = r.item;
+  const guessed = r.guess;
+  let delayed = false;
+  $(".guess")?.remove();
   if (r.sample) {
     if (ok && !r.item.spell) r.correct.push(i);
     if (ok && r.item.spell && r.correct.includes(i)) {
@@ -598,17 +614,14 @@ function answer(ok) {
   } else if (!retry) {
     state.plan ??= { months: 12, start: Date.now() };
     let w = rec(i) || { first: day(), level: 0, count: 0, right: 0 };
-    if (w.level >= 5) w.reached = true;
-    observe(state, w, deck[i][0], ok, Date.now());
-    if (ok) {
-      if (!rec(i) || due(i)) w.level = Math.min(7, w.level + 1);
-      if (w.level >= 5) w.reached = true;
-      w.right++;
-      r.score++;
-    } else w.level = 0;
-    w.count++;
-    if (!ok || due(i) || !w.due)
-      w.due = Date.now() + intervals[w.level] * 86400000;
+    delayed = recordAttempt(
+      state,
+      w,
+      deck[i][0],
+      { ok, guessed, typed: !!r.item.spell || r.mode === "Typing" },
+      Date.now(),
+    );
+    if (ok) r.score++;
     state.words[i] = w;
     let d = (state.days[day()] ??= []);
     if (!d.includes(i)) d.push(i);
@@ -624,7 +637,7 @@ function answer(ok) {
   });
   if (!$(".opts")) $("#actions").innerHTML = "";
   $("#feedback").innerHTML =
-    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${!ok && !r.sample ? example(i) : ""}${btn("next", "Continue", "primary")}`;
+    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${delayed ? "<p>30-day recall · " + (ok && !guessed ? "Passed" : "Missed") + "</p>" : ""}${ok && guessed ? "<p>Correct guess. Your level stays the same. Due again within a day.</p>" : ""}${(!ok || guessed) && !r.sample ? example(i) : ""}${btn("next", "Continue", "primary")}`;
   icons();
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
@@ -697,7 +710,7 @@ function settings() {
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
       btn("install", "Install on iPhone" + icon("smartphone")) +
-      btn("info", "Learning method & sources" + icon("info")) +
+      btn("info", "Research & method" + icon("info")) +
       "</section><small>Progress saves automatically in Woord. Save a JSON file to iCloud Drive for a separate backup.</small>",
   );
   $("dialog input").onchange = restore;
@@ -714,7 +727,7 @@ async function restore(e) {
   }
   if (
     !confirm(
-      `Replace Dutch progress with this backup?\n\n${Object.keys(data.words).length} studied · ${data.known?.length || 0} tested out`,
+      `Replace Dutch progress with this backup?\n\n${Object.keys(data.words).length} studied · ${data.known?.length || 0} set aside`,
     )
   )
     return;
@@ -749,6 +762,20 @@ document.onclick = (e) => {
     limit = 60;
     render();
   }
+  if (a === "checks") {
+    page = 1;
+    q = "";
+    filter = filters.indexOf("30-day checks");
+    limit = 60;
+    render();
+    window.scrollTo(0, 0);
+  }
+  if (a === "guess") {
+    if (round.lock) return;
+    round.guess = !round.guess;
+    b.setAttribute("aria-pressed", String(round.guess));
+    b.textContent = round.guess ? "✓ Guessing · Review sooner" : "I’m guessing";
+  }
   if (a === "more") {
     limit += 60;
     results();
@@ -767,7 +794,7 @@ document.onclick = (e) => {
   if (a === "update") return update(b);
   if (a === "placement") {
     const first = ids.find((i) => category(i) < 2);
-    if (first === undefined) return toast("All 2,000 words conquered!");
+    if (first === undefined) return toast("All words mastered or set aside.");
     const index = Math.floor(first / 100);
     popup(
       "Vocabulary test",
@@ -863,7 +890,12 @@ document.onclick = (e) => {
             const count = ids.filter((i) => rec(i) || retired(i)).length;
             return btn(
               "topic" + j,
-              title + "<small>" + count + " / 10 seen</small>",
+              String(j + 1).padStart(2, "0") +
+                " · " +
+                title +
+                "<small>" +
+                count +
+                " / 10 seen</small>",
             );
           })
           .join("") +
@@ -979,11 +1011,7 @@ document.onclick = (e) => {
       "Install on iPhone",
       "<p>Open this site in Safari. Tap Share, then Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p><p>Open the installed app online once before going offline. Safari and the installed app may have separate progress. Use Export and Restore to transfer it.</p>",
     );
-  if (a === "info")
-    popup(
-      "How Woord works",
-      `<p>Recall words before revealing their meanings. Reviews come first. Correct answers when due schedule practice after 1, 3, 7, 14, 30, 60 and 120 days. A miss resets the interval to 10 minutes and adds a retry.</p><p>Research supports <a href="https://doi.org/10.1111/lang.12479">spreading practice over time</a> and <a href="https://doi.org/10.1126/science.1152408">testing again after success</a>. The intervals, starter sequence and mastery threshold are Woord’s design choices. <a href="https://doi.org/10.1111/0023-8333.00110">Similar words</a> can be easier to learn. English links are hints and never count as a correct answer.</p><p>2,000 word forms from <a href="https://github.com/hermitdave/FrequencyWords">Hermit Dave’s FrequencyWords</a> (OpenSubtitles 2018), filtered and translated under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Includes slang and adult language. Meanings depend on context. Supplement with real conversations.</p><p><a href="./credits.html">Pronunciation sources and credits</a></p>`,
-    );
+  if (a === "info") popup("Research & method", research);
   if (a === "export") {
     let link = document.createElement("a");
     link.download = "woord-dutch-" + day() + ".json";

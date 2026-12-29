@@ -8,8 +8,8 @@ export default {
         short_name: "Woord",
         start_url: "./",
         display: "standalone",
-        background_color: "#fcfbf7",
-        theme_color: "#fcfbf7",
+        background_color: "#f7f4ec",
+        theme_color: "#f7f4ec",
         icons: [192, 512].map((n) => ({
           src: n + ".png",
           sizes: n + "x" + n,
@@ -17,7 +17,7 @@ export default {
         })),
       },
       workbox: {
-        globPatterns: ["**/*.{html,js,css,svg,png,bin,woff2,webmanifest}"],
+        globPatterns: ["**/*.{html,js,css,svg,png,bin,woff2,txt,webmanifest}"],
       },
     }),
   ],

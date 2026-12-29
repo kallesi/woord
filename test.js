@@ -20,8 +20,13 @@ await p.addInitScript(() => {
 await p.goto("http://localhost:4191/");
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
-for (let width of [1280, 390]) {
+for (let width of [1280, 768, 320, 390]) {
   await p.setViewportSize({ width, height: 900 });
+  assert.ok(
+    await p.evaluate(
+      () => document.documentElement.scrollWidth <= window.innerWidth,
+    ),
+  );
   await p.screenshot({ path: "/tmp/" + width + ".png" });
   const bar = p.locator("header");
   const before = await bar.boundingBox();
@@ -63,6 +68,16 @@ await click("p0");
 await click("goal");
 await p.locator("dialog").screenshot({ path: "/tmp/plans.png" });
 await click("set2");
+await click("settings");
+await p.locator("dialog [data-a=info]").click();
+assert.equal(await p.locator(".study a[href^='https://doi.org/']").count(), 7);
+await p.locator(".study summary").first().click();
+assert.match(await p.innerText(".study[open]"), /80%/);
+assert.ok(
+  await p.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
+);
+await p.screenshot({ path: "/tmp/woord-research.png" });
+await click("close");
 await click("guide");
 assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
 await click("close");
@@ -229,6 +244,37 @@ await click("exit");
 await click("guide");
 await click("topic1");
 assert.match(await p.innerText(".prompt"), /Mag ik wat water/);
+for (let i = 0; i < 4; i++) await click("next");
+await click("guess");
+const guessedId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+await click("answer" + guessedId);
+assert.match(await p.innerText("#feedback"), /Correct guess/);
+assert.equal((await state()).words[guessedId].level, 0);
+await click("exit");
+await p.evaluate((id) => {
+  const s = JSON.parse(localStorage["woord-v1"]);
+  s.days = {};
+  s.words = {
+    [id]: {
+      ...s.words[id],
+      level: 5,
+      last: Date.now() - 31 * 86400000,
+      due: Date.now() - 1000,
+      first: "2024-1-1",
+    },
+  };
+  localStorage["woord-v1"] = JSON.stringify(s);
+}, reviewId);
+await p.reload();
+await click("daily");
+await p.fill("input", deck[reviewId][0]);
+await click("submit");
+assert.equal((await state()).words[reviewId].check30.passed, true);
+await click("exit");
+await click("p2");
+assert.match(await p.innerText(".retention"), /1 of 1/);
+await click("checks");
+assert.match(await p.innerText(".entry"), /Passed/);
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

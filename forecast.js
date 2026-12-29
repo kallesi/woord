@@ -84,7 +84,9 @@ export const milestones = [
   ...Array.from({ length: 19 }, (_, i) => (i + 2) * 100),
 ];
 export function milestone(state) {
-  const count = Object.values(state.words).filter((w) => w.right > 0).length;
+  const count = Object.values(state.words).filter(
+    (w) => w.right > (w.guessedRight || 0),
+  ).length;
   const earned = milestones.filter((n) => n <= count);
   const last = earned.at(-1) ?? 0;
   const next = milestones[earned.length];

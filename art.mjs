@@ -2,20 +2,19 @@ import fs from "node:fs";
 import sharp from "sharp";
 const svg = (w, h, s) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${s}</svg>`;
-const logo = svg(
-  64,
-  64,
-  `<path fill="#209577" d="M32 62Q6 61 4 35Q21 35 29 49V30H35V49Q44 35 60 35Q58 61 32 62"/><path fill="#ff572c" d="M11 7Q22 9 32 20Q42 9 53 7V22A21 21 0 0 1 11 22"/><path fill="#ff973e" d="M20 15L32 1L44 15L32 29Z"/><path fill="#ff7236" d="M11 7Q32 14 42 39Q11 46 11 19"/> `,
-);
-fs.writeFileSync("public/logo.svg", logo);
+const seal = `<rect width="64" height="64" rx="8" fill="#aa422c"/>
+<g fill="#fff5df"><path d="M32 44Q14 39 15 14L26 21L32 10L38 21L49 14Q50 39 32 44Z"/>
+<path d="M8 32Q24 35 32 49Q40 35 56 32V44Q44 45 32 55Q20 45 8 44Z"/></g>
+<path d="M16 15Q29 28 32 44Q35 28 48 15" fill="none" stroke="#aa422c" stroke-width="2"/>`;
+fs.writeFileSync("public/logo.svg", svg(64, 64, seal));
 for (const n of [180, 192, 512])
   await sharp(
     Buffer.from(
       svg(
-        84,
-        84,
-        '<rect width="84" height="84" fill="#fffaf0"/><g transform="translate(10 10)">' +
-          logo.replace("viewBox", 'width="64" height="64" viewBox') +
+        80,
+        80,
+        '<rect width="80" height="80" fill="#aa422c"/><g transform="translate(8 8)">' +
+          seal +
           "</g>",
       ),
     ),
@@ -23,180 +22,81 @@ for (const n of [180, 192, 512])
     .resize(n)
     .png()
     .toFile("public/" + n + ".png");
+
+// A two-ink canal front. Draw each gable, window and reflection at print scale.
 const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
-const path = (d, c) => `<path d="${d}" fill="${c}"/>`;
-const rect = (x, y, w, h, c) =>
-  `<rect x="${x}" y="${y}" width="${w}" height="${h}" fill="${c}"/>`;
-const g = (x, y, k, s, r = 0) =>
-  `<g transform="translate(${x} ${y}) rotate(${r}) scale(${k})">${s}</g>`;
-let seed = 123;
-const rand = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
-const navy = "#243b54",
-  white = "#fff9e6";
-const cloud = path(
-  "M0 0Q2 -11 17 -10C13 -36 53 -41 60 -19Q84 -25 88 -8Q103 -10 108 0Z",
-  "#fff",
-);
-const bird =
-  '<path d="M0 0Q8 -2 12 5Q15 -4 24 -5" fill="none" stroke="#31587b" stroke-width="2.6" stroke-linecap="round"/>';
-const mill =
-  path("M-52 126L-30 6H30L53 126Z", white) +
-  path("M-17 126L-8 9H30L53 126Z", "#e5b996") +
-  rep(10, (i) => rect(-29 + (i % 3) * 9, 19 + i * 10, 8, 3, "#da9a71")) +
-  path("M-41 13Q-34 -8 -9 -16L0 -26L8 -16Q34 -9 41 13Z", "#b03526") +
-  path("M-41 13Q-34 -8 -9 -16L0 -26L-8 13Z", "#ff6433") +
-  rect(-42, 10, 84, 6, navy) +
-  rect(-59, 76, 118, 7, navy) +
-  rect(-59, 59, 118, 3, navy) +
-  rep(13, (i) => rect(-59 + i * 9.6, 58, 2.7, 19, navy)) +
-  path("M-56 81L-44 97V81M56 81L44 97V81", navy) +
-  rep(2, (i) =>
-    g(
-      -18 + i * 39,
-      35,
-      1,
-      rect(-2, -2, 14, 19, white) +
-        rect(0, 0, 10, 15, navy) +
-        rect(4, 0, 2, 15, white) +
-        rect(0, 6, 10, 2, white),
-    ),
-  ) +
-  path("M-2 126V101A10 10 0 0 1 18 101V126", navy) +
-  rep(4, (i) =>
-    g(
-      0,
-      0,
-      1,
-      rect(-3, -102, 6, 103, navy) +
-        rect(-18, -101, 15, 80, "#f8edd6") +
-        rect(-19, -102, 3, 82, navy) +
-        rect(-11, -102, 2, 82, navy) +
-        rep(10, (j) => rect(-19, -102 + 9 * j, 18, 2.9, navy)),
-      i * 90 + 34,
-    ),
-  ) +
-  '<circle r="11" fill="#fff2d6"/><circle r="7" fill="#e24f26"/>';
-const tree =
-  path("M-13 0Q-26 -21 -7 -61Q0 -77 8 -58Q28 -16 13 0Z", "#499d69") +
-  path("M0 0V-66Q23 -27 13 0", "#247763");
-const house =
-  rect(0, -32, 45, 33, white) +
-  path("M0 -32L17 -56H49L66 -32Z", "#ed6441") +
-  path("M36 -32L50 -56L66 -32V0H36", "#ca4834") +
-  rect(45, -23, 10, 23, navy) +
-  rep(2, (i) => rect(5 + i * 15, -23, 9, 13, navy));
-let scene =
-  g(127, 101, 0.85, cloud) +
-  g(473, 78, 1.35, cloud) +
-  g(10, 179, 0.62, cloud) +
-  g(273, 52, 0.48, cloud) +
-  g(216, 139, 0.8, bird) +
-  g(240, 118, 1, bird) +
-  g(277, 133, 0.6, bird) +
-  g(492, 111, 0.65, bird) +
-  g(514, 124, 0.47, bird);
-scene +=
-  path("M0 242Q214 160 360 200Q500 135 620 195V320H0", "#a4dba3") +
-  rep(46, (i) => g(88 + i * 12, 217 - 0.1 * i, rand() * 0.65 + 0.16, tree)) +
-  g(199, 218, 0.7, house) +
-  g(245, 216, 0.45, house) +
-  g(456, 204, 0.92, house) +
-  g(522, 197, 1.3, tree) +
-  g(550, 191, 0.92, tree) +
-  g(378, 113, 1, mill);
-scene +=
-  path("M0 242Q95 204 222 218Q460 206 620 173V320H0", "#7dc850") +
-  path("M0 259Q220 233 420 224L620 191V320H0", "#419e67") +
-  path("M0 246Q256 229 372 239Q426 244 284 254Q193 263 535 320H0", "#81d6f4") +
-  rep(27, (i) =>
-    rect(75 + rand() * 227, 243 + rand() * 72, rand() * 42 + 7, 2, "#cff6ff"),
-  ) +
-  path("M0 285L244 320H0", "#92cf4c") +
-  path("M214 320Q399 247 620 222V320", "#247b58");
-const flower = (c) =>
-  path(
-    "M0 51Q-20 38 -17 23Q-6 28 -2 40V8H2V34Q8 23 19 20Q14 44 0 51",
-    "#105e4e",
-  ) +
-  path("M-12 -9L-5 -4L0 -12L5 -4L12 -9Q15 13 0 13Q-14 13 -12 -9", c) +
-  path("M-12 -9L-5 -4L2 11Q-14 12 -12 -9", "#fff4ba55");
-for (let j = 0; j < 5; j++)
-  scene += rep(24, (i) =>
-    g(
-      268 + i * 15 + rand() * 10,
-      294 - 3.7 * i + j * 14 + rand() * 12,
-      0.32 + j * 0.14 + i * 0.009,
-      flower(
-        ["#ff4e28", "#ffac1f", "#ff7431", "#ed3c47"][Math.floor(rand() * 4)],
+const group = (x, y, s, body) =>
+  `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
+const path = (d, fill = "none", width = 1.1) =>
+  `<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
+const ink = "#163645",
+  paper = "#e8d8ae";
+const pane = path("M0 0H10V19H0ZM5 0V19M0 7H10M-2 20H12M-1 -2H11", ink, 0.9);
+const gables = [
+  "M0 0V-6H7V-14H14V-22H22V-31H38V-22H46V-14H53V-6H60V0",
+  "M0 0Q18 -2 17 -18H14V-22L30 -32L46 -22V-18H43Q42 -2 60 0",
+  "M0 0L30 -30L60 0",
+  "M0 0V-8H60V0",
+];
+function house(x, y, s, style, rows) {
+  const base = rows * 30 + 6;
+  return group(
+    x,
+    y,
+    s,
+    path(gables[style] + "V" + base + "H0Z", ink, 1.7) +
+      path("M0 0H60M0 3H60") +
+      rep(12, (j) => path(`M${j * 5} 4v${base - 6}`, "none", 0.26)) +
+      (style !== 3 ? group(26, -18, 0.78, pane) : "") +
+      rep(rows, (j) =>
+        rep(3, (k) =>
+          group(
+            7 + 18 * k,
+            9 + 30 * j,
+            1,
+            j === rows - 1 && k === 1
+              ? path("M-1 26V0H11V26M-1 6H11M2 9H8V22H2Z", ink)
+              : pane,
+          ),
+        ),
       ),
-      rand() * 42 - 21,
-    ),
   );
-fs.writeFileSync(
-  "public/land.svg",
-  svg(
-    600,
-    320,
-    '<defs><linearGradient id="fade"><stop stop-color="white" stop-opacity="0"/><stop offset=".23" stop-color="white"/></linearGradient><mask id="blend"><rect width="600" height="320" fill="url(#fade)"/></mask></defs><g mask="url(#blend)">' +
-      scene +
-      "</g>",
-  ),
-);
-// A night sky and lit windows for the Dutch landscape.
-const nightColors = {
-  "#fff": "#748ac34a",
-  "#31587b": "#b3c9f8",
-  "#fff9e6": "#e7d5be",
-  "#243b54": "#13233f",
-  "#7dc850": "#387965",
-  "#92cf4c": "#24605b",
-  "#a4dba3": "#456e83",
-  "#419e67": "#20596a",
-  "#247763": "#0e3846",
-  "#499d69": "#1c5a5a",
-  "#247b58": "#174a4d",
-  "#105e4e": "#0c343e",
-  "#81d6f4": "#286594",
-  "#cff6ff": "#91c8db",
-  "#e5b996": "#99869c",
-  "#f8edd6": "#bfc9df",
-  "#55b8c5": "#27678d",
-  "#acede7": "#8cbed7",
-  "#eba383": "#706082",
-  "#699343": "#276761",
-  "#287359": "#16404b",
-  "#287489": "#ffdb85",
-  "#514356": "#ffc869",
-  "#fff6dc": "#b7b0be",
-  "#efb487": "#896b7a",
-  "#ffdea7": "#d4aca0",
-  "#dd885b": "#a27075",
-  "#da5737": "#bc594c",
-};
-{
-  const name = "land";
-  const stars = rep(48, () =>
-    g(
-      45 + rand() * 550,
-      10 + rand() * 150,
-      0.25 + 0.75 * rand(),
-      path("M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z", "#fff8d8"),
-    ),
-  );
-  const moon = g(
-    481,
-    52,
-    1,
-    path("M10 -27A29 29 0 1 0 27 9A26 26 0 0 1 10 -27", "#fff3c9"),
-  );
-  const night = fs
-    .readFileSync("public/" + name + ".svg", "utf8")
-    .replace('<circle cx="470" cy="93" r="48" fill="#ffb033"/>', "")
-    .replace(/#[\da-f]+/gi, (c) => nightColors[c] ?? c)
-    .replace(
-      /(width="(?:9|10)" height="(?:13|15)" fill=")#13233f/g,
-      "$1#ffdc87",
-    )
-    .replace("</defs>", "</defs>" + stars + moon);
-  fs.writeFileSync("public/" + name + "-night.svg", night);
 }
+const tower = group(
+  305,
+  48,
+  1,
+  path(
+    "M-23 160V49H-26V43H-18V23H-21L-13 12Q-22 3 -9 -6L0 -33L9 -6Q22 3 13 12L21 23H18V43H26V49H23V160Z",
+    ink,
+    1.7,
+  ) +
+    path(
+      "M0 -43V-24M-6 -38H6M-12 12H12M-20 23H20M-18 27H18M-26 43H26M-23 54H23M-23 98H23",
+    ) +
+    rep(5, (i) => path("M" + (-14 + i * 7) + " 28v14")) +
+    '<circle cy="75" r="15"/><circle cy="75" r="12"/>' +
+    path("M-6 69L0 75V65"),
+);
+const town =
+  tower +
+  house(153, 154, 0.7, 1, 2) +
+  house(197, 134, 0.8, 0, 3) +
+  house(245, 150, 0.9, 2, 2) +
+  house(302, 124, 0.95, 1, 3) +
+  house(360, 98, 1.23, 0, 3) +
+  house(435, 130, 1.06, 2, 3) +
+  house(499, 93, 1.37, 1, 3) +
+  house(580, 106, 1.3, 0, 3);
+const plate = `<defs><pattern id="screen" width="4" height="4" patternUnits="userSpaceOnUse"><path d="M0 1H4" stroke="${ink}" stroke-width="1"/></pattern></defs>
+<circle cx="423" cy="93" r="66" fill="#db794e"/><circle cx="423" cy="93" r="66" fill="url(#screen)"/>
+<g fill="none" stroke="${paper}" stroke-linejoin="round" stroke-linecap="round">
+${rep(12, (j) => path(`M${145 + j * 13} ${80 + j * 2}h${96 - j * 8} M${491 + j * 10} ${38 + j * 2}h110`, "none", 0.55))}
+${path("M221 59q9 0 11 6q4 -10 14 -11M257 33q7 1 8 5q2 -6 9 -7M187 90q6 0 8 5q3 -7 9 -8")}
+${town}
+${path("M55 223Q141 191 245 206H610V239H244C232 202 132 203 107 239H55Z", ink, 2)}
+${path("M62 218Q141 187 245 201H610M80 236Q160 192 245 226H610M256 212H600M259 217H600")}
+${rep(35, (i) => path(`M${246 + 10 * i} 200v-13`))}${path("M246 187H600M246 192H600")}
+${rep(84, (i) => path(`M${46 + ((i * 83) % 550)} ${243 + ((i * 19) % 53)}h${6 + ((i * 7) % 54)}`, "none", i % 3 === 0 ? 1.5 : 0.6))}
+</g>`;
+fs.writeFileSync("public/canal.svg", svg(600, 300, plate));

@@ -8,10 +8,10 @@
   --ink: #172e47;
   --muted: #566880;
   --line: #e4e6e5;
-  --orange: #ff5927;
+  --orange: #a43e2a;
   --paper: #fcfbf7;
   font:
-    650 16px "Nunito Variable",
+    650 16px "DM Sans Variable",
     sans-serif;
   color: var(--ink);
   background: var(--paper);
@@ -146,10 +146,6 @@ main {
   border-radius: 24px;
 }
 .hero {
-  background:
-    linear-gradient(90deg, #c4ecff 0%, transparent 23%),
-    url(/land.svg) right bottom/auto 100% no-repeat,
-    linear-gradient(#a6e0ff, #dbf5ff);
   padding: 36px 44px;
   overflow: hidden;
 }
@@ -161,18 +157,6 @@ main {
   gap: 9px;
   font-size: 14px;
   font-weight: 850;
-}
-.badge span {
-  width: 21px;
-  height: 15px;
-  border-radius: 3px;
-  line-height: 15px;
-}
-.badge span {
-  font-size: 0;
-}
-.badge span {
-  background: linear-gradient(#ce3542 33%, white 33% 66%, #2756aa 66%);
 }
 h1,
 h2,
@@ -232,15 +216,7 @@ em {
   margin: 22px 0;
   padding: 24px 30px;
 }
-.art {
-  width: 75px;
-  height: 75px;
-  overflow: visible;
-}
-.goal .art {
-  width: 58px;
-  height: 58px;
-}
+
 .grow {
   flex: 1;
 }
@@ -324,16 +300,6 @@ main > h2:first-child {
   box-shadow: 0 3px #c5ebdb;
   padding: 21px 26px;
   gap: 12px;
-}
-.modes button:nth-child(2) {
-  background: #eee9ff;
-  border-color: #e0d8fb;
-  box-shadow: 0 3px #e0d8fb;
-}
-.modes button:last-child {
-  background: #e1efff;
-  border-color: #ccdef8;
-  box-shadow: 0 3px #ccdef8;
 }
 .modes .lucide {
   position: absolute;
@@ -493,13 +459,6 @@ label input {
   width: min(360px, 92%);
 }
 @media (max-width: 980px) {
-  .hero {
-    background-size:
-      100%,
-      60% auto,
-      100%;
-    padding: 28px;
-  }
   .week {
     width: 46%;
     padding-left: 2%;
@@ -545,13 +504,7 @@ label input {
   main {
     padding: 17px 0 calc(100px + env(safe-area-inset-bottom));
   }
-  .hero {
-    padding: 22px 20px 28px;
-    background-size:
-      100%,
-      55% auto,
-      100%;
-  }
+
   h1 {
     font-size: 38px;
     margin: 12px 0 6px;
@@ -576,10 +529,7 @@ label input {
     margin: 15px 0;
     padding: 15px 19px;
   }
-  .goal .art {
-    width: 43px;
-    height: 43px;
-  }
+
   .week {
     border: 0;
     width: 100%;
@@ -618,26 +568,12 @@ label input {
     top: 14px;
     width: 19px;
   }
-  .art {
-    width: 56px;
-    height: 56px;
-  }
+
   .modes span {
     font-size: 13px;
   }
 }
 @media (max-width: 560px) {
-  .hero {
-    background-size:
-      100%,
-      93% auto,
-      100%;
-    background-position:
-      left,
-      right -42px bottom,
-      center;
-    padding-bottom: 100px;
-  }
   .hero .primary {
     margin-top: 16px;
   }
@@ -667,28 +603,12 @@ label input {
     padding-left: 7px;
   }
 }
-@media (max-width: 365px) {
-  .goal .art {
-    display: none;
-  }
-  .hero {
-    padding-bottom: 85px;
-  }
-}
-@media (min-width: 420px) and (max-width: 560px) {
-  .hero {
-    background-size:
-      100%,
-      380px auto,
-      100%;
-  }
-}
 .placement {
   width: 100%;
   padding: 17px 26px;
   gap: 17px;
   text-align: left;
-  background: linear-gradient(110deg, #fff1ce, #fff7e8);
+
   border-color: #f5ddb1;
 }
 .placement div {
@@ -908,15 +828,6 @@ button:active {
 }
 @media (max-width: 760px) {
   :root {
-    font-family:
-      -apple-system, BlinkMacSystemFont, "Nunito Variable", sans-serif;
-  }
-  .logo,
-  .hero h1,
-  .atlas strong {
-    font-family: "Nunito Variable", sans-serif;
-  }
-  :root {
     --bar-height: 56px;
     /* Keep controls clear of the iOS status bar fade. */
     --bar-top: calc(env(safe-area-inset-top, 0px) + 10px);
@@ -1095,10 +1006,7 @@ button:active {
   .modes h3 {
     font-size: clamp(14px, 4vw, 17px);
   }
-  .modes .art {
-    width: 54px;
-    height: 54px;
-  }
+
   .lower {
     margin-top: 7px;
   }
@@ -1183,7 +1091,7 @@ button.badge {
   margin: 16px 0 0;
   padding: 16px 20px;
   gap: 17px;
-  background: linear-gradient(110deg, #fff1bc, #ffe5b6);
+
   border: 1px solid #ffdc8c;
   border-radius: 20px;
   text-align: left;
@@ -1214,11 +1122,6 @@ button.badge {
 }
 .track > div {
   height: 100%;
-  background: repeating-linear-gradient(
-    120deg,
-    #ff842b 0 9px,
-    #ff9a37 9px 18px
-  );
   border-radius: 8px;
 }
 .tracker + .goal {
@@ -1342,36 +1245,11 @@ dialog .plan.chosen {
   --surface: #1a2737;
   --raised: #243548;
   --accent: #ff996d;
-  --sky: url(/land-night.svg);
 }
 [data-theme="dark"] header,
 [data-theme="dark"] dialog,
 [data-theme="dark"] .sheet-title {
   background: var(--paper);
-}
-[data-theme="dark"] .hero {
-  background-image:
-    linear-gradient(90deg, #203455, transparent 42%), var(--sky),
-    linear-gradient(#1b2b51, #445c93 64%, #775c81);
-  box-shadow: inset 0 0 0 1px #ffffff13;
-}
-[data-theme="dark"] .badge {
-  background: #10213ccd;
-}
-[data-theme="dark"] .meta {
-  color: #e0eafa;
-}
-[data-theme="dark"] em {
-  background: #b3caed;
-}
-[data-theme="dark"] .primary {
-  color: #241508;
-  background: #ff8956;
-  box-shadow: 0 4px #c75934;
-}
-[data-theme="dark"] .secondary {
-  background: var(--raised);
-  box-shadow: 0 4px #0e1620;
 }
 [data-theme="dark"] .box,
 [data-theme="dark"]
@@ -1417,59 +1295,6 @@ dialog .plan.chosen {
 [data-theme="dark"] .filters button.active {
   background: #472e2c;
   color: var(--accent);
-}
-[data-theme="dark"] .tracker {
-  background: linear-gradient(120deg, #443326, #342b24);
-  border-color: #6d5031;
-  color: #ffe4a5;
-}
-[data-theme="dark"] .tracker span {
-  color: #e6c794;
-}
-[data-theme="dark"] .track,
-[data-theme="dark"] .badges .earned {
-  background: #655033;
-}
-[data-theme="dark"] :is(.timeline, .sound) {
-  background: #213b57;
-  color: #addaff;
-}
-[data-theme="dark"] .placement {
-  background: #322c4b;
-  border-color: #514771;
-}
-[data-theme="dark"] .placement :is(svg, span) {
-  color: #d0c3f5;
-}
-[data-theme="dark"] .modes button {
-  background: #193a34;
-  border-color: #2c554c;
-  box-shadow: 0 3px #254d45;
-}
-[data-theme="dark"] .modes button:nth-child(2) {
-  background: #332d4b;
-  border-color: #50436f;
-  box-shadow: 0 3px #463c61;
-}
-[data-theme="dark"] .modes button:last-child {
-  background: #203852;
-  border-color: #345577;
-  box-shadow: 0 3px #2c4965;
-}
-[data-theme="dark"] .atlas .row > b {
-  background: conic-gradient(#4bd1a9 var(--pct), #35495e 0);
-}
-[data-theme="dark"] .c0 {
-  background: #36495d;
-}
-[data-theme="dark"] .c2 {
-  background: #42cca1;
-}
-[data-theme="dark"] .c3 {
-  background: #ac8bff;
-}
-[data-theme="dark"] .adaptive {
-  background: linear-gradient(120deg, #1a3738, #1b3146);
 }
 [data-theme="dark"] :is(.adaptive b, dialog .plan.chosen) {
   color: #94f3cb;
@@ -1519,4 +1344,105 @@ dialog .plan.chosen {
   text-align: left;
   border-left: 3px solid var(--line);
   padding-left: 12px;
+}
+.guess {
+  display: flex;
+  margin: -8px auto 14px;
+  padding: 8px 18px;
+  border: 1px solid var(--line);
+  border-radius: 24px;
+  font-size: 15px;
+  color: var(--muted);
+}
+.guess[aria-pressed="true"] {
+  color: var(--paper);
+  background: var(--ink);
+}
+.research {
+  line-height: 1.48;
+  padding-bottom: 14px;
+}
+.research-intro {
+  padding: 18px;
+  border-radius: 20px;
+  background: #dff4ee;
+  color: #11493d;
+  margin: 6px 0 16px;
+}
+[data-theme="dark"] .research-intro {
+  background: #173932;
+  color: #d0f7ea;
+}
+.research-intro h3 {
+  line-height: 1.19;
+  font-size: 22px;
+}
+.research-intro p:last-child {
+  margin-bottom: 0;
+  font-size: 14px;
+}
+.research details {
+  background: var(--surface, white);
+  border-radius: 16px;
+  margin: 9px 0;
+  padding: 0 16px;
+}
+.research summary {
+  cursor: pointer;
+  list-style: none;
+  padding: 15px 23px 15px 0;
+  position: relative;
+  font-size: 16px;
+  font-weight: 850;
+  line-height: 1.25;
+}
+.research summary::-webkit-details-marker {
+  display: none;
+}
+.research summary::after {
+  content: "+";
+  position: absolute;
+  right: 0;
+  top: 50%;
+  transform: translateY(-50%);
+  font-size: 22px;
+  color: var(--muted);
+}
+.research details[open] summary::after {
+  content: "−";
+}
+.research summary span {
+  display: block;
+  color: var(--muted);
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 4px;
+}
+.research details[open] {
+  padding-bottom: 14px;
+}
+.research details[open] summary {
+  border-bottom: 1px solid var(--line);
+}
+.research footer {
+  border-top: 1px solid var(--line);
+  padding-top: 12px;
+  color: var(--muted);
+  font-size: 14px;
+  overflow-wrap: anywhere;
+}
+.research a {
+  color: #155999;
+  text-underline-offset: 3px;
+}
+[data-theme="dark"] .research a {
+  color: #92cdff;
+}
+.research h4 {
+  text-transform: uppercase;
+  letter-spacing: 0.06em;
+  margin-top: 24px;
+}
+.retention strong {
+  font-size: 24px;
 }
