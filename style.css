@@ -166,6 +166,13 @@ main {
   width: 21px;
   height: 15px;
   border-radius: 3px;
+  line-height: 15px;
+}
+[data-course="nl"] .badge span,
+[data-course="es"] .badge span {
+  font-size: 0;
+}
+[data-course="nl"] .badge span {
   background: linear-gradient(#ce3542 33%, white 33% 66%, #2756aa 66%);
 }
 h1,

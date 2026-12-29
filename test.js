@@ -64,9 +64,26 @@ await click("settings");
 await click("backupHelp");
 await p.getByText("On this device", { exact: true }).waitFor();
 await p.locator("dialog [data-a=settings]").click();
+const spanishState = {
+  goal: 20,
+  words: {},
+  stars: [12],
+  known: [44],
+  days: {},
+};
+await p.evaluate(
+  (data) => localStorage.setItem("woord-es-v1", JSON.stringify(data)),
+  spanishState,
+);
+const readSpanish = () =>
+  p.evaluate(() => JSON.parse(localStorage["woord-es-v1"]));
 let dl = p.waitForEvent("download");
 await click("export");
 let file = await (await dl).path();
+const exported = JSON.parse((await import("node:fs")).readFileSync(file));
+assert.deepEqual(exported.courses.es, spanishState);
+assert.deepEqual(exported.courses.nl, await state());
+await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
 await click("close");
 await click("p0");
 await click("timeline");
@@ -81,6 +98,7 @@ p.on("dialog", (d) => d.accept());
 await p.setInputFiles("dialog input", file);
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).goal, 10);
+assert.deepEqual(await readSpanish(), spanishState);
 await click("mode2");
 await p.fill("input", "wrong");
 await click("submit");
@@ -127,11 +145,13 @@ await click("restoreBand0");
 await click("close");
 assert.equal((await state()).known.length, 0);
 await click("settings");
+await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
 await click("rollback");
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).known.length, 99);
 await click("p0");
 await click("settings");
+assert.deepEqual(await readSpanish(), spanishState);
 await click("update");
 assert.match(await p.innerText('[data-a="update"]'), /Connect/);
 await click("close");
@@ -153,7 +173,7 @@ await click("star0");
 await click("exit");
 assert.equal(
   await p.evaluate(() => JSON.parse(localStorage["woord-es-v1"]).stars.length),
-  1,
+  2,
 );
 await click("courses");
 await click("language0");

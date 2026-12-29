@@ -1,7 +1,5 @@
-import { course } from "./course.js";
-import esOffsets from "./es-offsets.json";
-import nlOffsets from "./offsets.json";
-const offsets = course === "es" ? esOffsets : nlOffsets;
+import { course, active } from "./course.js";
+const { offsets, voice } = active;
 const player = new Audio();
 let objectUrl,
   token = 0;
@@ -45,7 +43,7 @@ export async function play(i, word, notify) {
       return notify("Audio missing. Reopen online to download the voice.");
     notify("Using device voice. Open online to refresh audio.");
     const u = new SpeechSynthesisUtterance(word);
-    u.lang = course === "es" ? "es-ES" : "nl-NL";
+    u.lang = voice;
     u.rate = 0.88;
     speechSynthesis.speak(u);
     return;

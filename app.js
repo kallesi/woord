@@ -5,18 +5,29 @@ import {
   goals,
   intervals,
 } from "./forecast.js";
-import { course, language } from "./course.js";
-import esDeck from "./spanish.json";
-import esExamples from "./spanish-examples.json";
-const deck = course === "es" ? esDeck : nlDeck;
-const examples = course === "es" ? esExamples : nlExamples;
-import { observe, reviewOrder, validModel, threshold } from "./memory.js";
+import {
+  course,
+  language,
+  deck,
+  examples,
+  key,
+  choices,
+  courses,
+  active,
+} from "./course.js";
+import {
+  makeBackup,
+  parseBackup,
+  applyBackup,
+  emptyProgress,
+} from "./backup.js";
+import { observe, reviewOrder, threshold } from "./memory.js";
 import { preload, play, stop } from "./playback.js";
 import { update } from "./update.js";
-import nlExamples from "./examples.json";
+
 import "@fontsource-variable/nunito";
 import "./style.css";
-import nlDeck from "./deck.json";
+
 import {
   createIcons,
   House,
@@ -89,15 +100,14 @@ const draw = (s) => '<svg class="art" viewBox="0 0 100 100">' + s + "</svg>";
 const target = draw(
   '<circle cx="46" cy="55" r="41" fill="#f35a32"/><circle cx="46" cy="55" r="28" fill="white"/><circle cx="46" cy="55" r="15" fill="#f35a32"/><path d="M46 55L82 18" stroke="#21344c" stroke-width="6" stroke-linecap="round"/><path d="M67 31V16L83 0V15H99L82 31Z" fill="#ffad20"/>',
 );
-const key = course === "es" ? "woord-es-v1" : "woord-v1",
-  ids = deck.map((_, i) => i),
+const ids = deck.map((_, i) => i),
   modes = ["Flashcards", "Listening", "Typing"];
 const day = (offset = 0) => {
   let d = new Date();
   d.setDate(d.getDate() + offset);
   return [d.getFullYear(), d.getMonth() + 1, d.getDate()].join("-");
 };
-let state = { goal: 10, words: {}, stars: [], days: {} },
+let state = emptyProgress(),
   page = 0,
   filter = 0,
   q = "",
@@ -228,7 +238,7 @@ function compareGoals() {
 function home() {
   let list = daily(),
     n = list.filter(due).length;
-  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span></span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= state.goal ? "Goal reached!" : "Daily lesson"}</h1>
+  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= state.goal ? "Goal reached!" : "Daily lesson"}</h1>
  <div class="meta">${icon("layers")}${list.length - n} new words <em></em>${icon("rotate-ccw")}${n} review${n === 1 ? "" : "s"}</div>
  ${btn("daily", (list.length ? (today() >= state.goal ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
  ${goal()}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
@@ -391,7 +401,7 @@ const mark = (i) =>
 const hear = (i) =>
   btn("hear" + i, icon("volume-2"), "sound", "Hear " + language);
 function bank() {
-  return `<h2>Word bank</h2><label>${icon("search")}<input type="search" placeholder="Search ${language} or English" maxlength="60"></label><div class="filters">${filters.map((t, i) => btn("f" + i, t, i === filter ? "active" : "")).join("")}</div><article></article>`;
+  return `<h2>Word bank</h2><label>${icon("search")}<input type="search" placeholder="Search words or meanings" maxlength="60"></label><div class="filters">${filters.map((t, i) => btn("f" + i, t, i === filter ? "active" : "")).join("")}</div><article></article>`;
 }
 let limit = 60;
 function results() {
@@ -605,14 +615,9 @@ function popup(t, s) {
   icons();
   modal.showModal();
 }
-const snapshotKey = key + "-backup";
+const snapshotKey = "woord-backup-all-v2";
 function snapshot() {
-  return JSON.stringify({
-    ...state,
-    version: 1,
-    course,
-    savedAt: new Date().toISOString(),
-  });
+  return makeBackup(courses, localStorage, course, state);
 }
 function settings() {
   let saved;
@@ -626,7 +631,7 @@ function settings() {
       btn("courses", "Course · " + language + icon("book-open")) +
       btn("goal", "Daily goal · " + state.goal + " words" + icon("target")) +
       btn("update", "Update app" + icon("rotate-ccw")) +
-      '</section><h4>Backup & restore</h4><section class="settings-group">' +
+      '</section><h4>Backup & restore · All languages</h4><section class="settings-group">' +
       btn("backupHelp", "How backups work" + icon("info")) +
       btn("snapshot", "Back up on this device" + icon("download")) +
       (saved
@@ -641,80 +646,47 @@ function settings() {
       '</section><h4>About Woord</h4><section class="settings-group">' +
       btn("install", "Install on iPhone" + icon("smartphone")) +
       btn("info", "Learning method & sources" + icon("info")) +
-      "</section><small>Backups cover only " +
-      language +
-      ". Clearing app data also deletes the device backup. Save a JSON copy to Files for safekeeping.</small>",
+      "</section><small>Clearing app data also deletes the device backup. Save a JSON copy to Files for safekeeping.</small>",
   );
   $("dialog input").onchange = restore;
 }
 async function restore(e) {
-  const file = e
-    ? e.target.files[0]
-    : new Blob([localStorage.getItem(snapshotKey)]);
-  if (!file) return;
+  let entries;
   try {
+    const file = e?.target.files[0];
+    if (e && !file) return;
     if (e) e.target.value = "";
-    if (file.size > 5000000) throw Error();
-    const s = JSON.parse(await file.text());
-    if ((s.course ?? "nl") !== course)
-      return alert(
-        "This backup is for another language. Switch courses first.",
-      );
-    const valid = (i) => Number.isInteger(i) && i >= 0 && i < 2000;
-    if (
-      s.version !== 1 ||
-      [s.days, s.words].some(
-        (x) => !x || typeof x !== "object" || Array.isArray(x),
-      ) ||
-      (s.model !== undefined && !validModel(s.model)) ||
-      (s.known !== undefined &&
-        (!Array.isArray(s.known) || !s.known.every(valid))) ||
-      !goals.includes(s.goal) ||
-      !s.stars.every(valid) ||
-      !Object.entries(s.words).every(
-        ([i, w]) =>
-          valid(+i) &&
-          String(+i) === i &&
-          Number.isFinite(w.due) &&
-          (w.reached === undefined || typeof w.reached === "boolean") &&
-          (w.last === undefined || Number.isFinite(w.last)) &&
-          w.count >= 0 &&
-          w.right >= 0 &&
-          w.right <= w.count &&
-          Number.isInteger(w.level) &&
-          w.level >= 0 &&
-          w.level <= 7 &&
-          Number.isInteger(w.count) &&
-          Number.isInteger(w.right),
-      ) ||
-      !Object.entries(s.days).every(
-        ([d, v]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && v.every(valid),
-      )
-    )
-      throw Error();
-    if (
-      confirm(
-        "Replace current progress with this backup? Studied words · " +
-          Object.keys(s.words).length +
-          " · Tested out · " +
-          (s.known?.length || 0),
-      )
-    ) {
-      try {
-        localStorage.setItem(key, JSON.stringify(s));
-      } catch {
-        return alert(
-          "Not enough space to restore. Current progress is unchanged.",
-        );
-      }
-      state = s;
-      toast("Backup restored");
-      modal.close();
-      render();
-    }
+    entries = parseBackup(
+      file ? await file.text() : localStorage.getItem(snapshotKey),
+      courses,
+    );
   } catch {
-    alert("Invalid Woord backup. Progress has not been changed.");
+    return alert("Invalid Woord backup. Progress has not been changed.");
   }
+  const summary = entries
+    .map(({ code, data }) => {
+      const c = choices.find((x) => x.code === code);
+      return (
+        (c?.name ?? code) +
+        " · " +
+        Object.keys(data.words).length +
+        " studied · " +
+        (data.known?.length || 0) +
+        " tested out"
+      );
+    })
+    .join("\n");
+  if (!confirm("Replace progress for all listed languages?\n\n" + summary))
+    return;
+  try {
+    applyBackup(entries, localStorage);
+  } catch {
+    return alert("Could not save your backup. Check available storage.");
+  }
+  state = entries.find((x) => x.code === course)?.data ?? state;
+  modal.close();
+  render();
+  toast("Backup restored");
 }
 document.onsubmit = (e) => {
   e.preventDefault();
@@ -842,12 +814,13 @@ document.onclick = (e) => {
   if (a === "courses")
     return popup(
       "Choose a course",
-      "<p>Each language has its own progress and backups.</p>" +
-        ["Dutch", "Spanish"]
-          .map((l, j) =>
+      "<p>Each language has its own progress.</p>" +
+        choices
+          .map(({ name: l, flag }, j) =>
             btn(
               "language" + j,
-              (j ? "🇪🇸 " : "🇳🇱 ") +
+              flag +
+                " " +
                 l +
                 (l === language ? icon("check") : icon("chevron-right")),
             ),
@@ -855,7 +828,7 @@ document.onclick = (e) => {
           .join(""),
     );
   if (a.startsWith("language")) {
-    const dest = n ? "es" : "nl";
+    const dest = choices[n].code;
     if (dest === course) return modal.close();
     try {
       localStorage.setItem("woord-course", dest);
@@ -884,10 +857,10 @@ document.onclick = (e) => {
   if (a === "backupHelp")
     popup(
       "How backups work",
-      `<p>Backups save only the current course (${language}). They include your daily goal, practice history, review schedule, bookmarks, placement results and smart review model.</p>
+      `<p>One backup saves all languages together. They include your daily goal, practice history, review schedule, bookmarks, placement results and smart review model.</p>
  <h4>On this device</h4><p>Tap <b>Back up on this device</b> to save one snapshot. The next backup replaces it after confirmation. Tap <b>Restore device backup</b> to roll back to the date shown. Removing the app or clearing site data can erase both copies.</p>
- <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone. Repeat for each course.</p>
- <p>To restore, select the same language, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces current progress for that course. Export a fresh copy first if you want to keep both versions.</p>
+ <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone.</p>
+ <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces progress for every language listed in the confirmation. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
@@ -911,9 +884,15 @@ document.onclick = (e) => {
     );
   if (a === "export") {
     let link = document.createElement("a");
-    link.download = "woord-" + course + "-" + day() + ".json";
+    link.download = "woord-all-" + day() + ".json";
+    let json;
+    try {
+      json = snapshot();
+    } catch {
+      return alert("Could not read all language progress.");
+    }
     link.href = URL.createObjectURL(
-      new Blob([snapshot()], {
+      new Blob([json], {
         type: "application/json",
       }),
     );
