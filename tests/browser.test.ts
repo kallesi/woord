@@ -34,6 +34,7 @@ await p.addInitScript(() => {
   };
 });
 await p.goto("http://localhost:4191/");
+await p.click('[data-a="offline"]');
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
 await p.locator(".hero h1").dblclick();
@@ -458,6 +459,7 @@ await click("exit");
 assert.match(await p.innerText("[data-a=listenBand1]"), /1\/1/);
 const mobile = await browser.newPage({ ...devices["Pixel 7"] });
 await mobile.goto("http://localhost:4191/");
+await mobile.click('[data-a="offline"]');
 await mobile.evaluate(() => navigator.serviceWorker.ready);
 const tap = (a: string) => mobile.tap('[data-a="' + a + '"]');
 assert.deepEqual(

@@ -16,6 +16,8 @@ try {
       serviceWorkers: "block",
     });
     await p.goto("http://localhost:" + port);
+    if (await p.locator('[data-a="offline"]').count())
+      await p.click('[data-a="offline"]');
     await p.waitForSelector(".hero", { timeout: 5000 });
     await p.evaluate(() => document.fonts.ready);
     await p.click("[data-a=p1]");

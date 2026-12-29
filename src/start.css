@@ -1,0 +1,128 @@
+main.welcome {
+  width: min(90%, 430px);
+  padding: 0;
+}
+.start-page {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: clamp(16px, 4vh, 42px);
+  text-align: center;
+  min-height: 100svh;
+  padding: calc(20px + env(safe-area-inset-top)) 0
+    calc(24px + env(safe-area-inset-bottom));
+}
+.start-logo {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  font: 700 33px var(--serif);
+  letter-spacing: -0.04em;
+}
+.start-logo img {
+  width: 34px;
+}
+.start-art {
+  background: #bcecff url(/canal.svg) center bottom / 100% auto no-repeat;
+  border-radius: 28px;
+  aspect-ratio: 1.75;
+  overflow: hidden;
+}
+.start-art h1 {
+  font-size: clamp(30px, 9vw, 44px);
+  color: #12334b;
+  margin: 6%;
+  text-align: left;
+}
+.start-page h2 {
+  font-size: clamp(33px, 9vw, 44px);
+  margin: 0;
+}
+.start-page p {
+  color: var(--muted);
+  max-width: 310px;
+  margin: 12px auto 0;
+}
+.start-actions,
+.drive-panel {
+  display: grid;
+  gap: 10px;
+}
+.start-actions button,
+.drive-panel button {
+  width: 100%;
+  margin: 0;
+  min-height: 48px;
+}
+.start-actions small,
+.drive-panel small {
+  color: var(--muted);
+  font-size: 13px;
+}
+.drive-panel {
+  padding: 8px 2px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.drive-panel p {
+  margin: 4px 0;
+}
+.drive-panel label {
+  border: 0;
+  background: none;
+  padding: 0;
+  display: block;
+  font-weight: 650;
+}
+.drive-panel input {
+  font-size: 16px;
+  min-width: 0;
+}
+.drive-panel details,
+.drive-state {
+  border-radius: 14px;
+  background: var(--wash);
+  padding: 14px;
+}
+.drive-panel summary {
+  font-weight: 650;
+  color: var(--jade);
+  cursor: pointer;
+}
+.drive-panel a {
+  color: var(--jade);
+}
+.drive-panel ol {
+  padding-left: 22px;
+}
+.drive-panel li {
+  margin: 8px 0;
+}
+.drive-panel small {
+  display: block;
+}
+.drive-panel button:not(.primary) {
+  flex-direction: column;
+  border: 1px solid var(--line);
+  gap: 4px;
+}
+.drive-panel button:disabled {
+  opacity: 0.55;
+}
+:root .drive-notice:not([hidden]) {
+  display: flex;
+  width: 100%;
+  margin-bottom: 8px;
+  color: var(--jade);
+  background: var(--wash);
+  font-size: 14px;
+}
+.drive-notice[hidden] {
+  display: none;
+}
+.settings-group [data-drive-state] {
+  padding: 0;
+  text-align: right;
+  max-width: 52%;
+}

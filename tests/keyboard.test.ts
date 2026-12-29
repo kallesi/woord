@@ -14,6 +14,7 @@ try {
   });
   page.setDefaultTimeout(5000);
   await page.goto("http://localhost:4297/");
+  await page.click('[data-a="offline"]');
   await page.click('[data-a="p2"]');
   await page.click('[data-a="gapBand2"]');
   await page.evaluate(() => document.fonts.ready);

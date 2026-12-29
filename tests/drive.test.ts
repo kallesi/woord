@@ -1,0 +1,183 @@
+import { preview } from "vite";
+import assert from "node:assert/strict";
+import { launchBrowser } from "../scripts/browser.ts";
+import type { Page } from "playwright";
+const server = await preview({ preview: { port: 4278, strictPort: true } });
+const browser = await launchBrowser();
+const client = "123-demo.apps.googleusercontent.com";
+const files = new Map<
+  string,
+  { name: string; version: number; text: string }
+>();
+let account = "test-account";
+const errors: string[] = [];
+let loads = 0;
+async function open() {
+  const page = await browser.newPage({
+    viewport: { width: 390, height: 844 },
+    isMobile: true,
+    hasTouch: true,
+    serviceWorkers: "block",
+  });
+  page.on("pageerror", (error) => errors.push(error.message));
+  page.setDefaultTimeout(7500);
+  await page.route("https://accounts.google.com/gsi/client", (route) => {
+    loads++;
+    return route.fulfill({
+      contentType: "application/javascript",
+      body: `window.google={accounts:{oauth2:{initTokenClient(options){
+ if(options.scope!=="https://www.googleapis.com/auth/drive.appdata" || options.client_id!=="${client}" || options.include_granted_scopes)throw Error()
+ return {requestAccessToken(){options.callback({access_token:"test-access-token",expires_in:3600})}}
+ }}}}`,
+    });
+  });
+  await page.route("https://www.googleapis.com/**", async (route) => {
+    const req = route.request();
+    if (req.method() === "OPTIONS")
+      return route.fulfill({
+        status: 204,
+        headers: {
+          "access-control-allow-origin": "*",
+          "access-control-allow-methods": "POST,PATCH,GET",
+          "access-control-allow-headers": "authorization,content-type",
+        },
+      });
+    assert.equal(req.headers().authorization, "Bearer test-access-token");
+    const url = new URL(req.url());
+    const id = url.pathname.split("/").pop()!;
+    if (id === "about")
+      return route.fulfill({ json: { user: { permissionId: account } } });
+    if (req.method() === "POST") {
+      assert.equal(url.searchParams.get("uploadType"), "multipart");
+      const parts = req.postData()!.split("\r\n");
+      const info = JSON.parse(parts[3]);
+      assert.deepEqual(info.parents, ["appDataFolder"]);
+      files.set(String(files.size + 1), {
+        name: info.name,
+        text: parts[7],
+        version: 1,
+      });
+      return route.fulfill({ json: { id: String(files.size) } });
+    }
+    if (id === "files") {
+      assert.equal(url.searchParams.get("spaces"), "appDataFolder");
+      return route.fulfill({
+        json: {
+          files: [...files].map(([id, f]) => ({
+            id,
+            name: f.name,
+            version: String(f.version),
+          })),
+        },
+      });
+    }
+    const file = files.get(id)!;
+    if (req.method() === "PATCH") {
+      file.text = req.postData()!;
+      file.version++;
+      return route.fulfill({ json: { id } });
+    }
+    return route.fulfill({ body: file.text, contentType: "application/json" });
+  });
+  await page.goto("http://localhost:4278");
+  return page;
+}
+const click = (p: Page, a: string) => p.click('[data-a="' + a + '"]');
+async function login(p: Page) {
+  await click(p, "drive");
+  await p.getByText("Sign in with Google", { exact: true }).waitFor();
+  const input = p.locator("#drive-id");
+  if (!(await input.inputValue())) await input.fill(client);
+  await click(p, "driveLogin");
+}
+async function synced(p: Page) {
+  await p
+    .locator(".drive-state")
+    .filter({ hasText: /Synced/ })
+    .waitFor();
+  assert.ok(
+    !JSON.stringify(
+      await p.evaluate(() => ({ ...localStorage, ...sessionStorage })),
+    ).includes("test-access-token"),
+  );
+}
+const stars = (p: Page) =>
+  p.evaluate(() => JSON.parse(localStorage["woord-v1"]).stars);
+try {
+  const a = await open();
+  await a.waitForSelector(".start-page");
+  await a.evaluate(() => document.fonts.ready);
+  await a.screenshot({ path: "test-results/start.png" });
+  await click(a, "offline");
+  await a.reload();
+  await a.waitForSelector(".hero");
+  assert.equal(loads, 0);
+  await click(a, "p1");
+  await click(a, "star0");
+  await click(a, "settings");
+  await login(a);
+  await synced(a);
+  assert.equal(files.size, 1);
+  const b = await open();
+  await click(b, "drive");
+  await b.getByText("Sign in with Google", { exact: true }).waitFor();
+  await b.screenshot({
+    path: "test-results/drive.png",
+    animations: "disabled",
+  });
+  await b.fill("#drive-id", client);
+  await click(b, "driveLogin");
+  await synced(b);
+  assert.deepEqual(await stars(b), [0]);
+  await click(b, "close");
+  await click(b, "p1");
+  await click(b, "star1");
+  await b.waitForTimeout(2100);
+  assert.equal(files.size, 2);
+  await click(a, "syncNow");
+  await a.waitForFunction(
+    () => JSON.parse(localStorage["woord-v1"]).stars.length === 2,
+  );
+  assert.deepEqual(await stars(a), [0, 1]);
+  await click(a, "close");
+  await a.context().setOffline(true);
+  await click(a, "star2");
+  await click(b, "star3");
+  await b.waitForTimeout(2200);
+  await a.context().setOffline(false);
+  await click(a, "settings");
+  await click(a, "drive");
+  await a.waitForSelector('[data-a="keepDrive0"]');
+  assert.deepEqual(await stars(a), [0, 1, 2]);
+  await click(a, "keepDrive0");
+  await synced(a);
+  assert.deepEqual(await stars(a), [0, 1, 3]);
+  await a.reload();
+  await a.getByText("Resume Drive sync", { exact: true }).waitFor();
+  account = "different-account";
+  await login(a);
+  await a.getByText(/original Google account/).waitFor();
+  assert.equal(await a.inputValue("#drive-id"), client);
+  account = "test-account";
+  await click(a, "driveLogin");
+  await synced(a);
+  const file = files.get("2")!;
+  file.text = "corrupted";
+  file.version++;
+  await click(a, "syncNow");
+  await a.getByText(/Unrecognized Drive data/).waitFor();
+  assert.deepEqual(await stars(a), [0, 1, 3]);
+  await click(a, "disconnect");
+  assert.equal(
+    await a.evaluate(() => localStorage.getItem("woord-drive-v1")),
+    null,
+  );
+  assert.deepEqual(await stars(a), [0, 1, 3]);
+  assert.deepEqual(errors, []);
+  console.log(
+    "First run, offline skip, two-way Drive sync, conflict, reconnect and disconnect passed",
+  );
+} finally {
+  await browser.close();
+  await server.close();
+}

@@ -26,7 +26,7 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 
 **A course with measurable follow-through.** A two-way placement test lets experienced learners set familiar words aside. Five successful scheduled answers earn mastery. A separate 30-day check records whether the learner can still type the word after a long gap. The [scoring guide](DEVELOPMENT.md#skill-stats) explains the A1–B1 vocabulary benchmarks.
 
-**Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Users can take their progress and model with them in a JSON file. The current service needs static hosting and no account infrastructure.
+**Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Learners can export their progress and model in one file or opt into [private Google Drive sync](DRIVE.md) with their own OAuth client. The current service needs static hosting and no account infrastructure.
 
 **A working distribution channel.** The installable web app runs on iPhone and Android. The same TypeScript and Lit codebase produces assets for Capacitor. The repository includes reproducible builds, upgrade tests, course data, pronunciation packs and artwork generation tools. Native signing, device testing and store distribution remain open.
 
@@ -34,4 +34,4 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 
 The current product teaches Dutch through English. Localization, additional courses and paid distribution are expansion opportunities. A buyer evaluating a new market could pilot a translated starter course and measure lesson completion, return visits and delayed recall before commissioning the full translation.
 
-The [handoff checklist](HANDOFF.md) covers hosting continuity, content licenses and transfer of project assets. The learner database stays on individual devices. Commercial metrics such as active users, revenue and retention require separate verification.
+The [handoff checklist](HANDOFF.md) covers hosting continuity, content licenses and transfer of project assets. Learners keep their records on their devices and optionally in their own Google Drive. Commercial metrics such as active users, revenue and retention require separate verification.
