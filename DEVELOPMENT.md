@@ -63,7 +63,7 @@ Placement samples 10 eligible words per frequency block, testing recognition and
 
 Smart review fits a logistic regression online from first attempts separated by at least 10 minutes, using elapsed time, review level, prior misses, word length and lapse status. After 20 qualifying reviews the model ranks due words alongside an overdue bonus. It does not change the intervals. Weights and answer counts stay local and transfer with a backup. This is a learning heuristic with no validated accuracy claim.
 
-Settings → Save a backup exports the Dutch plan, practice history, placement, bookmarks, voice preference, review schedule and model. Keep this manual backup outside Woord, for example in iCloud Drive. Settings → Restore from JSON validates the Dutch data before offering to replace local progress.
+Settings → Save a backup exports the Dutch plan, practice history, placement, bookmarks, voice preference, review schedule and model. Keep this manual backup outside Woord, for example in iCloud Drive. Settings → Restore a backup validates the Dutch data before offering to replace local progress.
 
 ## Study plans and milestones
 
@@ -77,7 +77,7 @@ The new-word track counts distinct attempted words. The recall track counts dist
 
 The Dutch record remains in localStorage under woord-v1. The app checks its last read before saving and pauses writes on unreadable or conflicting records. During an explicit update it temporarily carries the validated record through the reload in sessionStorage. This cannot survive clearing site data or removing the installation. Settings → Find missing progress checks for existing saved records in this storage context. Safari and Home Screen installations can use different stores.
 
-Save a backup after a lesson opens the system save picker where available, then falls back to native file sharing or a JSON download. Settings → Download JSON always downloads a file. Numeric word IDs are accompanied by a Dutch word index. Files remain under learner control. No server receives progress. Use Save to Files on iPhone and choose iCloud Drive for an external copy.
+Save a backup in Settings or after a lesson opens the system save picker where available, then falls back to native file sharing or a JSON download. Numeric word IDs are accompanied by a Dutch word index. Files remain under learner control. No server receives progress. Use Save to Files on iPhone and choose iCloud Drive for an external copy.
 
 ## Development map
 

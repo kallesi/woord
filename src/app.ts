@@ -98,7 +98,7 @@ function save() {
   try {
     progressStore.save(state);
   } catch {
-    warn("Progress could not be saved. Export JSON before closing.");
+    warn("Progress could not be saved. Save a backup before closing.");
   }
 }
 function prepareUpdate(transfer: boolean) {
@@ -135,8 +135,8 @@ function recovery() {
  ${recoveries.map(({ name, value }, i) => btn("recover" + i, name + " · " + describe(value))).join("")}
  <p>If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save a backup, then restore that file here. Check Downloads and your cloud drive for a Woord JSON file.</p>
  <p>Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.</p>
- ${btn("export", "Save current JSON to Files" + icon("download"))}
- ${btn("import", "Restore from JSON" + icon("upload"))}
+ ${btn("shareFile", "Save a backup" + icon("download"))}
+ ${btn("import", "Restore a backup" + icon("upload"))}
  <input hidden type=file accept=".json,application/json">
  ${btn("settings", "Back to Settings", "small")}`,
   );
@@ -853,18 +853,17 @@ function settings() {
       ) +
       (native ? "" : btn("update", "Update app" + icon("rotate-ccw"))) +
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
+      btn("shareFile", "Save a backup" + icon("download")) +
+      btn("import", "Restore a backup" + icon("upload")) +
       btn("recovery", "Find missing progress" + icon("search")) +
       btn("backupHelp", "How backups work" + icon("info")) +
-      btn("shareFile", "Save a backup" + icon("download")) +
-      btn("export", "Download JSON" + icon("download")) +
-      btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
       (installed()
         ? ""
         : btn("install", "Install Woord" + icon("smartphone"))) +
       btn("info", "Research & method" + icon("info")) +
-      "</section><small>Progress saves automatically in Woord. Keep a separate JSON file in a folder you own. No Woord account is required.</small>",
+      "</section><small>Progress saves automatically in Woord. Keep a backup in a folder you own. No Woord account is required.</small>",
   );
   modal.querySelector("input")!.onchange = restore;
 }
@@ -874,7 +873,7 @@ function fileError(message: string) {
     "<p>" + message + "</p>" + btn("close", "OK", "primary"),
   );
 }
-async function exportFile(share: boolean) {
+async function saveBackup() {
   let file;
   try {
     const time = new Date().toISOString().replaceAll(":", "-").slice(0, 19);
@@ -886,7 +885,7 @@ async function exportFile(share: boolean) {
   } catch {
     return fileError("Could not export Dutch progress.");
   }
-  if (share && window.showSaveFilePicker) {
+  if (window.showSaveFilePicker) {
     let handle;
     try {
       handle = await window.showSaveFilePicker({
@@ -913,11 +912,11 @@ async function exportFile(share: boolean) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (handle)
         return fileError(
-          "Could not save this file. Try another location or Download JSON in Settings.",
+          "Could not save this file. Try saving your backup in another folder.",
         );
     }
   }
-  if (share && navigator.share) {
+  if (navigator.share) {
     try {
       const payload = { files: [file] };
       if (navigator.canShare?.(payload)) {
@@ -1249,7 +1248,7 @@ document.onclick = (e) => {
  <p><b>Android</b> · Choose Files or a cloud drive in the save or share menu. You can also move the JSON file from Downloads.</p>
  <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
  <p>Only choose a destination you trust. Your JSON file is readable and contains your study history. Woord never uploads it.</p>
- <p>To restore, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
+ <p>To restore, tap <b>Restore a backup</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
@@ -1266,7 +1265,7 @@ document.onclick = (e) => {
   }
   if (a === "install") return install();
   if (a === "info") popup("Research & method", research);
-  if (a === "shareFile" || a === "export") return exportFile(a === "shareFile");
+  if (a === "shareFile") return saveBackup();
   if (a === "import") modal.querySelector("input")!.click();
 };
 render();

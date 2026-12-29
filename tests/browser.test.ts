@@ -21,6 +21,11 @@ const p = await browser.newPage();
 p.on("pageerror", console.error);
 p.setDefaultTimeout(2500);
 await p.addInitScript(() => {
+  // Exercise the file sharing and download paths even after a reload.
+  Object.defineProperty(window, "showSaveFilePicker", {
+    configurable: true,
+    value: undefined,
+  });
   window.played = 0;
   const play = HTMLMediaElement.prototype.play;
   HTMLMediaElement.prototype.play = function () {
@@ -192,10 +197,6 @@ assert.match(await p.innerText(".tracker"), /New words studied\s*10 \/ 25/);
 assert.match(await p.innerText(".tracker"), /Words recalled\s*9 \/ 10/);
 await p.screenshot({ path: "test-results/woord-milestones.png" });
 await p.evaluate(() => {
-  Object.defineProperty(window, "showSaveFilePicker", {
-    configurable: true,
-    value: undefined,
-  });
   Object.defineProperty(navigator, "canShare", {
     configurable: true,
     value: () => true,
@@ -247,8 +248,10 @@ await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
 await click("backupHelp");
 await p.getByText("In Files or iCloud Drive", { exact: true }).waitFor();
 await p.locator("dialog [data-a=settings]").click();
+assert.doesNotMatch(await p.innerText("dialog"), /Download JSON/);
+assert.equal(await p.locator('dialog [data-a="shareFile"]').count(), 1);
 let dl = p.waitForEvent("download");
-await click("export");
+await click("shareFile");
 let file = await (await dl).path();
 const exported = JSON.parse(
   (await import("node:fs")).readFileSync(file, "utf8"),
@@ -336,7 +339,7 @@ assert.equal(
   0,
 );
 const secondDownload = p.waitForEvent("download");
-await click("export");
+await click("shareFile");
 const secondFile = await (await secondDownload).path();
 assert.equal(
   await p.evaluate(() => localStorage.getItem("woord-backup-all-v2")),
