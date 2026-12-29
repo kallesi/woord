@@ -41,6 +41,25 @@ const state = () => p.evaluate(() => JSON.parse(localStorage["woord-v1"]));
 await p.evaluate(() => navigator.serviceWorker.ready);
 await p.context().setOffline(true);
 await p.reload();
+const theme = () => p.locator("html").getAttribute("data-theme");
+await p.emulateMedia({ colorScheme: "dark" });
+await p.waitForSelector('html[data-theme="dark"]');
+for (const width of [1280, 390]) {
+  await p.setViewportSize({ width, height: 900 });
+  await p.screenshot({ path: "/tmp/night" + width + ".png", fullPage: true });
+}
+await click("settings");
+await click("appearance");
+await click("theme1");
+assert.equal(await theme(), "light");
+await click("appearance");
+await click("theme2");
+await p.emulateMedia({ colorScheme: "light" });
+await p.reload();
+assert.equal(await theme(), "dark");
+await click("p1");
+await p.screenshot({ path: "/tmp/wordsdark.png" });
+await click("p0");
 await click("goal");
 await p.locator("dialog").screenshot({ path: "/tmp/plans.png" });
 await click("set2");
@@ -52,6 +71,12 @@ while (await p.locator(".prompt").count()) {
     if (attempts++ === 0)
       await p.click('.opts button:not([data-a="answer' + id + '"])');
     else await click("answer" + id);
+    if (attempts === 1) {
+      await p.screenshot({ path: "/tmp/answerdark.png" });
+      const fill = (sel) =>
+        p.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
+      assert.notEqual(await fill(".opts .correct"), await fill(".opts .wrong"));
+    }
   }
   await click("next");
 }
@@ -203,6 +228,10 @@ await click("courses");
 await click("language0");
 await p.waitForSelector('[data-course="nl"] .hero');
 assert.equal((await state()).known.length, 99);
+await click("settings");
+await click("appearance");
+await click("theme0");
+assert.equal(await theme(), "light");
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

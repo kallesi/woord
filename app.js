@@ -33,6 +33,7 @@ import "./style.css";
 
 import {
   createIcons,
+  Moon,
   House,
   BookOpen,
   ChartNoAxesColumn,
@@ -60,6 +61,7 @@ import {
 const icons = () =>
   createIcons({
     icons: {
+      Moon,
       House,
       BookOpen,
       ChartNoAxesColumn,
@@ -629,6 +631,10 @@ function settings() {
   popup(
     "Settings",
     '<section class="settings-group">' +
+      btn(
+        "appearance",
+        "Appearance · " + window.woordTheme.preference + icon("moon"),
+      ) +
       btn("courses", "Course · " + language + icon("book-open")) +
       btn(
         "goal",
@@ -863,6 +869,30 @@ document.onclick = (e) => {
     speak(0);
     settings();
     return;
+  }
+  if (a === "appearance") {
+    const { options, preference } = window.woordTheme;
+    return popup(
+      "Appearance",
+      "<p>System follows the light or dark setting on this device.</p>" +
+        options
+          .map((value, i) =>
+            btn(
+              "theme" + i,
+              value + (value === preference ? icon("check") : ""),
+            ),
+          )
+          .join(""),
+    );
+  }
+  if (/^theme[0-2]$/.test(a)) {
+    const theme = window.woordTheme;
+    try {
+      theme.choose(theme.options[n]);
+    } catch {
+      alert("Appearance changed for this session only.");
+    }
+    return settings();
   }
   if (a === "settings") settings();
   if (a === "backupHelp")

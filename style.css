@@ -1341,3 +1341,179 @@ dialog .plan.chosen {
 .finish .tracker {
   margin-bottom: 6px;
 }
+
+/* Night palette */
+:root[data-theme="dark"] {
+  --paper: #101823;
+  --ink: #f2f6ff;
+  --muted: #b6c6d9;
+  --line: #324154;
+  --surface: #1a2737;
+  --raised: #243548;
+  --accent: #ff996d;
+  --sky: url(/land-night.svg);
+}
+:root[data-theme="dark"][data-course="es"] {
+  --sky: url(/spain-night.svg);
+}
+[data-theme="dark"] header,
+[data-theme="dark"] dialog,
+[data-theme="dark"] .sheet-title {
+  background: var(--paper);
+}
+[data-theme="dark"] .hero {
+  background-image:
+    linear-gradient(90deg, #203455, transparent 42%), var(--sky),
+    linear-gradient(#1b2b51, #445c93 64%, #775c81);
+  box-shadow: inset 0 0 0 1px #ffffff13;
+}
+[data-theme="dark"] .badge {
+  background: #10213ccd;
+}
+[data-theme="dark"] .meta {
+  color: #e0eafa;
+}
+[data-theme="dark"] em {
+  background: #b3caed;
+}
+[data-theme="dark"] .primary {
+  color: #241508;
+  background: #ff8956;
+  box-shadow: 0 4px #c75934;
+}
+[data-theme="dark"] .secondary {
+  background: var(--raised);
+  box-shadow: 0 4px #0e1620;
+}
+[data-theme="dark"] .box,
+[data-theme="dark"]
+  :is(
+    .settings-group,
+    article .entry,
+    .atlas .row > b span,
+    select,
+    input,
+    label
+  ) {
+  background: var(--surface);
+  border-color: var(--line);
+}
+[data-theme="dark"] #feedback:not(:empty) {
+  background: var(--surface);
+}
+[data-theme="dark"] :is(.sheet-title button, .meter, .week b, .filters button) {
+  background: var(--raised);
+}
+[data-theme="dark"] input::placeholder,
+[data-theme="dark"] :is(.week span, dialog h4, nav button) {
+  color: var(--muted);
+}
+[data-theme="dark"] .week .today,
+[data-theme="dark"] .lower .small {
+  color: var(--accent);
+}
+[data-theme="dark"] .today b {
+  background: #56362c;
+  border-color: var(--accent);
+}
+[data-theme="dark"] .week .done {
+  background: #218968;
+}
+[data-theme="dark"] .settings-group button + button {
+  border-color: var(--line);
+}
+[data-theme="dark"] :is(.settings-group svg, a) {
+  color: #94caff;
+}
+[data-theme="dark"] nav .active,
+[data-theme="dark"] .filters button.active {
+  background: #472e2c;
+  color: var(--accent);
+}
+[data-theme="dark"] .tracker {
+  background: linear-gradient(120deg, #443326, #342b24);
+  border-color: #6d5031;
+  color: #ffe4a5;
+}
+[data-theme="dark"] .tracker span {
+  color: #e6c794;
+}
+[data-theme="dark"] .track,
+[data-theme="dark"] .badges .earned {
+  background: #655033;
+}
+[data-theme="dark"] :is(.timeline, .sound) {
+  background: #213b57;
+  color: #addaff;
+}
+[data-theme="dark"] .placement {
+  background: #322c4b;
+  border-color: #514771;
+}
+[data-theme="dark"] .placement :is(svg, span) {
+  color: #d0c3f5;
+}
+[data-theme="dark"] .modes button {
+  background: #193a34;
+  border-color: #2c554c;
+  box-shadow: 0 3px #254d45;
+}
+[data-theme="dark"] .modes button:nth-child(2) {
+  background: #332d4b;
+  border-color: #50436f;
+  box-shadow: 0 3px #463c61;
+}
+[data-theme="dark"] .modes button:last-child {
+  background: #203852;
+  border-color: #345577;
+  box-shadow: 0 3px #2c4965;
+}
+[data-theme="dark"] .atlas .row > b {
+  background: conic-gradient(#4bd1a9 var(--pct), #35495e 0);
+}
+[data-theme="dark"] .c0 {
+  background: #36495d;
+}
+[data-theme="dark"] .c2 {
+  background: #42cca1;
+}
+[data-theme="dark"] .c3 {
+  background: #ac8bff;
+}
+[data-theme="dark"] .adaptive {
+  background: linear-gradient(120deg, #1a3738, #1b3146);
+}
+[data-theme="dark"] :is(.adaptive b, dialog .plan.chosen) {
+  color: #94f3cb;
+  background: #20473f;
+}
+[data-theme="dark"] .plan svg {
+  color: #94f3cb;
+}
+[data-theme="dark"] .opts .correct {
+  background: #154338;
+  border-color: #43c896;
+  color: #b1ffda;
+}
+[data-theme="dark"] .opts .wrong {
+  background: #502c39;
+  border-color: #fd867a;
+  color: #ffc6be;
+}
+[data-theme="dark"] [role="status"]:not(:empty) {
+  color: var(--paper);
+}
+[data-theme="dark"] dialog::backdrop {
+  background: #010916b8;
+}
+@media (max-width: 760px) {
+  [data-theme="dark"] nav {
+    background: #111c2bf0;
+  }
+  [data-theme="dark"] nav .active {
+    background: none;
+  }
+  [data-theme="dark"] .sheet-title:before {
+    background: #59687b;
+  }
+}

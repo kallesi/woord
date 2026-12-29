@@ -205,3 +205,61 @@ fs.writeFileSync(
   "public/spain.svg",
   fs.readFileSync("public/land.svg", "utf8").replace(scene, village),
 );
+
+// A night sky and lit windows for the two course landscapes.
+const nightColors = {
+  "#fff": "#748ac34a",
+  "#31587b": "#b3c9f8",
+  "#fff9e6": "#e7d5be",
+  "#243b54": "#13233f",
+  "#7dc850": "#387965",
+  "#92cf4c": "#24605b",
+  "#a4dba3": "#456e83",
+  "#419e67": "#20596a",
+  "#247763": "#0e3846",
+  "#499d69": "#1c5a5a",
+  "#247b58": "#174a4d",
+  "#105e4e": "#0c343e",
+  "#81d6f4": "#286594",
+  "#cff6ff": "#91c8db",
+  "#e5b996": "#99869c",
+  "#f8edd6": "#bfc9df",
+  "#55b8c5": "#27678d",
+  "#acede7": "#8cbed7",
+  "#eba383": "#706082",
+  "#699343": "#276761",
+  "#287359": "#16404b",
+  "#287489": "#ffdb85",
+  "#514356": "#ffc869",
+  "#fff6dc": "#b7b0be",
+  "#efb487": "#896b7a",
+  "#ffdea7": "#d4aca0",
+  "#dd885b": "#a27075",
+  "#da5737": "#bc594c",
+};
+for (const name of ["land", "spain"]) {
+  const stars = rep(48, () =>
+    g(
+      45 + rand() * 550,
+      10 + rand() * 150,
+      0.25 + 0.75 * rand(),
+      path("M0 -4L1 -1L4 0L1 1L0 4L-1 1L-4 0L-1 -1Z", "#fff8d8"),
+    ),
+  );
+  const moon = g(
+    name === "land" ? 481 : 478,
+    52,
+    1,
+    path("M10 -27A29 29 0 1 0 27 9A26 26 0 0 1 10 -27", "#fff3c9"),
+  );
+  const night = fs
+    .readFileSync("public/" + name + ".svg", "utf8")
+    .replace('<circle cx="470" cy="93" r="48" fill="#ffb033"/>', "")
+    .replace(/#[\da-f]+/gi, (c) => nightColors[c] ?? c)
+    .replace(
+      /(width="(?:9|10)" height="(?:13|15)" fill=")#13233f/g,
+      "$1#ffdc87",
+    )
+    .replace("</defs>", "</defs>" + stars + moon);
+  fs.writeFileSync("public/" + name + "-night.svg", night);
+}
