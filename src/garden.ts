@@ -1,4 +1,5 @@
 // The first few lessons change the illustration quickly. The bar is linear.
+import { zh, t } from "./locale.ts";
 const buds = [1, 10, 25, 50, 100, 250, 500, 1000, 1500, 2000];
 const stems: [number, number, number, string][] = [
   [70, 48, 0, "#ff5949"],
@@ -39,9 +40,9 @@ export function garden(studied: number, mastered: number) {
   const fmt = (n: number) => n.toLocaleString("en-US");
   return `<button class="garden" data-a="garden">
  ${bouquet(studied)}
- <span class="garden-copy"><span class="garden-title">Your vocabulary</span>
- <b>${fmt(studied)} / 2,000 studied</b>
+ <span class="garden-copy"><span class="garden-title">${t("Your vocabulary")}</span>
+ <b>${fmt(studied)} / 2,000 ${zh ? "已学" : "studied"}</b>
  <span class="growth"><span style="width:${studied / 20}%"></span></span>
- <span>${fmt(mastered)} mastered</span>
- <small>${next ? "Next tulip at " + fmt(next) : "All 2,000 words studied!"} ›</small></span></button>`;
+ <span>${fmt(mastered)} ${zh ? "已掌握" : "mastered"}</span>
+ <small>${zh ? (next ? "学到 " + fmt(next) + " 词再开一朵" : "全部 2,000 词已学完") : next ? "Next tulip at " + fmt(next) : "All 2,000 words studied!"} ›</small></span></button>`;
 }

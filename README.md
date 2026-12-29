@@ -1,6 +1,6 @@
 # Woord
 
-**A Dutch vocabulary course with a finish line.** Woord helps English speakers learn 2,000 frequent Dutch word forms. It shows when they’re likely to finish and which words they can still recall a month later.
+**A Dutch vocabulary course with a finish line.** Woord helps English and Chinese speakers learn 2,000 frequent Dutch word forms. It shows when they’re likely to finish and which words they can still recall a month later.
 
 [Try Woord](https://kallesi.github.io/woord/) · [Study design and engineering](DEVELOPMENT.md) · [Ownership and release checklist](HANDOFF.md)
 
@@ -12,6 +12,16 @@
 | The learner has mastered **732 words**. The forecast accounts for the remaining introductions, word length and scheduled reviews. | The same learner recognizes **70%** of spoken words in B1 practice but completes **55%** of the sentences. Tapping the weaker score starts a targeted lesson. |
 
 *Mobile screenshots from the working app. The learner record is synthetic. These figures illustrate the product experience.*
+
+## Learn Dutch in English or Simplified Chinese
+
+<img src="docs/images/zh.png" align="right" width="180" alt="Simplified Chinese home screen with the same learner’s Dutch mastery forecast">
+
+A learner can search for **咖啡** or **koffie**, listen to the Dutch pronunciation and complete a sentence using a Chinese cue. Changing the interface language also changes the course explanations and exercises. The same saved words, review schedule and mastery history follow the learner across languages.
+
+Choose **English** or **简体中文** on the welcome screen or in **Settings → Language**. Both editions work offline after installation.
+
+<br clear="right">
 
 ## How a word becomes usable
 
@@ -32,6 +42,6 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 
 ## Commercial diligence
 
-The current product teaches Dutch through English. Localization, additional courses and paid distribution are expansion opportunities. A buyer evaluating a new market could pilot a translated starter course and measure lesson completion, return visits and delayed recall before commissioning the full translation.
+The Simplified Chinese edition includes all 2,000 meanings, the sentence exercises, pronunciation tips and the study guide. Before a commercial launch, budget for independent bilingual review and pilot testing with learners in the target market.
 
 The [handoff checklist](HANDOFF.md) covers hosting continuity, content licenses and transfer of project assets. Learners keep their records on their devices. Commercial metrics such as active users, revenue and retention require separate verification.

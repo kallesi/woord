@@ -1,5 +1,6 @@
 import {
   createElement,
+  Languages,
   Moon,
   House,
   BookOpen,
@@ -26,6 +27,7 @@ import {
 } from "lucide";
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 const paths = {
+  languages: Languages,
   moon: Moon,
   house: House,
   "book-open": BookOpen,

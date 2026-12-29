@@ -1,3 +1,12 @@
+import {
+  zh,
+  t,
+  text,
+  locale,
+  chooseLanguage,
+  applyLanguage,
+} from "./locale.ts";
+
 import { welcome } from "./ui/start.ts";
 import "./start.css";
 import { bindAnswer } from "./typing.ts";
@@ -27,6 +36,7 @@ import {
   milestones,
 } from "./forecast.ts";
 import {
+  localizeCourse,
   groups,
   order,
   gaps,
@@ -54,6 +64,7 @@ import "./edition.css";
 import { tabNavigation } from "./tabs.ts";
 import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
+applyLanguage(zh);
 const $ = <K extends string>(s: K) =>
     document.querySelector<
       K extends keyof HTMLElementTagNameMap
@@ -63,8 +74,8 @@ const $ = <K extends string>(s: K) =>
   head = $("header"),
   modal = $("dialog");
 let main = $("main");
-const btn = (a: string, t: string, c = "", label = "") =>
-  `<button data-a="${a}" class="${c}" ${label ? 'aria-label="' + label + '"' : ""}>${t}</button>`;
+const btn = (a: string, content: string, c = "", label = "") =>
+  `<button data-a="${a}" class="${c}" ${label ? 'aria-label="' + label + '"' : ""}>${content}</button>`;
 const target = icon("book-open");
 const ids = deck.map((_, i) => i),
   modes = ["Flashcards", "Listening", "Typing"];
@@ -82,7 +93,7 @@ let state = emptyProgress(),
   timer: number;
 function toast(s: string) {
   clearTimeout(timer);
-  $("[role=status]").textContent = s;
+  $("[role=status]").textContent = t(s);
   timer = window.setTimeout(() => ($("[role=status]").textContent = ""), 4200);
 }
 const progressStore = openProgress(key, deck.length);
@@ -118,13 +129,14 @@ function warn(message: string) {
     banner.dataset.a = "recovery";
     document.body.append(banner);
   }
-  $("#storage-warning").textContent = message + " Tap for recovery.";
+  $("#storage-warning").textContent =
+    t(message) + text(" Tap for recovery.", " 点按恢复。");
 }
 function save() {
   try {
     progressStore.save(state);
   } catch {
-    warn("Progress could not be saved. Save a backup before closing.");
+    warn(t("Progress could not be saved. Save a backup before closing."));
   }
 }
 function prepareUpdate(transfer: boolean) {
@@ -133,7 +145,7 @@ function prepareUpdate(transfer: boolean) {
     progressStore.prepare(state, transfer);
     return true;
   } catch {
-    warn("Update paused. Keep this window open and export your progress.");
+    warn(t("Update paused. Keep this window open and export your progress."));
     return false;
   }
 }
@@ -143,7 +155,9 @@ addEventListener("storage", (e) => {
     progressStore.current();
   } catch {
     warn(
-      "The saved record changed in another window. This window won’t overwrite it.",
+      t(
+        "The saved record changed in another window. This window won’t overwrite it.",
+      ),
     );
   }
 });
@@ -152,19 +166,19 @@ function recovery() {
   recoveries = progressStore.candidates();
   const describe = (data: Progress) =>
     Object.keys(data.words).length +
-    " words studied · " +
+    text(" words studied · ", " 个已学词 · ") +
     Object.keys(data.days).length +
-    " days active";
+    text(" days active", " 天学习记录");
   popup(
-    "Find progress",
-    `<p>${blocked || "Open in this window"}<br><b>${describe(state)}</b></p>
- ${recoveries.map(({ name, value }, i) => btn("recover" + i, name + " · " + describe(value))).join("")}
- <p>If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save a backup, then restore that file here. Check Downloads and your cloud drive for a Woord JSON file.</p>
- <p>Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.</p>
- ${btn("shareFile", "Save a backup" + icon("download"))}
- ${btn("import", "Restore a backup" + icon("upload"))}
+    t("Find progress"),
+    `<p>${t(blocked) || t("Open in this window")}<br><b>${describe(state)}</b></p>
+ ${recoveries.map(({ name, value }, i) => btn("recover" + i, t(name) + " · " + describe(value))).join("")}
+ <p>${text("If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save a backup, then restore that file here. Check Downloads and your cloud drive for a Woord JSON file.", "如果之前在 Safari 或其他主屏幕应用中使用 Woord，请在那里打开设置，保存备份，再在此恢复。也可在下载文件夹或云盘中查找 Woord 的 JSON 文件。")}</p>
+ <p>${text("Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.", "Woord 在本机保存进度。如果已删除应用及其数据，需用外部备份恢复。")}</p>
+ ${btn("shareFile", t("Save a backup") + icon("download"))}
+ ${btn("import", t("Restore a backup") + icon("upload"))}
  <input hidden type=file accept=".json,application/json">
- ${btn("settings", "Back to Settings", "small")}`,
+ ${btn("settings", t("Back to Settings"), "small")}`,
   );
   modal.querySelector("input")!.onchange = restore;
 }
@@ -190,7 +204,7 @@ function week() {
   const mon = (new Date().getDay() + 6) % 7;
   return (
     '<div class="week">' +
-    [..."MTWTFSS"]
+    [...text("MTWTFSS", "一二三四五六日")]
       .map(
         (l, i) =>
           `<span class="${i === mon ? "today" : ""}">${l}<b class="${state.days[day(i - mon)] ? "done" : ""}">${state.days[day(i - mon)] ? icon("check") : ""}</b></span>`,
@@ -205,32 +219,38 @@ const plan = (months?: number) =>
 function goal(p = plan()) {
   const reviewText =
     p.reviewed + p.reviews.length
-      ? `${p.reviewed} reviewed · ${p.reviews.length} left`
-      : "No reviews due";
+      ? zh
+        ? `已复习 ${p.reviewed} 个 · 剩余 ${p.reviews.length} 个`
+        : `${p.reviewed} reviewed · ${p.reviews.length} left`
+      : t("No reviews due");
   return `<section class="goal box"><div class="grow">
- <div class="row"><h3>Daily goal</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + " new" : "No new words left") + icon("chevron-right"), "small")}</div>
+ <div class="row"><h3>${t("Daily goal")}</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + text(" new", " 个新词") : t("No new words left")) + icon("chevron-right"), "small")}</div>
  ${p.quota ? meter(p.completed / p.quota) : ""}
- <div class="today-detail">${p.extra ? "+" + p.extra + " extra new · " : ""}${reviewText}</div></div>${week()}
- ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>Target · " + formatDate(p.end) + "</span></div>" + icon("chevron-right"), "timeline")}
+ <div class="today-detail">${p.extra ? "+" + p.extra + text(" extra new · ", " 个额外新词 · ") : ""}${reviewText}</div></div>${week()}
+ ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + t(names[plans.indexOf(p.months)]) + "</strong><span>" + text("Target · ", "目标 · ") + formatDate(p.end) + "</span></div>" + icon("chevron-right"), "timeline")}
  </section>`;
 }
 function compareGoals() {
   const current = plan();
   popup(
-    "Study intensity",
-    "<p>Choose your target. Longer words take more of today’s study budget. Reviews are extra.</p>" +
+    t("Study intensity"),
+    "<p>" +
+      t(
+        "Choose your target. Longer words take more of today’s study budget. Reviews are extra.",
+      ) +
+      "</p>" +
       plans
         .map((m, i) => {
           const p = plan(m),
             selected = current.months === m;
           return btn(
             "set" + m,
-            `<div><b>${duration(m)}</b> · ${names[i]} ${selected ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new today" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
+            `<div><b>${duration(m)}</b> · ${t(names[i])} ${selected ? icon("check") : ""}</div><div>${p.quota ? (zh ? "今日 " + p.quota + " 个新词" : p.quota + " new today") : t("Reviews only")}<small>${p.behind ? t("Replan from today") : formatDate(p.end)}</small></div>`,
             "plan" + (selected ? " chosen" : ""),
           );
         })
         .join("") +
-      btn("timeline", "View mastery timeline " + icon("arrow-right")),
+      btn("timeline", t("View mastery timeline") + " " + icon("arrow-right")),
   );
 }
 function timeline() {
@@ -239,37 +259,41 @@ function timeline() {
   const row = (label: string, value: string | number) =>
     `<div><span>${label}</span><b>${value}</b></div>`;
   const delta = Math.abs(f.difference);
-  const comparison = delta
-    ? delta +
-      (delta === 1 ? " day " : " days ") +
-      (f.difference < 0 ? "ahead of target" : "behind target")
-    : "On target";
+  const comparison = zh
+    ? delta
+      ? (f.difference < 0 ? "提前 " : "晚于目标 ") + delta + " 天"
+      : "符合目标"
+    : delta
+      ? delta +
+        (delta === 1 ? " day " : " days ") +
+        (f.difference < 0 ? "ahead of target" : "behind target")
+      : "On target";
   const progress = f.active
-    ? `${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered`
-    : "All words set aside";
+    ? `${p.mastered.toLocaleString("en-US")} ${text("of", "/")} ${f.active.toLocaleString("en-US")} ${text("mastered", "已掌握")}`
+    : t("All words set aside");
   popup(
-    "Mastery timeline",
+    t("Mastery timeline"),
     `<section class="forecast-summary">
- <span>${duration(p.months)} · ${f.started ? "Day " + f.dayNumber : "Starts with your first answer"}</span>
- <h3>${f.estimated ? longDate(f.estimated) : f.active ? "Plan complete" : "No active words"}</h3>
- <p>${f.estimated ? (f.history ? "At your pace · " + comparison : "Plan estimate · " + (f.days ? f.days + " day" + (f.days === 1 ? "" : "s") + " left" : "Today")) : ""}</p>
+ <span>${duration(p.months)} · ${f.started ? (zh ? "第 " + f.dayNumber + " 天" : "Day " + f.dayNumber) : text("Starts with your first answer", "首次答题后开始")}</span>
+ <h3>${f.estimated ? longDate(f.estimated) : f.active ? t("Plan complete") : t("No active words")}</h3>
+ <p>${f.estimated ? (f.history ? t("At your pace") + " · " + comparison : t("Plan estimate") + " · " + (f.days ? (zh ? "还剩 " + f.days + " 天" : f.days + " day" + (f.days === 1 ? "" : "s") + " left") : t("Today"))) : ""}</p>
  <b>${progress}</b></section>
  <div class="forecast-list">
- ${row("Today’s new words", p.learned + " of " + p.quota)}
- ${row("Reviews left today", p.reviews.length)}
- ${f.history ? row("Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + " new words/day" : f.sessions + " study days") : ""}
- ${f.nextDate ? row(f.nextMark === 1 ? "First word mastered" : f.nextMark!.toLocaleString("en-US") + " mastered", formatDate(f.nextDate)) : ""}
- ${row("Last new word", f.lastNew ? formatDate(f.lastNew) : "None left")}
- ${row("Plan target", formatDate(p.end))}
+ ${row(t("Today’s new words"), p.learned + text(" of ", " / ") + p.quota)}
+ ${row(t("Reviews left today"), p.reviews.length)}
+ ${f.history ? row(zh ? "过去 " + f.span + " 天" : "Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + text(" new words/day", " 新词/天") : f.sessions + text(" study days", " 天有学习")) : ""}
+ ${f.nextDate ? row(f.nextMark === 1 ? t("First word mastered") : f.nextMark!.toLocaleString("en-US") + text(" mastered", " 个已掌握"), formatDate(f.nextDate)) : ""}
+ ${row(t("Last new word"), f.lastNew ? formatDate(f.lastNew) : t("None left"))}
+ ${row(t("Plan target"), formatDate(p.end))}
  </div>
- ${f.estimated && !f.history && f.span >= 3 ? "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>" : ""}
- <p>${p.remaining.toLocaleString("en-US")} words left to master. ${deck.length - f.active ? deck.length - f.active + " set aside by placement." : ""}</p>
- <details class="estimate-help"><summary>How the dates are calculated ${icon("chevron-right")}</summary>
- <p>After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.</p>
- <p>Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.</p>
- <p>Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.</p>
- <p>A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.</p></details>
- ${btn("goal", "Change study intensity", "primary")}`,
+ ${f.estimated && !f.history && f.span >= 3 ? (zh ? "<p>近期学习数据不足，暂时按计划估算。</p>" : "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>") : ""}
+ <p>${p.remaining.toLocaleString("en-US")}${text(" words left to master. ", " 个词待掌握。")}${deck.length - f.active ? deck.length - f.active + text(" set aside by placement.", " 个词已通过测试跳过。") : ""}</p>
+ <details class="estimate-help"><summary>${t("How the dates are calculated")} ${icon("chevron-right")}</summary>
+ <p>${text("After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.", "完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。")}</p>
+ <p>${text("Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.", "近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。")}</p>
+ <p>${text("Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.", "每日目标按课程词序分配。长词预计最多需要短词的 1.5 倍学习时间，因此每天的词数可能不同。")}</p>
+ <p>${text("A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.", "每个新词需按计划答对五次，四次复习间隔共 25 天。每日新词目标随剩余时间调整，上限为 60 个。缺勤、猜测和答错都会影响预计日期。")}</p></details>
+ ${btn("goal", t("Change study intensity"), "primary")}`,
   );
 }
 const medal =
@@ -282,8 +306,8 @@ function tracker() {
   return btn(
     "milestones",
     medal +
-      `<div class="grow">${line("New words studied", recalled.studied)}${line("Words recalled", recalled)}
- <span>${recalled.next ? remaining + " more word" + (remaining === 1 ? "" : "s") + " to your next recall milestone" : "All 2,000 words recalled"}</span></div>`,
+      `<div class="grow">${line(t("New words studied"), recalled.studied)}${line(t("Words recalled"), recalled)}
+ <span>${recalled.next ? (zh ? "再回忆 " + remaining + " 个词即可达成下一里程碑" : remaining + " more word" + (remaining === 1 ? "" : "s") + " to your next recall milestone") : t("All 2,000 words recalled")}</span></div>`,
     "tracker",
   );
 }
@@ -292,17 +316,17 @@ function badges() {
   const grid = (label: string, track: typeof recalled.studied) =>
     `<h4>${label} · ${track.count} / 2,000</h4><div class="badges">${milestones.map((n) => '<div class="' + (n <= track.count ? "earned" : n === track.next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`;
   popup(
-    "Word milestones",
-    `<p>Your tulips grow as you study new words. Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.</p>
- <p><b>${recalled.recalls.toLocaleString()} successful recalls</b> including repeat practice. Immediate retries, matches and placement skips earn no credit.</p>
- ${grid("New words studied", recalled.studied)}${grid("Words recalled", recalled)}`,
+    t("Word milestones"),
+    `<p>${text("Your tulips grow as you study new words. Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.", "每学习一批新词，郁金香就会成长。第一次作答即计入已学，无论对错。首次尝试就答对且未标记猜测时，也会计入成功回忆。")}</p>
+ <p><b>${recalled.recalls.toLocaleString()} ${text("successful recalls", "次成功回忆")}</b> ${text("including repeat practice. Immediate retries, matches and placement skips earn no credit.", "包含重复练习。即时重试、配对和测试跳过的单词不计入。")}</p>
+ ${grid(t("New words studied"), recalled.studied)}${grid(t("Words recalled"), recalled)}`,
   );
 }
 function home() {
   const p = plan();
   let list = daily(p),
     n = list.filter(due).length;
-  const date = new Date().toLocaleDateString("en-GB", {
+  const date = new Date().toLocaleDateString(locale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
@@ -311,9 +335,9 @@ function home() {
     ${fragment(garden(p.studied, p.mastered))}
     <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
     <div class="row lower">
-      <h2>Vocabulary</h2>
+      <h2>${t("Vocabulary")}</h2>
       <button data-a="p1" class="small">
-        Word bank ${glyph("arrow-right")}
+        ${t("Word bank")} ${glyph("arrow-right")}
       </button>
     </div>
     ${fragment(stats())}`;
@@ -331,7 +355,7 @@ function stats() {
   );
   const total = counts[2],
     percent = +(total / 20).toFixed(2);
-  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>Words mastered</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
+  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>${t("Words mastered")}</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
  <div class="map">${Array.from({ length: 20 }, (_, b) =>
    btn(
      "band" + b,
@@ -339,24 +363,24 @@ function stats() {
        .map((i) => '<i class="c' + category(i) + '"></i>')
        .join(""),
      "tile",
-     "Words " + (100 * b + 1) + "–" + (100 * b + 100),
+     text("Words ", "单词 ") + (100 * b + 1) + "–" + (100 * b + 100),
    ),
  ).join("")}</div>
- <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + l + " <b>" + counts[k] + "</b></span>").join("")}</div>
- <small>Each square is one word, grouped by frequency. Tap a block to explore 100 words.</small></section>`;
+ <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + t(l) + " <b>" + counts[k] + "</b></span>").join("")}</div>
+ <small>${t("Each square is one word, grouped by frequency. Tap a block to explore 100 words.")}</small></section>`;
 }
 function band(b: number) {
   const group = bandIds(b);
   popup(
-    "Words " + (b * 100 + 1) + "–" + (b + 1) * 100,
+    text("Words ", "单词 ") + (b * 100 + 1) + "–" + (b + 1) * 100,
     "<p>" +
       group.filter((i) => category(i) === 2).length +
-      " of 100 mastered</p>" +
+      text(" of 100 mastered</p>", " / 100 已掌握</p>") +
       (group.some((i) => category(i) < 2)
-        ? btn("test" + b, "Take vocabulary test " + icon("arrow-right"))
+        ? btn("test" + b, t("Take vocabulary test") + " " + icon("arrow-right"))
         : "") +
       (group.some(retired)
-        ? btn("restoreBand" + b, "Return skipped words to lessons")
+        ? btn("restoreBand" + b, t("Return skipped words to lessons"))
         : "") +
       '<div class="details">' +
       group
@@ -369,7 +393,7 @@ function band(b: number) {
             " · " +
             deck[i][1] +
             "</div>" +
-            (retired(i) ? btn("undo" + i, "Restore", "small") : "") +
+            (retired(i) ? btn("undo" + i, t("Restore"), "small") : "") +
             "</div>",
         )
         .join("") +
@@ -402,10 +426,10 @@ function finishTest(r: NonNullable<Lesson["test"]>) {
   const missed = r.sample.filter((i) => !r.passed.includes(i));
   const canSkip = r.passed.length >= 9 && r.pool.length > r.sample.length;
   mount(
-    fragment(`<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} passed</h2><p>Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.</p>
- ${missed.length ? "<p>Keep learning · " + missed.map((i) => deck[i][0]).join(", ") + "</p>" : ""}
- ${canSkip ? "<p>Confident with the rest of this block? Skip the " + (r.pool.length - r.sample.length) + " untested words too. Missed words stay in lessons.</p>" + btn("skipBand", "Skip remaining words", "secondary") : ""}
- ${btn("exit", "Done", "primary")}</section>`),
+    fragment(`<section class="box panel finish">${target}<h2>${r.passed.length} ${text("of", "/")} ${r.sample.length} ${text("passed", "通过")}</h2><p>${text("Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.", "双向答对的单词已跳过，可随时在“词库 → 已跳过”中恢复。")}</p>
+ ${missed.length ? text("<p>Keep learning · ", "<p>继续学习 · ") + missed.map((i) => deck[i][0]).join(", ") + "</p>" : ""}
+ ${canSkip ? text("<p>Confident with the rest of this block? Skip the ", "<p>确定已熟悉其余单词？还可跳过 ") + (r.pool.length - r.sample.length) + text(" untested words too. Missed words stay in lessons.</p>", " 个未测试的词。错词将保留在课程中。</p>") + btn("skipBand", t("Skip remaining words"), "secondary") : ""}
+ ${btn("exit", t("Done"), "primary")}</section>`),
     main,
   );
 }
@@ -417,50 +441,49 @@ function setKnown(list: number[], known: boolean) {
 }
 function adaptive() {
   const n = state.model?.n || 0;
-  return `<section class="box panel adaptive"><div class="row"><h3>Smart review</h3><b>${n >= threshold ? "Active" : "Learning"}</b></div>
- <p>${n >= threshold ? "Your model prioritizes likely misses among due words. Very overdue words still get a turn." : "Review previously studied words at least 10 minutes later to personalize your review order."}</p>
- ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} spaced answers · Trained on this device</small></section>`;
+  return `<section class="box panel adaptive"><div class="row"><h3>${t("Smart review")}</h3><b>${n >= threshold ? t("Active") : t("Learning")}</b></div>
+ <p>${n >= threshold ? text("Your model prioritizes likely misses among due words. Very overdue words still get a turn.", "智能复习优先安排到期且容易忘记的词，也会安排过期较久的词。") : text("Review previously studied words at least 10 minutes later to personalize your review order.", "学习后至少间隔十分钟再复习，帮助系统为你调整复习顺序。")}</p>
+ ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} ${text("spaced answers · Trained on this device", "次间隔答题 · 本机训练")}</small></section>`;
 }
 function retention() {
   const checks = Object.values(state.words).filter((w) => w.check30);
   const passed = checks.filter((w) => w.check30!.passed).length;
-  return `<section class="box panel retention"><h3>30-day recall</h3>
- <p><strong>${checks.length ? Math.round((passed / checks.length) * 100) + "%" : "—"}</strong> · ${passed} of ${checks.length} words passed</p>
+  return `<section class="box panel retention"><h3>${t("30-day recall")}</h3>
+ <p><strong>${checks.length ? Math.round((passed / checks.length) * 100) + "%" : "—"}</strong> · ${passed} ${text("of", "/")} ${checks.length} ${text("words passed", "个词通过")}</p>
  ${meter(passed / (checks.length || 1))}
- <p>After mastery, type the Dutch word on a due review at least 30 days after your last recorded attempt. Only the latest qualifying result for each word counts. Guesses don’t pass.</p>
- ${checks.length ? btn("checks", "See checked words " + icon("arrow-right"), "small") : ""}</section>`;
+ <p>${text("After mastery, type the Dutch word on a due review at least 30 days after your last recorded attempt. Only the latest qualifying result for each word counts. Guesses don’t pass.", "掌握后，间隔至少 30 天，在到期复习时拼写荷兰语单词。每个词仅计最近一次符合条件的成绩，猜测不算通过。")}</p>
+ ${checks.length ? btn("checks", t("See checked words") + " " + icon("arrow-right"), "small") : ""}</section>`;
 }
 function progress() {
   const p = plan();
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return html`<h2>Progress</h2>
+  return html`<h2>${t("Progress")}</h2>
     ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
     <section class="box panel">
-      <h3>Learning history</h3>
+      <h3>${t("Learning history")}</h3>
       ${[
-        ["Day streak", streak()],
-        ["Days active", Object.keys(state.days).length],
-        ["Answers", total],
+        [t("Day streak"), streak()],
+        [t("Days active"), Object.keys(state.days).length],
+        [t("Answers"), total],
         [
-          "First try accuracy",
+          t("First try accuracy"),
           total
             ? Math.round((all.reduce((a, r) => a + r.right, 0) * 100) / total) +
               "%"
             : "—",
         ],
-        ["Due now", ids.filter(due).length],
+        [t("Due now"), ids.filter(due).length],
       ].map(([t, n]) => html`<p class="row">${t}<b>${n}</b></p>`)}<small
-        >Mastered words have passed five spaced reviews including the first
-        successful recall. You’ll keep seeing them at longer intervals.</small
+        >${text("Mastered words have passed five spaced reviews including the first\n        successful recall. You’ll keep seeing them at longer intervals.", "按计划答对五次（含首次成功回忆）即算掌握。之后仍会复习，间隔更长。")}</small
       >
     </section>
     <button data-a="info" class="small">
-      Research & method ${glyph("info")}
+      ${t("Research & method")} ${glyph("info")}
     </button>`;
 }
 const hear = (i: number) =>
-  btn("hear" + i, icon("volume-2"), "sound", "Hear " + language);
+  btn("hear" + i, icon("volume-2"), "sound", t("Hear Dutch"));
 let limit = 60;
 const filtered = () => filterWords(state, filter, q);
 function results() {
@@ -524,6 +547,8 @@ const shuffle = (a: number[]) => {
   return a;
 };
 // Recreational rounds are deliberately separate from recorded review attempts.
+const senses = (i: number) =>
+  deck[i][1].split(" / ").map((s) => s.replace(/(?: \(.+\)|（.+）)$/, ""));
 function quickMatch() {
   const pool = order.filter((i) => !retired(i));
   const selected: number[] = [],
@@ -534,16 +559,14 @@ function quickMatch() {
     ...shuffle(pool.slice(0, 20)),
     ...pool,
   ]) {
-    const meanings = deck[i][1]
-      .split(" / ")
-      .map((s) => s.replace(/ \(.+\)$/, ""));
+    const meanings = senses(i);
     if (meanings.some((m) => used.has(m))) continue;
     selected.push(i);
     meanings.forEach((m) => used.add(m));
     if (selected.length === 4) break;
   }
   if (selected.length < 2)
-    return toast("Restore more words in the word bank to play.");
+    return toast(t("Restore more words in the word bank to play."));
   const right = shuffle(selected);
   if (right.every((i, k) => i === selected[k])) right.push(right.shift()!);
   const column = (list: number[], side: string) =>
@@ -554,10 +577,10 @@ function quickMatch() {
   head.hidden = true;
   main.className = "lesson match";
   mount(
-    fragment(`<div class="row">${btn("exit", icon("x"), "", "End game")}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
- <h2>Quick match</h2><p>Pair each Dutch word with its meaning.</p>
+    fragment(`<div class="row">${btn("exit", icon("x"), "", t("End game"))}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
+ <h2>${t("Quick match")}</h2><p>${t("Pair each Dutch word with its meaning.")}</p>
  <div class="board"><section lang="nl">${column(selected, "nl")}</section><section>${column(right, "en")}</section></div>
- <p class="verdict" aria-live="polite">Pick a card to start.</p><div id="again"></div>`),
+ <p class="verdict" aria-live="polite">${t("Pick a card to start.")}</p><div id="again"></div>`),
     main,
   );
   document
@@ -574,20 +597,22 @@ function pickPair(b: HTMLButtonElement) {
     el.classList.remove("wrong");
   if (first) first.setAttribute("aria-pressed", "false");
   r.pick = null;
-  if (first === b) return say("Pick a card to start.");
+  if (first === b) return say(t("Pick a card to start."));
   const side = b.dataset.a!.slice(0, 2);
   if (!first || first.dataset.a!.startsWith(side)) {
     r.pick = b;
     b.setAttribute("aria-pressed", "true");
     return say(
-      side === "nl" ? "Find the English meaning." : "Find the Dutch word.",
+      side === "nl"
+        ? t("Find the English meaning.")
+        : t("Find the Dutch word."),
     );
   }
   const i = +b.dataset.a!.slice(2);
   if (+first.dataset.a!.slice(2) !== i) {
     r.misses++;
     for (const el of [first, b]) el.classList.add("wrong");
-    return say("Give that pair another try.");
+    return say(t("Give that pair another try."));
   }
   for (const el of [first, b]) {
     el.disabled = true;
@@ -600,12 +625,12 @@ function pickPair(b: HTMLButtonElement) {
   if (r.pairs === r.total) {
     say(
       r.misses
-        ? "Lekker bezig! You found every pair."
-        : "Perfect round! Every pair on the first try.",
+        ? t("Lekker bezig! You found every pair.")
+        : t("Perfect round! Every pair on the first try."),
     );
     $("#again").innerHTML =
-      btn("match", "Play again " + icon("rotate-ccw"), "primary") +
-      btn("exit", "Back to lessons", "small");
+      btn("match", t("Play again") + " " + icon("rotate-ccw"), "primary") +
+      btn("exit", t("Back to lessons"), "small");
 
     $("#again").scrollIntoView({ block: "nearest" });
   }
@@ -615,22 +640,27 @@ function speak(i: number) {
   play(i, deck[i][0], toast, state.deviceVoice);
 }
 preload(0);
-const cues = deck.map(([word, meaning]) =>
-  [meaning, word[0], word.length].join("|"),
-);
-const counts = new Map<string, number>();
-for (const cue of cues) counts.set(cue, (counts.get(cue) ?? 0) + 1);
-const uniqueCue = new Set(ids.filter((i) => counts.get(cues[i]) === 1));
+function uniqueCues() {
+  const cues = deck.map(([word, meaning]) =>
+    [meaning, word[0], word.length].join("|"),
+  );
+  const counts = new Map<string, number>();
+  for (const cue of cues) counts.set(cue, (counts.get(cue) ?? 0) + 1);
+  return new Set(ids.filter((i) => counts.get(cues[i]) === 1));
+}
+let uniqueCue = uniqueCues();
 function skillPractice(skill: "context" | "listening", band?: Band) {
   // Quick practice reviews studied words. Explicit band checks can sample new ones.
   const pool = (band ? sets[band] : bands.flatMap((b) => sets[b])).filter(
     (i) => !retired(i) && (band !== undefined || rec(i)?.count > 0),
   );
   if (!pool.length && !band)
-    return toast("Study words in a daily lesson to unlock sentence practice.");
+    return toast(
+      t("Study words in a daily lesson to unlock sentence practice."),
+    );
   if (!pool.length)
     return toast(
-      "These words are set aside. Restore them in Word bank to practice.",
+      t("These words are set aside. Restore them in Word bank to practice."),
     );
   const rank = (i: number) =>
     rec(i)?.[skill] === undefined ? 0 : rec(i)[skill] ? 2 : 1;
@@ -642,7 +672,7 @@ function skillPractice(skill: "context" | "listening", band?: Band) {
 function start(mode: string, list: number[]) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
-    return toast("All words set aside. Restore some in the word bank.");
+    return toast(t("All words set aside. Restore some in the word bank."));
   navigator.storage?.persist?.().catch(() => {});
   round = {
     badge: milestone(state),
@@ -687,13 +717,15 @@ function example(i: number) {
     (sentence
       ? '<p lang="nl">' +
         sentence[0] +
-        '<br><small lang="en">' +
+        '<br><small lang="' +
+        locale() +
+        '">' +
         sentence[1] +
         "</small></p>"
       : "") +
     (hint
       ? '<p class="note"><b>' +
-        (traps[word] ? "False friend" : "English link") +
+        (traps[word] ? t("False friend") : t("English link")) +
         "</b> · " +
         hint +
         "</p>"
@@ -702,7 +734,7 @@ function example(i: number) {
 }
 function choices(i: number) {
   const options = [i],
-    meanings = new Set(deck[i][1].split(" / "));
+    meanings = new Set(senses(i));
   // Partial Fisher-Yates usually needs only three draws from the deck.
   const pool = ids.slice();
   while (pool.length && options.length < 4) {
@@ -710,7 +742,7 @@ function choices(i: number) {
       k = pool[j];
     pool[j] = pool[pool.length - 1];
     pool.pop();
-    const glosses = deck[k][1].split(" / ");
+    const glosses = senses(k);
     if (glosses.some((s) => meanings.has(s))) continue;
     options.push(k);
     glosses.forEach((s) => meanings.add(s));
@@ -727,24 +759,25 @@ function next() {
     const earned = milestone(state);
     const awards = [];
     if (earned.studied.last > r.badge.studied.last)
-      awards.push(earned.studied.last + " words studied");
+      awards.push(earned.studied.last + text(" words studied", " 个已学词"));
     if (earned.last > r.badge.last)
-      awards.push(earned.last + " words recalled");
+      awards.push(earned.last + text(" words recalled", " 个已回忆词"));
     const { pending } = plan();
     const followup =
       r.mode === "Daily lesson" && pending > 0
         ? btn(
             "daily",
-            "Continue · " +
+            t("Continue") +
+              " · " +
               Math.min(10, pending) +
-              " words" +
+              text(" words", " 个词") +
               icon("arrow-right"),
             "primary",
           )
         : "";
     mount(
       fragment(
-        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " Save a backup", "small")}</div></section>`,
+        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} ${text("of", "/")} ${r.total} ${text("correct on the first try", "首次答对")}</p>${tracker()}${followup}${btn("exit", followup ? t("Finish for now") : t("Done"), followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " " + t("Save a backup"), "small")}</div></section>`,
       ),
       main,
     );
@@ -827,13 +860,13 @@ modal.addEventListener("click", (e) => {
   )
     modal.close();
 });
-function popup(t: string, s: string) {
+function popup(title: string, s: string) {
   changeSheet(modal, () => {
-    modal.setAttribute("aria-label", t);
+    modal.setAttribute("aria-label", title);
     mount(
       html`<div class="row sheet-title">
-          <h3 tabindex="-1" autofocus>${t}</h3>
-          <button data-a="close" aria-label="Close">${glyph("x")}</button>
+          <h3 tabindex="-1" autofocus>${title}</h3>
+          <button data-a="close" aria-label=${t("Close")}>${glyph("x")}</button>
         </div>
         <div class="sheet-body">${fragment(s)}</div>`,
       modal,
@@ -850,7 +883,7 @@ window.addEventListener("beforeinstallprompt", (event) => {
 });
 window.addEventListener("appinstalled", () => {
   installPrompt = null;
-  toast("Woord installed");
+  toast(t("Woord installed"));
 });
 const native = import.meta.env.MODE === "native";
 const installed = () =>
@@ -860,8 +893,13 @@ const installed = () =>
 async function install() {
   if (installed())
     return popup(
-      "Woord is installed",
-      "<p>Open Woord online once to cache lessons and pronunciation for offline study.</p>",
+      t("Woord is installed"),
+      "<p>" +
+        text(
+          "Open Woord online once to cache lessons and pronunciation for offline study.",
+          "联网打开一次 Woord，即可缓存课程和发音，供离线学习。",
+        ) +
+        "</p>",
     );
   if (installPrompt) {
     const prompt = installPrompt;
@@ -873,10 +911,10 @@ async function install() {
     } catch {}
   }
   popup(
-    "Install Woord",
-    `<h4>Android</h4><p>Open Woord in Chrome. Tap ⋮ → Add to Home screen → Install. On some phones choose Install app directly from the menu.</p>
- <h4>iPhone or iPad</h4><p>In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.</p>
- <p>Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.</p>`,
+    t("Install Woord"),
+    `<h4>Android</h4><p>${text("Open Woord in Chrome. Tap ⋮ → Add to Home screen → Install. On some phones choose Install app directly from the menu.", "在 Chrome 打开 Woord，点按 ⋮ → 添加到主屏幕 → 安装。部分设备可直接选择安装应用。")}</p>
+ <h4>${text("iPhone or iPad", "iPhone 或 iPad")}</h4><p>${text("In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.", "在 Safari 中点按分享 → 添加到主屏幕。如有“作为网页 App 打开”选项，请启用后点按添加。")}</p>
+ <p>${text("Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.", "切换浏览器或重新安装前请备份。主屏幕应用可能使用独立存储。请先联网打开一次，下载课程和录音。")}</p>`,
   );
 }
 function settings() {
@@ -894,6 +932,7 @@ function settings() {
         "</span>" +
         (value ? "<small>" + value + "</small>" : "") +
         ([
+          "language",
           "appearance",
           "goal",
           "voice",
@@ -905,34 +944,49 @@ function settings() {
           : ""),
     );
   popup(
-    "Settings",
+    t("Settings"),
     '<section class="settings-group">' +
-      item("appearance", "Appearance", "moon", window.woordTheme.preference) +
-      item("goal", "Study intensity", "target", duration(plan().months)) +
+      item(
+        "language",
+        text("Language", "语言"),
+        "languages",
+        text("English", "简体中文"),
+      ) +
+      item(
+        "appearance",
+        t("Appearance"),
+        "moon",
+        t(window.woordTheme.preference),
+      ) +
+      item("goal", t("Study intensity"), "target", duration(plan().months)) +
       item(
         "voice",
-        "Pronunciation",
+        t("Pronunciation"),
         "volume-2",
-        state.deviceVoice && deviceVoice() ? "Device" : "Offline",
+        state.deviceVoice && deviceVoice() ? t("Device") : t("Offline"),
       ) +
-      (native ? "" : item("update", "Update app", "rotate-ccw")) +
-      '</section><h4>Backup & restore</h4><section class="settings-group">' +
-      item("shareFile", "Save a backup", "download") +
-      item("import", "Restore a backup", "upload") +
-      item("recovery", "Find missing progress", "search") +
-      item("backupHelp", "How backups work", "info") +
+      (native ? "" : item("update", t("Update app"), "rotate-ccw")) +
+      "</section><h4>" +
+      t("Backup & restore") +
+      '</h4><section class="settings-group">' +
+      item("shareFile", t("Save a backup"), "download") +
+      item("import", t("Restore a backup"), "upload") +
+      item("recovery", t("Find missing progress"), "search") +
+      item("backupHelp", t("How backups work"), "info") +
       '<input hidden type=file accept=".json,application/json">' +
-      '</section><h4>About Woord</h4><section class="settings-group">' +
-      (installed() ? "" : item("install", "Install Woord", "smartphone")) +
-      item("info", "Research & method", "book-open") +
+      "</section><h4>" +
+      t("About Woord") +
+      '</h4><section class="settings-group">' +
+      (installed() ? "" : item("install", t("Install Woord"), "smartphone")) +
+      item("info", t("Research & method"), "book-open") +
       "</section>",
   );
   modal.querySelector("input")!.onchange = restore;
 }
 function fileError(message: string) {
   popup(
-    "Backup & restore",
-    "<p>" + message + "</p>" + btn("close", "OK", "primary"),
+    t("Backup & restore"),
+    "<p>" + message + "</p>" + btn("close", t("OK"), "primary"),
   );
 }
 async function saveBackup() {
@@ -945,7 +999,7 @@ async function saveBackup() {
       { type: "application/json" },
     );
   } catch {
-    return fileError("Could not export Dutch progress.");
+    return fileError(t("Could not export Dutch progress."));
   }
   if (window.showSaveFilePicker) {
     let handle;
@@ -968,13 +1022,15 @@ async function saveBackup() {
         await output.abort().catch(() => {});
         throw error;
       }
-      toast("Backup saved");
+      toast(t("Backup saved"));
       return;
     } catch (error) {
       if (error instanceof Error && error.name === "AbortError") return;
       if (handle)
         return fileError(
-          "Could not save this file. Try saving your backup in another folder.",
+          t(
+            "Could not save this file. Try saving your backup in another folder.",
+          ),
         );
     }
   }
@@ -1004,16 +1060,18 @@ async function restore(e: Event) {
     e.target.value = "";
     data = parseBackup(await file.text(), deck.length);
   } catch {
-    return fileError("Invalid Woord backup. Progress has not been changed.");
+    return fileError(t("Invalid Woord backup. Progress has not been changed."));
   }
   restoreData(data);
 }
 function restoreData(data: Progress) {
   popup(
-    "Restore progress?",
-    `<p>This file contains <b>${Object.keys(data.words).length} words studied</b> and ${data.known?.length || 0} set aside. Restoring replaces the current learning record on this device.</p>` +
-      btn("restoreNow", "Replace progress", "primary") +
-      btn(starting ? "close" : "settings", "Cancel"),
+    t("Restore progress?"),
+    (zh
+      ? `<p>文件中有 <b>${Object.keys(data.words).length} 个已学词</b>，另有 ${data.known?.length || 0} 个已跳过。恢复将替换本机当前的学习记录。</p>`
+      : `<p>This file contains <b>${Object.keys(data.words).length} words studied</b> and ${data.known?.length || 0} set aside. Restoring replaces the current learning record on this device.</p>`) +
+      btn("restoreNow", t("Replace progress"), "primary") +
+      btn(starting ? "close" : "settings", t("Cancel")),
   );
   modal.querySelector<HTMLButtonElement>('[data-a="restoreNow"]')!.onclick =
     () => applyRestore(data);
@@ -1022,7 +1080,7 @@ function applyRestore(data: Progress) {
   try {
     progressStore.replace(data);
   } catch {
-    return fileError("Could not restore progress. Check available storage.");
+    return fileError(t("Could not restore progress. Check available storage."));
   }
   state = data;
   if (starting) enterApp();
@@ -1030,13 +1088,35 @@ function applyRestore(data: Progress) {
   $("#storage-warning")?.remove();
   modal.close();
   render();
-  toast("Backup restored");
+  toast(t("Backup restored"));
 }
 document.onclick = (e) => {
   const b = (e.target as Element).closest("button");
   if (!b) return;
   const a = b.dataset.a || "",
     n = Number(a.match(/\d+$/)?.[0]);
+  if (a === "language")
+    return popup(
+      text("Language", "语言"),
+      btn("langEn", "English" + (!zh ? icon("check") : "")) +
+        btn("langZh", "简体中文" + (zh ? icon("check") : "")),
+    );
+  if (a === "langEn" || a === "langZh") {
+    const persisted = chooseLanguage(a === "langZh");
+    localizeCourse();
+    uniqueCue = uniqueCues();
+    q = "";
+    render();
+    if (!starting) settings();
+    if (!persisted)
+      toast(
+        text(
+          "Language changed for this session only.",
+          "语言设置仅在本次使用中有效。",
+        ),
+      );
+    return;
+  }
   if (a === "offline") return enterApp();
   if (a === "startRestore") return main.querySelector("input")!.click();
   if (/^p\d/.test(a) || a === "checks") {
@@ -1058,7 +1138,9 @@ document.onclick = (e) => {
     if (!round || round.lock) return;
     round.guess = !round.guess;
     b.setAttribute("aria-pressed", String(round.guess));
-    b.textContent = round.guess ? "✓ Guessing · Review sooner" : "I’m guessing";
+    b.textContent = round.guess
+      ? t("✓ Guessing · Review sooner")
+      : t("I’m guessing");
   }
   if (a === "more") {
     limit += 60;
@@ -1072,7 +1154,7 @@ document.onclick = (e) => {
     save();
     if (round) {
       b.classList.toggle("marked", star(n));
-      b.setAttribute("aria-label", star(n) ? "Unsave" : "Save word");
+      b.setAttribute("aria-label", star(n) ? t("Unsave") : t("Save word"));
     } else results();
   }
   if (a === "recovery") {
@@ -1097,13 +1179,21 @@ document.onclick = (e) => {
   }
   if (a === "placement") {
     const first = ids.find((i) => category(i) < 2);
-    if (first === undefined) return toast("All words mastered or set aside.");
+    if (first === undefined)
+      return toast(t("All words mastered or set aside."));
     const index = Math.floor(first / 100);
     popup(
-      "Vocabulary test",
-      "<p>Pick a frequency range. You’ll match up to 10 words to their meanings, then spell them in " +
-        language +
-        '. Get both right to skip a word in future lessons.</p><select aria-label="Frequency range">' +
+      t("Vocabulary test"),
+      text(
+        "<p>Pick a frequency range. You’ll match up to 10 words to their meanings, then spell them in ",
+        "<p>选择词频范围。先选择词义，再拼写荷兰语单词。每次最多测试 10 个词。两题都答对，即可在后续课程中跳过该词。",
+      ) +
+        (zh
+          ? ""
+          : language + ". Get both right to skip a word in future lessons.") +
+        '</p><select aria-label="' +
+        t("Frequency range") +
+        '">' +
         Array.from(
           { length: 20 },
           (_, j) =>
@@ -1112,14 +1202,15 @@ document.onclick = (e) => {
             '" ' +
             (index === j ? "selected" : "") +
             (bandIds(j).every((i) => category(i) > 1) ? " disabled" : "") +
-            ">Words " +
+            ">" +
+            text("Words ", "单词 ") +
             (100 * j + 1) +
             "–" +
             (100 * j + 100) +
             "</option>",
         ).join("") +
         "</select>" +
-        btn("begin", "Start test " + icon("arrow-right"), "primary"),
+        btn("begin", t("Start test") + " " + icon("arrow-right"), "primary"),
     );
     return;
   }
@@ -1142,7 +1233,7 @@ document.onclick = (e) => {
     );
     return $('[data-a="exit"]').click();
   }
-  if (a === "criteria") return popup("About your skill stats", criteria);
+  if (a === "criteria") return popup(t("About your skill stats"), criteria());
   if (a === "context") return skillPractice("context");
   if (a.startsWith("gapBand")) return skillPractice("context", bands[n]);
   if (a.startsWith("listenBand")) return skillPractice("listening", bands[n]);
@@ -1181,8 +1272,8 @@ document.onclick = (e) => {
       "</h3>" +
       example(round!.item!.i) +
       '<div class="opts">' +
-      btn("miss", "Again", "secondary") +
-      btn("hit", "Got it", "primary") +
+      btn("miss", t("Again"), "secondary") +
+      btn("hit", t("Got it"), "primary") +
       "</div>";
   }
   if (a === "hit" || a === "miss") answer(a === "hit");
@@ -1193,8 +1284,13 @@ document.onclick = (e) => {
   if (a === "close") modal.close();
   if (a === "guide")
     popup(
-      "Dutch starter lessons",
-      "<p>Start with 100 words in everyday situations. Daily lessons introduce the remaining words in subtitle frequency order. Due reviews always come first in daily lessons.</p>" +
+      t("Dutch starter lessons"),
+      "<p>" +
+        text(
+          "Start with 100 words in everyday situations. Daily lessons introduce the remaining words in subtitle frequency order. Due reviews always come first in daily lessons.",
+          "从日常场景的 100 个单词开始，其他词按字幕词频学习。每日课程优先复习到期单词。",
+        ) +
+        "</p>" +
         '<section class="settings-group">' +
         groups
           .map(({ title, ids }, j) => {
@@ -1206,7 +1302,7 @@ document.onclick = (e) => {
                 title +
                 "<small>" +
                 count +
-                " / 10 seen</small>",
+                text(" / 10 seen</small>", " / 10 已学</small>"),
             );
           })
           .join("") +
@@ -1217,7 +1313,12 @@ document.onclick = (e) => {
     if (!list.length)
       return popup(
         groups[n].title,
-        "<p>All ten words are set aside. Restore them in the word bank to practice again.</p>",
+        "<p>" +
+          text(
+            "All ten words are set aside. Restore them in the word bank to practice again.",
+            "十个词均已跳过。可在词库恢复后练习。",
+          ) +
+          "</p>",
       );
     modal.close();
     start("Daily lesson", list);
@@ -1230,10 +1331,12 @@ document.onclick = (e) => {
         "</b>" +
         hear(n) +
         "</div>" +
-        `<details class="estimate-help"><summary>Study effort · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.</p></details>` +
+        `<details class="estimate-help"><summary>${text("Study effort", "学习用时系数")} · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>${text("Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.", "五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。")}</p></details>` +
         example(n) +
         (family[n]
-          ? "<h4>Related verb forms</h4>" +
+          ? "<h4>" +
+            t("Related verb forms") +
+            "</h4>" +
             family[n]
               .map(
                 (i) =>
@@ -1251,19 +1354,27 @@ document.onclick = (e) => {
   if (a === "voice") {
     const v = deviceVoice();
     popup(
-      language + " pronunciation",
-      "<p>Choose a voice for this course. Offline clips use media volume. Device speech can depend on Silent Mode and installed voices.</p>" +
+      text(language + " pronunciation", "荷兰语发音"),
+      "<p>" +
+        text(
+          "Choose a voice for this course. Offline clips use media volume. Device speech can depend on Silent Mode and installed voices.",
+          "离线录音使用媒体音量。系统语音可能受静音模式和已安装语音包影响。",
+        ) +
+        "</p>" +
         btn(
           "offlineVoice",
-          "Offline audio" + (!state.deviceVoice || !v ? icon("check") : ""),
+          t("Offline audio") + (!state.deviceVoice || !v ? icon("check") : ""),
         ) +
         (v
           ? btn(
               "systemVoice",
-              "Device voice" + (state.deviceVoice ? icon("check") : ""),
+              t("Device voice") + (state.deviceVoice ? icon("check") : ""),
             )
-          : "<small>No matching device voice found.</small>") +
-        btn("hear0", "Play “" + deck[0][0] + "” " + icon("volume-2")),
+          : "<small>" + t("No matching device voice found.") + "</small>") +
+        btn(
+          "hear0",
+          text("Play “", "播放“") + deck[0][0] + "” " + icon("volume-2"),
+        ),
     );
     return;
   }
@@ -1277,13 +1388,15 @@ document.onclick = (e) => {
   if (a === "appearance") {
     const { options, preference } = window.woordTheme;
     return popup(
-      "Appearance",
-      "<p>System follows the light or dark setting on this device.</p>" +
+      t("Appearance"),
+      "<p>" +
+        t("System follows the light or dark setting on this device.") +
+        "</p>" +
         options
           .map((value, i) =>
             btn(
               "theme" + i,
-              value + (value === preference ? icon("check") : ""),
+              t(value) + (value === preference ? icon("check") : ""),
             ),
           )
           .join(""),
@@ -1295,9 +1408,11 @@ document.onclick = (e) => {
       theme.choose(theme.options[n]);
     } catch {
       return popup(
-        "Appearance",
-        "<p>Appearance changed for this session only.</p>" +
-          btn("settings", "Back to Settings", "primary"),
+        t("Appearance"),
+        "<p>" +
+          t("Appearance changed for this session only.") +
+          "</p>" +
+          btn("settings", t("Back to Settings"), "primary"),
       );
     }
     return settings();
@@ -1305,15 +1420,21 @@ document.onclick = (e) => {
   if (a === "settings") settings();
   if (a === "backupHelp")
     popup(
-      "How backups work",
-      `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
+      t("How backups work"),
+      (zh
+        ? `<p>一份 JSON 备份包含荷兰语学习计划、练习历史、复习进度、收藏、词汇测试结果和智能复习模型。</p>
+<h4>保存到手机</h4><p>在这里或课程结束后点按“保存备份”，选择文件夹或存储应用。未出现选择器时，请查看下载文件夹。</p>
+<p>Android 可在保存或分享菜单选择文件管理器或云盘。iPhone 可选择“存储到文件 → iCloud 云盘 → 存储”。文件名包含日期和时间。</p>
+<h4>恢复学习记录</h4><p>点按“从备份恢复”，选择文件并确认。恢复会替换当前记录。如需保留两份记录，请先保存新备份。</p>
+<p>Woord 仅在本机自动保存。学习后请重新备份。文件内的记录可直接读取，请保存在可信的位置。</p>`
+        : `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
  <h4>Save on your phone</h4><p>Tap <b>Save a backup</b> here or after a lesson. Choose a folder or storage app. If no picker opens, look in Downloads.</p>
  <p><b>Android</b> · Choose Files or a cloud drive in the save or share menu. You can also move the JSON file from Downloads.</p>
  <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
  <p>Only choose a destination you trust. Your JSON file is readable and contains your study history. You choose where the file goes.</p>
  <p>To restore, tap <b>Restore a backup</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
- <p>Woord saves progress only on this device. Save a new backup after studying to keep your external copy current.</p>` +
-        btn("settings", "Back to Settings", "primary"),
+ <p>Woord saves progress only on this device. Save a new backup after studying to keep your external copy current.</p>`) +
+        btn("settings", t("Back to Settings"), "primary"),
     );
   if (a === "garden") return badges();
   if (a === "milestones") badges();
@@ -1327,7 +1448,7 @@ document.onclick = (e) => {
     render();
   }
   if (a === "install") return install();
-  if (a === "info") popup("Research & method", research);
+  if (a === "info") popup(t("Research & method"), research());
   if (a === "shareFile") return saveBackup();
   if (a === "import") modal.querySelector("input")!.click();
 };

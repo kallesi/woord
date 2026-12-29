@@ -1,8 +1,9 @@
+import { t } from "./locale.ts";
 export async function update(
   button: HTMLButtonElement,
   prepare: (stage: boolean) => boolean,
 ) {
-  const message = (text: string) => (button.textContent = text);
+  const message = (text: string) => (button.textContent = t(text));
   if (!navigator.onLine || !navigator.serviceWorker)
     return message("Connect to the internet to update");
   button.disabled = true;

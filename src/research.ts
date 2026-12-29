@@ -1,3 +1,4 @@
+import { zh } from "./locale.ts";
 // Bundle the summaries and references with the PWA so they remain readable offline.
 const studies = [
   [
@@ -73,28 +74,82 @@ const studies = [
     "10.3758/BRM.42.3.643",
   ],
 ];
-export const research = `<article class="research">
-<section class="research-intro"><span>The science of Woord</span><h3>From “I know this” to “I can say it.”</h3>
+const chineseStudies = [
+  [
+    "主动回忆，让词义留得更久",
+    "一周后，持续进行回忆测试的学生记住了约 80% 的斯瓦希里语词义。首次答对后就停止测试的组记住了 33% 至 36%。",
+    "先学 boek（书），随后根据中文提示拼出荷兰语单词。每次主动回忆都能巩固记忆。",
+  ],
+  [
+    "把练习分散到每天",
+    "一项涵盖 48 项实验、3,411 名参与者的荟萃分析发现，间隔学习对二语习得有中等至较大的帮助。较长间隔有利于延迟测试，等距和逐渐拉长间隔的总体效果相近。",
+    "每日课程优先复习到期单词。答对后复习间隔逐渐拉长，为新词腾出时间。",
+  ],
+  [
+    "猜对也值得复习",
+    "两项常识实验发现，对信心不足但答对的题目提供反馈，后续回忆率约为没有反馈时的两倍。",
+    "作答前点按“我在猜”。Woord 会展示释义和已有例句，猜对的词也会在一天内再次出现。",
+  ],
+  [
+    "一个月后还记得吗？",
+    "三项涉及 533 名学生的实验发现，跨多次学习重新掌握概念有助于一到四个月后的记忆。重新学习的次数越多，首次学习中额外重复的作用越小。",
+    "掌握单词后，间隔至少 30 天再进行拼写检测。在进度页查看能回忆和需要再练的词。",
+  ],
+  [
+    "把词放进句子里",
+    "两项英语学习实验中，写作文的词汇保持效果最好，其次是阅读加填空，最后是单独阅读。各任务耗时不同。",
+    "在荷兰语句子中填入缺少的单词，再对照完整例句和中文翻译。",
+  ],
+  [
+    "从认读到拼写",
+    "学习时间相同时，日本英语学习者从阅读中获益更多。造句耗时较长，但在有足够时间完成时效果更好。",
+    "先在选择题里认出 station，再补全 Ik ga naar het ___。课程交替安排辨认和拼写。",
+  ],
+  [
+    "用熟悉的词帮助记忆",
+    "学习虚构外语词与熟悉词的配对时，形似同源词的词对及具体词义更容易学会，一周后也更不容易忘记。",
+    "如果你熟悉英语，可以对比 nacht 和 night。记忆提示也会提醒你留意易混词，例如 kind 在荷兰语中指孩子。",
+  ],
+  [
+    "优先学习日常高频词",
+    "一项涵盖 14,000 个荷兰语单词的研究发现，字幕词频比传统书面语词频更能预测辨认表现。语境多样性比单纯的出现次数预测得更好。",
+    "先学 100 个日常场景词，再按 OpenSubtitles 2018 影视字幕中的词频学习。",
+  ],
+];
+export const research = () => `<article class="research">
+${
+  zh
+    ? `<section class="research-intro"><span>Woord 的科学依据</span><h3>从“我认识”到“我会用”</h3><p>通过主动回忆、间隔复习和即时反馈，记住 2,000 个荷兰语词形。</p></section>
+<div class="evidence"><strong>80%</strong><p>反复测试组一周后能回忆约八成词义，答对一次就停止测试的组为 <b>33–36%</b>。</p><small>斯瓦希里语词汇实验 · Karpicke & Roediger, 2008</small></div>
+<h4>课程背后的 8 项研究</h4>`
+    : `<section class="research-intro"><span>The science of Woord</span><h3>From “I know this” to “I can say it.”</h3>
 <p>Woord combines retrieval practice, spaced reviews and immediate feedback to help you remember 2,000 Dutch word forms.</p></section>
 <div class="evidence"><strong>80%</strong><p>of translations recalled a week later with repeated testing, compared with <b>33–36%</b> when testing stopped after one success.</p>
 <small>Swahili vocabulary experiment · Karpicke & Roediger, 2008</small></div>
 <h4>${studies.length} studies behind your lessons</h4>
+`
+}
 ${studies
-  .map(
-    ([
-      topic,
-      authors,
-      finding,
-      application,
-      title,
-      journal,
-      doi,
-    ]) => `<details class="study"><summary>${topic}<span>${authors}</span></summary>
-<p>${application}</p><p><b>What the researchers found</b><br>${finding}</p>
-<footer><cite>${title}</cite><br>${journal}<br><a href="https://doi.org/${doi}" target="_blank" rel="noopener noreferrer">doi.org/${doi}</a></footer></details>`,
-  )
+  .map(([topic, authors, finding, application, title, journal, doi], i) => {
+    const [heading, result, practice] = zh
+      ? chineseStudies[i]
+      : [topic, finding, application];
+    return `<details class="study"><summary>${heading}<span>${authors}</span></summary>
+<p>${practice}</p><p><b>${zh ? "研究发现" : "What the researchers found"}</b><br>${result}</p>
+<footer><cite>${title}</cite><br>${journal}<br><a href="https://doi.org/${doi}" target="_blank" rel="noopener noreferrer">doi.org/${doi}</a></footer></details>`;
+  })
   .join("")}
-<h4>Your study plan</h4>
+${
+  zh
+    ? `<h4>学习计划</h4>
+<details><summary>词汇与 CEFR</summary><p>依据欧洲语言共同参考框架的日常表达、常见场景和观点表达，课程分为 A1、A2 和 B1 三组练习。在进度页查看听力和填空成绩。</p></details>
+<details><summary>评分与复习机制</summary><p>按计划答对五次（含首次）即算掌握。猜对不升级，答错则重置等级，十分钟后复习。即时重试不加分，闪卡自行评分。</p>
+<p>超过五个字母后，每个字母增加 5% 的预计学习时间，最高为 1.5 倍。掌握程度由答题结果决定。</p>
+<p>通常间隔 1、3、7、14、30、60 和 120 天复习。累计 20 次间隔至少十分钟的答题后，设备会优先安排容易忘记的词。</p>
+<p>30 天回忆仅计掌握后间隔至少 30 天的最近一次到期拼写成绩。猜测与错误不算通过。</p>
+<p>ben 和 zijn 等不同词形分开统计。测试跳过的词不计入掌握数。回忆里程碑仅统计首次尝试答对且未标记猜测的词，每个词只计一次。</p></details>
+<details><summary>材料与许可</summary><p>词表根据 OpenSubtitles 2018 和 <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave 的 FrequencyWords</a> 改编，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 许可。释义随语境变化，词表包含俚语和成人用语。</p><p><a href="./credits.html">录音来源及致谢</a></p></details>`
+    : `<h4>Your study plan</h4>
 <details><summary>Vocabulary and the CEFR</summary><p>The <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe’s CEFR scale</a> describes communication skills. Woord uses familiar phrases, routine situations and reasons or opinions to organize A1, A2 and B1 practice. See Skill stats in Progress for your listening and sentence results.</p></details>
 <details><summary>How scoring and reviews work</summary>
 <p><b>Mastery.</b> Five successful scheduled answers, including the first, earn mastery. Correct guesses hold your level. A miss resets it and schedules a review after ten minutes. Immediate retries give no extra credit. You score your own flashcards.</p>
@@ -104,4 +159,5 @@ ${studies
 <p><b>Progress.</b> Inflections such as <i>ben</i> and <i>zijn</i> count separately. Placement skips stay separate from mastery. Recall milestones count each word once, on a first-try success without a marked guess.</p></details>
 <details><summary>Materials & licensing</summary>
 <p>The filtered deck and English glosses adapt <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave’s FrequencyWords</a> from OpenSubtitles 2018 under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Meanings depend on context. The deck includes slang and adult language.</p>
-<p><a href="./credits.html">Pronunciation sources and credits</a></p></details></article>`;
+<p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`
+}</article>`;

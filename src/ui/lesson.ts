@@ -1,3 +1,4 @@
+import { t, text, locale } from "../locale.ts";
 import { html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import {
@@ -13,15 +14,15 @@ import type { Lesson, Question } from "../session.ts";
 import { glyph } from "./icons.ts";
 
 const speaker = (i: number) =>
-  html`<button data-a="hear${i}" class="sound" aria-label="Hear Dutch">
+  html`<button data-a="hear${i}" class="sound" aria-label=${t("Hear Dutch")}>
     ${glyph("volume-2")}
   </button>`;
 function example(i: number) {
   const word = deck[i][0],
     sentence = examples[i],
     hint = traps[word] || links[word];
-  return html`${sentence ? html`<p lang="nl">${sentence[0]}<br /><small lang="en">${sentence[1]}</small></p>` : nothing}
-  ${hint ? html`<p class="note"><b>${traps[word] ? "False friend" : "English link"}</b> · ${hint}</p>` : nothing}`;
+  return html`${sentence ? html`<p lang="nl">${sentence[0]}<br /><small lang=${locale()}>${sentence[1]}</small></p>` : nothing}
+  ${hint ? html`<p class="note"><b>${traps[word] ? t("False friend") : t("English link")}</b> · ${hint}</p>` : nothing}`;
 }
 export function question(
   r: Lesson,
@@ -33,44 +34,49 @@ export function question(
     [nl, en] = deck[i];
   const listen = r.mode === "Listening",
     context = spell && !r.test && gaps[i],
-    typing = context || r.mode === "Typing" || spell,
+    typing = context || t(r.mode) === "Typing" || spell,
     cards = r.mode === "Flashcards";
   const title = intro
-    ? "New word"
+    ? t("New word")
     : cards
-      ? "Recall the meaning"
+      ? t("Recall the meaning")
       : context
-        ? "Fill in the missing word"
+        ? t("Fill in the missing word")
         : typing
-          ? "Type in " + language
+          ? text("Type in " + language, "请用荷兰语拼写")
           : listen
-            ? "What did you hear?"
-            : "Choose the meaning";
+            ? t("What did you hear?")
+            : t("Choose the meaning");
   // Each attempt owns its input, feedback and disabled buttons, including retries.
   return keyed(
     item,
     html`<div class="row">
-        <button data-a="exit" aria-label="End session">${glyph("x")}</button>
+        <button data-a="exit" aria-label=${t("End session")}>
+          ${glyph("x")}
+        </button>
         <div class="meter">
           <div style="width:${(100 * r.done) / r.total}%"></div>
         </div>
         <b>${r.done} / ${r.total}</b>
       </div>
       <h2>${title}</h2>
-      <section class="box prompt">
+      <section class="box prompt" data-intro=${intro ? "yes" : "no"}>
         <div class="row">
           <small
-            >#${i + 1} · ${((intro || context) && topic[i]) || r.mode}</small
+            >#${i + 1} · ${((intro || context) && topic[i]) || t(r.mode)}</small
           >
           <button
             data-a="star${i}"
             class=${saved ? "marked" : ""}
-            aria-label=${saved ? "Unsave" : "Save word"}
+            aria-label=${saved ? t("Unsave") : t("Save word")}
           >
             ${glyph("bookmark")}
           </button>
         </div>
-        <h1 class=${context ? "sentence" : ""}>
+        <h1
+          lang=${typing && !context ? locale() : "nl"}
+          class=${context ? "sentence" : ""}
+        >
           ${listen ? "" : context ? gaps[i] : typing ? en : nl}
           ${typing ? nothing : speaker(i)}
         </h1>
@@ -81,35 +87,36 @@ export function question(
             : nothing
         }
       </section>
-      ${!intro && !cards && !r.test && !retry ? html`<button data-a="guess" class="guess" aria-pressed="false">I’m guessing</button>` : nothing}
+      ${!intro && !cards && !r.test && !retry ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
       <div id="actions">
         ${
           intro
             ? html`<button data-a="next" class="primary">
-                Continue ${glyph("arrow-right")}
+                ${t("Continue")} ${glyph("arrow-right")}
               </button>`
             : cards
               ? html`<button data-a="flip" class="primary">
-                  Show meaning
+                  ${t("Show meaning")}
                 </button>`
               : typing
                 ? html`<form novalidate>
                     <input
+                      lang="nl"
                       required
-                      aria-label="Dutch answer"
+                      aria-label=${t("Dutch answer")}
                       enterkeyhint="done"
                       autocomplete="off"
                       autocapitalize="off"
                       autocorrect="off"
                       spellcheck="false"
-                      placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}"
+                      placeholder="${text(language, "荷兰语")} · ${nl[0] + "_".repeat(nl.length - 1)}"
                     />
                   </form>`
                 : html`<div class="opts">
                     ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}
                   </div>`
         }
-        ${r.test || typing ? html`<button data-a="miss" class="small unsure">I don’t know</button>` : nothing}
+        ${r.test || typing ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
       </div>
       <div id="feedback"></div>`,
   );
@@ -124,18 +131,18 @@ export function feedback(
   return html`<div class="row">
       <div>
         <h3>
-          ${ok ? "Correct!" : r.test ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}
+          ${ok ? t("Correct!") : r.test ? t("Keep practicing") : retry ? t("Review again later") : t("Let’s revisit this")}
         </h3>
         ${deck[i][0]} — ${deck[i][1]}
       </div>
       ${speaker(i)}
     </div>
-    ${delayed ? html`<p>30-day recall · ${ok && !r.guess ? "Passed" : "Missed"}</p>` : nothing}
-    ${ok && r.guess ? html`<p>Correct guess. Your level stays the same. Due again within a day.</p>` : nothing}
+    ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
+    ${ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button
       data-a="next"
       class="primary"
     >
-      Continue
+      ${t("Continue")}
     </button>`;
 }

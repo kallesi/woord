@@ -53,6 +53,8 @@ const server = await preview({ preview: { port: 4292, strictPort: true } });
 const browser = await launchBrowser();
 try {
   const page = await browser.newPage({
+    locale: "en-GB",
+    reducedMotion: "reduce",
     viewport: { width: 390, height: 844 },
     deviceScaleFactor: 2,
     isMobile: true,
@@ -102,6 +104,10 @@ try {
     .locator(".study[open]")
     .evaluate((el) => el.scrollIntoView({ block: "center" }));
   await shot("research");
+  await page.evaluate(() => localStorage.setItem("woord-language", "zh-CN"));
+  await page.reload();
+  await page.waitForSelector(".hero");
+  await shot("zh");
 } finally {
   await browser.close();
   await server.close();

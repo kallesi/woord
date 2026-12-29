@@ -1,3 +1,4 @@
+import { zh, locale } from "./locale.ts";
 import type { Progress } from "./model.ts";
 import { budgets, introductions, unit, type Workload } from "./effort.ts";
 export const intervals = [10 / 1440, 1, 3, 7, 14, 30, 60, 120];
@@ -12,9 +13,15 @@ export const names = [
   "Sprint",
 ];
 export const duration = (m: number) =>
-  m >= 12 ? m / 12 + " year" + (m === 12 ? "" : "s") : m + " months";
+  zh
+    ? m >= 12
+      ? m / 12 + " 年"
+      : m + " 个月"
+    : m >= 12
+      ? m / 12 + " year" + (m === 12 ? "" : "s")
+      : m + " months";
 export const formatDate = (date: Date) =>
-  date.toLocaleDateString("en-GB", {
+  date.toLocaleDateString(locale(), {
     day: "numeric",
     month: "short",
     year: "numeric",
