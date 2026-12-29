@@ -1,6 +1,6 @@
 # Woord
 
-Use Node 22.13+ and run `npm ci`, then `npm run build` and `npm run preview`. Deploy the contents of dist to a stable HTTPS origin for production. Development mode uses `npm run dev` without offline caching. Run `npm test` after building with Chromium installed at /usr/bin/chromium. Regenerate art with `node art.mjs`.
+Use Node 24+ and run `npm ci`, then `npm run build` and `npm run preview`. Deploy the contents of dist to a stable HTTPS origin for production. Development mode uses `npm run dev` without offline caching. Run `npm test` after building with Chromium installed at /usr/bin/chromium. Regenerate art with `node art.mjs`.
 
 On Android, use Settings → Install Woord or Chrome → Add to Home screen → Install. On iPhone, use Safari → Share → Add to Home Screen. Open the installed app online before using offline. The initial download includes about 16 MB of Dutch audio. Open Settings → Update app while online to check for releases. Export a JSON backup from Settings before changing sites, moving between Safari and the installed app, or clearing data. Progress uses localStorage with a best-effort persistent storage request. No server sync. Each learner should use one tab at a time.
 
@@ -53,3 +53,18 @@ The Dutch record remains in localStorage under woord-v1. The app checks its last
 Save a backup after a lesson opens the system save picker where available, then falls back to native file sharing or a JSON download. Settings → Download JSON always downloads a file. Numeric word IDs are accompanied by a Dutch word index. Files remain under learner control. No server receives progress. Use Save to Files on iPhone and choose iCloud Drive for an external copy.
 
 Run node update.test.js with an optional previous build directory after building to exercise two service-worker upgrades and an offline relaunch.
+
+## Development map
+
+Run `npm run check` for strict TypeScript checks. Both production builds run this check. Tests use Node 24's TypeScript support.
+
+- Edit Lit templates in `ui/home.ts`, `ui/bank.ts`, `ui/forecast.ts` and `ui/lesson.ts`. The app uses light DOM with the existing stylesheets. Keep untrusted values in Lit bindings. The remaining HTML fragments in `app.ts` are for trusted app markup only.
+- `app.ts` coordinates navigation, sessions and device APIs. `model.ts` and `session.ts` define the shared types. Scheduling, recall prediction and mastery estimates live in `review.ts`, `memory.ts` and `forecast.ts`.
+- Preserve the storage key, deck order and JSON format. Run `node update.test.js path/to/previous/dist` before publishing.
+- Run `node benchmark.js path/to/previous/dist dist` to compare word-bank search in Chromium. It measures typing “water” one letter at a time and clearing the field, including synchronous layout. The median covers ten runs after two warm-ups. It excludes network and frame presentation time.
+
+## iOS and Android
+
+Capacitor packages the same UI in a native WebView. Run `npm run build:native` to create the bundled assets in `dist-native`. This build omits the PWA installer, service worker and web update button. Choose a unique application ID in `capacitor.config.ts` before release. The current ID is provisional.
+
+Generate the desired projects once with `npx cap add ios` or `npx cap add android`. After each native build run `npx cap sync`. Open the project with `npx cap open ios` on macOS with Xcode or `npx cap open android` with Android Studio. Signing, device QA and store distribution are separate steps. Test audio, file sharing, backups and persistence on devices before release. A native installation has its own storage. Transfer PWA progress via JSON export and restore.

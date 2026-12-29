@@ -1,5 +1,8 @@
-export async function update(button, prepare) {
-  const message = (text) => (button.textContent = text);
+export async function update(
+  button: HTMLButtonElement,
+  prepare: (stage: boolean) => boolean,
+) {
+  const message = (text: string) => (button.textContent = text);
   if (!navigator.onLine || !navigator.serviceWorker)
     return message("Connect to the internet to update");
   button.disabled = true;
@@ -12,9 +15,10 @@ export async function update(button, prepare) {
     if (!worker) return message("App is up to date");
     if (!prepare(false)) return message("Update paused · Check progress");
     message("Installing update…");
-    await new Promise((resolve, reject) => {
+    await new Promise<void>((resolve, reject) => {
       const timeout = setTimeout(() => reject(Error()), 90000);
       function check() {
+        if (!worker) return;
         if (worker.state === "installed")
           worker.postMessage({ type: "SKIP_WAITING" });
         if (worker.state === "activated" || worker.state === "redundant") {

@@ -1,17 +1,18 @@
-import deck from "./deck.json";
+import type { Deck } from "./model.ts";
+import rawDeck from "./deck.json";
 import original from "./examples.json";
 import offsets from "./offsets.json";
 import lessons from "./dutch-lessons.txt?raw";
-export { deck };
+export const deck = rawDeck as Deck;
 export const language = "Dutch",
   course = "nl",
   key = "woord-v1",
   active = { offsets, voice: "nl-NL", flag: "🇳🇱" };
 const byWord = new Map(deck.map(([word], i) => [word, i]));
 export const examples = { ...original },
-  topic = {},
-  groups = [],
-  gaps = {};
+  topic: Record<number, string> = {},
+  groups: { title: string; ids: number[] }[] = [],
+  gaps: Record<number, string> = {};
 for (const line of lessons.trim().split(/\r?\n/)) {
   if (line.startsWith("#")) {
     groups.push({ title: line.slice(1), ids: [] });
@@ -21,7 +22,7 @@ for (const line of lessons.trim().split(/\r?\n/)) {
     i = byWord.get(word),
     group = groups.at(-1);
   const gap = nl.replace(new RegExp("\\b" + word + "\\b", "gi"), "___");
-  if (i === undefined || topic[i] || gap === nl || !en)
+  if (!group || i === undefined || topic[i] || gap === nl || !en)
     throw Error("Invalid Dutch lesson: " + line);
   group.ids.push(i);
   topic[i] = group.title;
@@ -44,11 +45,11 @@ const glosses = {
   laat: "late / let",
 };
 for (const [word, gloss] of Object.entries(glosses))
-  deck[byWord.get(word)][1] = gloss;
+  deck[byWord.get(word)!][1] = gloss;
 
-export const links = {},
-  traps = {},
-  family = {};
+export const links: Record<string, string> = {},
+  traps: Record<string, string> = {},
+  family: Record<number, number[]> = {};
 for (const [words, hint] of [
   [
     "nacht licht recht",
@@ -121,6 +122,6 @@ for (const words of [
   const ids = words
     .split(" ")
     .map((w) => byWord.get(w))
-    .filter(Number.isInteger);
+    .filter((i) => i !== undefined);
   for (const i of ids) family[i] = ids.filter((j) => j !== i);
 }

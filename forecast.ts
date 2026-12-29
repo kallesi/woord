@@ -1,3 +1,4 @@
+import type { Progress } from "./model.ts";
 export const intervals = [10 / 1440, 1, 3, 7, 14, 30, 60, 120];
 export const defaultMonths = 6;
 export const plans = [36, 24, 12, 6, 3, 2];
@@ -9,17 +10,17 @@ export const names = [
   "Intensive",
   "Sprint",
 ];
-export const duration = (m) =>
+export const duration = (m: number) =>
   m >= 12 ? m / 12 + " year" + (m === 12 ? "" : "s") : m + " months";
-export const formatDate = (date) =>
+export const formatDate = (date: Date) =>
   date.toLocaleDateString("en-GB", {
     day: "numeric",
     month: "short",
     year: "numeric",
   });
-const calendarDay = (d) =>
+const calendarDay = (d: Date) =>
   Date.UTC(d.getFullYear(), d.getMonth(), d.getDate()) / 86400000;
-export function targetDate(months, start = new Date()) {
+export function targetDate(months: number, start = new Date()) {
   const end = new Date(
     start.getFullYear(),
     start.getMonth() + months + 1,
@@ -32,9 +33,9 @@ export function targetDate(months, start = new Date()) {
 // Leave time after the last introduction for the four scheduled reviews.
 const reserve = intervals.slice(1, 5).reduce((a, b) => a + b, 0);
 export function pace(
-  state,
-  size,
-  day,
+  state: Progress,
+  size: number,
+  day: string,
   months = state.plan?.months ?? defaultMonths,
   now = new Date(),
 ) {
@@ -96,16 +97,20 @@ export function pace(
 }
 // Project the introduction quota as it will be recalculated each morning.
 // Existing cards use their own due dates, including any recent lapses.
-export function forecast(state, p, now = new Date()) {
+export function forecast(
+  state: Progress,
+  p: ReturnType<typeof pace>,
+  now = new Date(),
+) {
   const today = calendarDay(now);
-  const dateAt = (offset) =>
+  const dateAt = (offset: number) =>
     new Date(now.getFullYear(), now.getMonth(), now.getDate() + offset, 12);
   const start =
     state.plan?.months === p.months ? new Date(state.plan.start) : now;
   const elapsed = Math.max(0, today - calendarDay(start));
   const skip = new Set(state.known);
-  const events = new Map();
-  function add(day, count) {
+  const events = new Map<number, number>();
+  function add(day: number, count: number) {
     if (count) events.set(day, (events.get(day) || 0) + count);
   }
   let recent = 0;
@@ -150,7 +155,8 @@ export function forecast(state, p, now = new Date()) {
     passed = p.mastered;
   for (const [when, count] of [...events].sort((a, b) => a[0] - b[0])) {
     passed += count;
-    if (!nextDate && passed >= nextMark) nextDate = dateAt(when);
+    if (nextMark !== undefined && !nextDate && passed >= nextMark)
+      nextDate = dateAt(when);
     days = when;
   }
   return {
@@ -175,7 +181,7 @@ export const milestones = [
   100,
   ...Array.from({ length: 19 }, (_, i) => (i + 2) * 100),
 ];
-function track(count) {
+function track(count: number) {
   const earned = milestones.filter((n) => n <= count);
   const last = earned.at(-1) ?? 0;
   const next = milestones[earned.length];
@@ -187,7 +193,7 @@ function track(count) {
   };
 }
 
-export function milestone(state) {
+export function milestone(state: Progress) {
   const words = Object.values(state.words);
   const hits = words.map((w) => w.right - (w.guessedRight || 0));
   return {

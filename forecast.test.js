@@ -1,4 +1,4 @@
-import { pace, targetDate, plans, milestone, forecast } from "./forecast.js";
+import { pace, targetDate, plans, milestone, forecast } from "./forecast.ts";
 import assert from "node:assert/strict";
 const now = new Date(2026, 0, 1, 12);
 const state = { words: {}, days: {} };

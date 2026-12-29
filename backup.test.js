@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
+import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
 const data = { ...emptyProgress(), known: [44], stars: [1999] };
 const json = makeBackup(data, 2000);
 assert.deepEqual(JSON.parse(JSON.stringify(parseBackup(json, 2000))), data);

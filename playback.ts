@@ -1,13 +1,17 @@
-import { course, active } from "./course.js";
+import { course, active } from "./course.ts";
 const { offsets, voice } = active;
 const player = new Audio();
-let objectUrl,
+interface Pack {
+  data?: Blob;
+  pending?: Promise<void | boolean>;
+}
+let objectUrl: string | null,
   token = 0;
-const packs = new Map();
-export function preload(i) {
+const packs = new Map<number, Pack>();
+export function preload(i: number) {
   const part = Math.floor(i / 100);
   if (!packs.has(part)) {
-    const entry = {};
+    const entry: Pack = {};
     packs.set(part, entry);
     entry.pending = fetch("./voices/" + course + "-v2-" + part + ".bin")
       .then((response) => {
@@ -20,7 +24,7 @@ export function preload(i) {
       })
       .catch(() => packs.delete(part));
   }
-  return packs.get(part);
+  return packs.get(part)!;
 }
 export function stop() {
   token++;
@@ -36,13 +40,18 @@ export function deviceVoice() {
     voices.find((v) => v.lang.split(/[-_]/)[0] === course)
   );
 }
-export async function play(i, word, notify, useDevice = false) {
+export async function play(
+  i: number,
+  word: string,
+  notify: (message: string) => void,
+  useDevice = false,
+) {
   stop();
   const id = token;
   try {
     if (navigator.audioSession) navigator.audioSession.type = "playback";
   } catch {}
-  const pack = useDevice && deviceVoice() ? {} : preload(i);
+  const pack: Pack = useDevice && deviceVoice() ? {} : preload(i);
   if (!pack.data) await pack.pending;
   if (id !== token) return;
   if (!pack.data) {

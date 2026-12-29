@@ -1,3 +1,12 @@
+import { question, feedback } from "./ui/lesson.ts";
+import { html, render as mount } from "lit";
+import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
+import { icon, glyph } from "./ui/icons.ts";
+import { forecastCard, longDate } from "./ui/forecast.ts";
+import { navigation, hero, practice } from "./ui/home.ts";
+import { bank, rows, filterWords, filters } from "./ui/bank.ts";
+import type { Lesson, Match } from "./session.ts";
+import type { Progress } from "./model.ts";
 import {
   plans,
   defaultMonths,
@@ -8,11 +17,10 @@ import {
   pace,
   milestone,
   milestones,
-} from "./forecast.js";
+} from "./forecast.ts";
 import {
   groups,
   order,
-  topic,
   gaps,
   links,
   traps,
@@ -21,83 +29,31 @@ import {
   deck,
   examples,
   key,
-} from "./course.js";
-import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
-import { recordAttempt } from "./review.js";
-import { garden } from "./garden.js";
-import { research } from "./research.js";
-import { reviewOrder, threshold } from "./memory.js";
-import { deviceVoice, preload, play, stop } from "./playback.js";
-import { openProgress } from "./progress.js";
-import { update } from "./update.js";
+} from "./course.ts";
+import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
+import { recordAttempt } from "./review.ts";
+import { garden } from "./garden.ts";
+import { research } from "./research.ts";
+import { reviewOrder, threshold } from "./memory.ts";
+import { deviceVoice, preload, play, stop } from "./playback.ts";
+import { openProgress } from "./progress.ts";
+import { update } from "./update.ts";
 
 import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
 
-import {
-  createIcons,
-  Moon,
-  House,
-  BookOpen,
-  ChartNoAxesColumn,
-  Settings,
-  ArrowRight,
-  RotateCcw,
-  Layers,
-  ChevronRight,
-  Check,
-  Star,
-  Volume2,
-  X,
-  Search,
-  Download,
-  Upload,
-  Info,
-  Smartphone,
-  Target,
-  ArrowUpRight,
-  Clock,
-  Headphones,
-  Keyboard,
-  Bookmark,
-} from "lucide";
-const icons = () =>
-  createIcons({
-    icons: {
-      Moon,
-      House,
-      BookOpen,
-      ChartNoAxesColumn,
-      Settings,
-      ArrowRight,
-      RotateCcw,
-      Layers,
-      ChevronRight,
-      Check,
-      Star,
-      Volume2,
-      X,
-      Search,
-      Download,
-      Upload,
-      Info,
-      Smartphone,
-      Target,
-      ArrowUpRight,
-      Clock,
-      Headphones,
-      Keyboard,
-      Bookmark,
-    },
-  });
-const $ = (s) => document.querySelector(s),
+const $ = <K extends string>(s: K) =>
+    document.querySelector<
+      K extends keyof HTMLElementTagNameMap
+        ? HTMLElementTagNameMap[K]
+        : HTMLElement
+    >(s)!,
   main = $("main"),
   head = $("header"),
   modal = $("dialog");
-const icon = (n) => '<i data-lucide="' + n + '"></i>';
-const btn = (a, t, c = "", label = "") =>
+const btn = (a: string, t: string, c = "", label = "") =>
   `<button data-a="${a}" class="${c}" ${label ? 'aria-label="' + label + '"' : ""}>${t}</button>`;
 const target = icon("book-open");
 const ids = deck.map((_, i) => i),
@@ -111,17 +67,18 @@ let state = emptyProgress(),
   page = 0,
   filter = 0,
   q = "",
-  round,
-  timer;
-function toast(s) {
+  round: Lesson | null = null,
+  game: Match | null = null,
+  timer: number;
+function toast(s: string) {
   clearTimeout(timer);
   $("[role=status]").textContent = s;
-  timer = setTimeout(() => ($("[role=status]").textContent = ""), 4200);
+  timer = window.setTimeout(() => ($("[role=status]").textContent = ""), 4200);
 }
 const progressStore = openProgress(key, deck.length);
 state = progressStore.data;
 let blocked = progressStore.issue;
-function warn(message) {
+function warn(message: string) {
   blocked = message;
   if (!$("#storage-warning")) {
     const banner = document.createElement("button");
@@ -138,7 +95,7 @@ function save() {
     warn("Progress could not be saved. Export JSON before closing.");
   }
 }
-function prepareUpdate(transfer) {
+function prepareUpdate(transfer: boolean) {
   try {
     if (blocked) throw Error();
     progressStore.prepare(state, transfer);
@@ -158,10 +115,10 @@ addEventListener("storage", (e) => {
     );
   }
 });
-let recoveries = [];
+let recoveries: ReturnType<typeof progressStore.candidates> = [];
 function recovery() {
   recoveries = progressStore.candidates();
-  const describe = (data) =>
+  const describe = (data: Progress) =>
     Object.keys(data.words).length +
     " words studied · " +
     Object.keys(data.days).length +
@@ -177,11 +134,11 @@ function recovery() {
  <input hidden type=file accept=".json,application/json">
  ${btn("settings", "Back to Settings", "small")}`,
   );
-  $("dialog input").onchange = restore;
+  modal.querySelector("input")!.onchange = restore;
 }
-const rec = (i) => state.words[i],
-  due = (i) => !retired(i) && rec(i)?.due <= Date.now(),
-  star = (i) => state.stars.includes(i);
+const rec = (i: number) => state.words[i],
+  due = (i: number) => !retired(i) && rec(i)?.due <= Date.now(),
+  star = (i: number) => state.stars.includes(i);
 const streak = () => {
   let n = 0,
     start = state.days[day()] ? 0 : 1;
@@ -195,7 +152,7 @@ function daily(p = plan()) {
     return reviewOrder(state, deck, ids.filter(due)).concat(fresh).slice(0, 10);
   return reviews.concat(fresh.slice(0, p.fresh)).slice(0, 10);
 }
-const meter = (n) =>
+const meter = (n: number) =>
   `<div class="meter"><div style="width:${Math.min(n * 100, 100)}%"></div></div>`;
 function week() {
   const mon = (new Date().getDay() + 6) % 7;
@@ -210,47 +167,7 @@ function week() {
     "</div>"
   );
 }
-const plan = (months) => pace(state, deck.length, day(), months);
-const longDate = (date) =>
-  date.toLocaleDateString("en-GB", {
-    weekday: "long",
-    year: "numeric",
-    month: "short",
-    day: "numeric",
-  });
-function forecastCard(p) {
-  const f = forecast(state, p);
-  const title = f.estimated
-    ? longDate(f.estimated)
-    : f.active
-      ? "Plan complete"
-      : "All words set aside";
-  const timing =
-    f.days === 0 ? "Today" : f.days === 1 ? "Tomorrow" : f.days + " days left";
-  const progress = f.active ? (100 * p.mastered) / f.active : 0;
-  const percent = progress > 0 && progress < 1 ? "&lt;1" : Math.floor(progress);
-  const count =
-    p.mastered.toLocaleString("en-US") +
-    " / " +
-    f.active.toLocaleString("en-US");
-  const label = f.estimated ? "Estimated mastery" : "Study plan";
-  return btn(
-    "forecast",
-    `
- <span class="forecast-copy">
- <span class="forecast-head"><span>${label}</span>${f.estimated ? `<span class="countdown">${icon("clock")}${timing}</span>` : ""}</span>
- <strong>${title}</strong>
- ${
-   f.active
-     ? `<span class="mastery-line" aria-hidden="true"><span style="width:${progress}%"></span></span>
- <span class="mastery-numbers"><span>${count} mastered</span><b>${percent}%</b></span>`
-     : ""
- }
- </span>${icon("chevron-right")}`,
-    "forecast-card",
-    `${label} · ${title} · ${duration(p.months)} · ${count} mastered. Open timeline`,
-  );
-}
+const plan = (months?: number) => pace(state, deck.length, day(), months);
 function goal(p = plan()) {
   const reviewText =
     p.reviewed + p.reviews.length
@@ -285,7 +202,7 @@ function compareGoals() {
 function timeline() {
   const p = plan(),
     f = forecast(state, p);
-  const row = (label, value) =>
+  const row = (label: string, value: string | number) =>
     `<div><span>${label}</span><b>${value}</b></div>`;
   const progress = f.active
     ? `${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered`
@@ -301,7 +218,7 @@ function timeline() {
  ${row("Today’s new words", p.learned + " of " + p.quota)}
  ${row("Reviews left today", p.reviews.length)}
  ${f.recent !== null ? row("Last 7 full days", f.recent + " new words") : ""}
- ${f.nextDate ? row(f.nextMark === 1 ? "First word mastered" : f.nextMark.toLocaleString("en-US") + " mastered", formatDate(f.nextDate)) : ""}
+ ${f.nextDate ? row(f.nextMark === 1 ? "First word mastered" : f.nextMark!.toLocaleString("en-US") + " mastered", formatDate(f.nextDate)) : ""}
  ${row("Last new word", f.lastNew ? formatDate(f.lastNew) : "None left")}
  ${row("Plan target", formatDate(p.end))}
  </div>
@@ -317,7 +234,7 @@ const medal =
   '<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg>';
 function tracker() {
   const recalled = milestone(state);
-  const line = (label, track) =>
+  const line = (label: string, track: typeof recalled.studied) =>
     `<div class="row"><h3>${label}</h3><b>${track.count} / ${track.next ?? track.last}</b></div><div class="track"><div style="width:${track.percent}%"></div></div>`;
   const remaining = recalled.next - recalled.count;
   return btn(
@@ -330,7 +247,7 @@ function tracker() {
 }
 function badges() {
   const recalled = milestone(state);
-  const grid = (label, track) =>
+  const grid = (label: string, track: typeof recalled.studied) =>
     `<h4>${label} · ${track.count} / 2,000</h4><div class="badges">${milestones.map((n) => '<div class="' + (n <= track.count ? "earned" : n === track.next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`;
   popup(
     "Word milestones",
@@ -348,19 +265,23 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Explore Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${!p.pending ? "Goed zo!" : p.learned || p.reviewed ? "Welkom!" : "Hallo!"}</h1>
- <div class="meta">${!p.pending ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? list.length + (list.length === 1 ? " word" : " words") + " this lesson" : ""}</div>
- ${btn("daily", (list.length ? (!p.pending ? "Extra lesson" : p.learned || p.reviewed ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- ${forecastCard(p)}<div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
- <section class="modes">${["Match", ...modes].map((m, i) => btn(i === 0 ? "match" : "mode" + (i - 1), icon(["layers", "book-open", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Pair four words", "Recall meanings", "Train your ear", "Spell in Dutch"][i] + "</span></div>")).join("")}</section>
- ${garden(p.studied, p.mastered)}<div class="record">${goal(p)}${tracker()}</div>
- <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
+  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
+    ${fragment(garden(p.studied, p.mastered))}
+    <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
+    <div class="row lower">
+      <h2>Vocabulary</h2>
+      <button data-a="p1" class="small">
+        Word bank ${glyph("arrow-right")}
+      </button>
+    </div>
+    ${fragment(stats())}`;
 }
-const mastered = (i) => rec(i)?.level >= 5;
-const retired = (i) => state.known?.includes(i) || false;
+const mastered = (i: number) => rec(i)?.level >= 5;
+const retired = (i: number) => state.known?.includes(i) || false;
 const available = () => ids.filter((i) => !retired(i));
-const bandIds = (b) => ids.slice(b * 100, b * 100 + 100);
-const category = (i) => (retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0);
+const bandIds = (b: number) => ids.slice(b * 100, b * 100 + 100);
+const category = (i: number) =>
+  retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0;
 const labels = ["New", "Learning", "Mastered", "Set aside"];
 function stats() {
   const counts = labels.map(
@@ -382,7 +303,7 @@ function stats() {
  <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + l + " <b>" + counts[k] + "</b></span>").join("")}</div>
  <small>Each square is one word, grouped by frequency. Tap a block to explore 100 words.</small></section>`;
 }
-function band(b) {
+function band(b: number) {
   const group = bandIds(b);
   popup(
     "Words " + (b * 100 + 1) + "–" + (b + 1) * 100,
@@ -414,19 +335,19 @@ function band(b) {
   );
   modal.scrollTop = 0;
 }
-function placement(b) {
+function placement(b: number) {
   const pool = bandIds(b).filter((i) => category(i) < 2);
   if (!pool.length) return;
   const sample = shuffle(pool).slice(0, 10);
   modal.close();
   round = {
     mode: "Vocabulary test",
-    pool,
-    sample,
+    badge: milestone(state),
+    score: 0,
+    test: { pool, sample, correct: [], passed: [] },
     total: sample.length * 2,
     done: 0,
-    correct: [],
-    passed: [],
+
     queue: [
       ...sample.map((i) => ({ i })),
       ...shuffle(sample).map((i) => ({ i, spell: true })),
@@ -436,15 +357,18 @@ function placement(b) {
   main.className = "lesson";
   next();
 }
-function finishTest(r) {
+function finishTest(r: NonNullable<Lesson["test"]>) {
   const missed = r.sample.filter((i) => !r.passed.includes(i));
   const canSkip = r.passed.length >= 9 && r.pool.length > r.sample.length;
-  main.innerHTML = `<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} passed</h2><p>Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.</p>
+  mount(
+    fragment(`<section class="box panel finish">${target}<h2>${r.passed.length} of ${r.sample.length} passed</h2><p>Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.</p>
  ${missed.length ? "<p>Keep learning · " + missed.map((i) => deck[i][0]).join(", ") + "</p>" : ""}
  ${canSkip ? "<p>Confident with the rest of this block? Skip the " + (r.pool.length - r.sample.length) + " untested words too. Missed words stay in lessons.</p>" + btn("skipBand", "Skip remaining words", "secondary") : ""}
- ${btn("exit", "Done", "primary")}</section>`;
+ ${btn("exit", "Done", "primary")}</section>`),
+    main,
+  );
 }
-function setKnown(list, known) {
+function setKnown(list: number[], known: boolean) {
   const set = new Set(state.known || []);
   for (const i of list) known ? set.add(i) : set.delete(i);
   state.known = [...set];
@@ -458,7 +382,7 @@ function adaptive() {
 }
 function retention() {
   const checks = Object.values(state.words).filter((w) => w.check30);
-  const passed = checks.filter((w) => w.check30.passed).length;
+  const passed = checks.filter((w) => w.check30!.passed).length;
   return `<section class="box panel retention"><h3>30-day recall</h3>
  <p><strong>${checks.length ? Math.round((passed / checks.length) * 100) + "%" : "—"}</strong> · ${passed} of ${checks.length} words passed</p>
  ${meter(passed / (checks.length || 1))}
@@ -469,114 +393,59 @@ function progress() {
   const p = plan();
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${forecastCard(p)}${garden(p.studied, p.mastered)}${tracker()}${goal(p)}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
-    ["Day streak", streak()],
-    ["Days active", Object.keys(state.days).length],
-    ["Answers", total],
-    [
-      "First try accuracy",
-      total
-        ? Math.round((all.reduce((a, r) => a + r.right, 0) * 100) / total) + "%"
-        : "—",
-    ],
-    ["Due now", ids.filter(due).length],
-  ]
-    .map(([t, n]) => '<p class="row">' + t + "<b>" + n + "</b></p>")
-    .join(
-      "",
-    )}<small>Mastered words have passed five spaced reviews including the first successful recall. You’ll keep seeing them at longer intervals.</small></section>${btn("info", "Research & method " + icon("info"), "small")}`;
+  return html`<h2>Progress</h2>
+    ${forecastCard(state, p)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
+    <section class="box panel">
+      <h3>Learning history</h3>
+      ${[
+        ["Day streak", streak()],
+        ["Days active", Object.keys(state.days).length],
+        ["Answers", total],
+        [
+          "First try accuracy",
+          total
+            ? Math.round((all.reduce((a, r) => a + r.right, 0) * 100) / total) +
+              "%"
+            : "—",
+        ],
+        ["Due now", ids.filter(due).length],
+      ].map(([t, n]) => html`<p class="row">${t}<b>${n}</b></p>`)}<small
+        >Mastered words have passed five spaced reviews including the first
+        successful recall. You’ll keep seeing them at longer intervals.</small
+      >
+    </section>
+    <button data-a="info" class="small">
+      Research & method ${glyph("info")}
+    </button>`;
 }
-const filters = [
-  "All",
-  "Saved",
-  "Due",
-  "Learning",
-  "Mastered",
-  "New",
-  "Set aside",
-  "In context",
-  "English links",
-  "False friends",
-  "Verb forms",
-  "Guessed correctly",
-  "30-day checks",
-];
-const filtered = () =>
-  ids.filter(
-    (i) =>
-      [
-        true,
-        star(i),
-        due(i),
-        category(i) === 1,
-        category(i) === 2,
-        category(i) === 0,
-        retired(i),
-        examples[i],
-        links[deck[i][0]],
-        traps[deck[i][0]],
-        family[i],
-        rec(i)?.unsure,
-        rec(i)?.check30,
-      ][filter] &&
-      deck[i]
-        .slice(0, 2)
-        .join(" ")
-        .toLowerCase()
-        .includes(q.trim().toLowerCase()),
-  );
-const mark = (i) =>
-  btn(
-    "star" + i,
-    icon("bookmark"),
-    star(i) ? "marked" : "",
-    star(i) ? "Unsave" : "Save word",
-  );
-const hear = (i) =>
+const hear = (i: number) =>
   btn("hear" + i, icon("volume-2"), "sound", "Hear " + language);
-function bank() {
-  return `<h2>Word bank</h2><label>${icon("search")}<input type="search" placeholder="Search words or meanings" maxlength="60"></label><div class="filters">${filters.map((t, i) => btn("f" + i, t, i === filter ? "active" : "")).join("")}</div><article></article>`;
-}
 let limit = 60;
+const filtered = () => filterWords(state, filter, q);
 function results() {
-  const list = filtered();
-  $("article").innerHTML =
-    `<div class="row"><b>${list.length} words</b>${list.some((i) => !retired(i)) ? btn("custom", "Practice set " + icon("arrow-right"), "small") : ""}</div>` +
-    list
-      .slice(0, limit)
-      .map(
-        (i) =>
-          `<div class="entry"><small>${i + 1}</small>${hear(i)}<button class="grow detail" data-a="detail${i}"><strong>${deck[i][0]}</strong><br>${deck[i][1]}${rec(i)?.check30 && filters[filter] === "30-day checks" ? "<br><span>" + (rec(i).check30.passed ? "Passed" : "Missed") + " · " + new Date(rec(i).check30.at).toLocaleDateString() + "</span>" : ""}</button>${retired(i) ? btn("undo" + i, "Restore", "small") : mark(i)}</div>`,
-      )
-      .join("") +
-    (list.length > limit
-      ? btn("more", "Show more", "secondary")
-      : list.length
-        ? ""
-        : "<p>No words here yet.</p>");
-  icons();
+  mount(rows(state, filtered(), limit, filter), $("article"));
 }
-let renderedDay;
+function search(value: string) {
+  q = value;
+  limit = 60;
+  results();
+}
+let renderedDay: string;
 function render() {
   renderedDay = day();
-  head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", streak() ? streak() + (streak() === 1 ? " day" : " days") : "Study record", "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
-  main.innerHTML = [home, bank, progress][page]();
-  $("nav .active")?.setAttribute("aria-current", "page");
+  mount(navigation(page, streak()), head);
+  mount(
+    page === 0 ? home() : page === 1 ? bank(filter, q, search) : progress(),
+    main,
+  );
   if (page === 1) {
     const chip = $(".filters .active");
     $(".filters").scrollLeft =
       chip.offsetLeft - $(".filters").clientWidth / 2 + chip.offsetWidth / 2;
-    $("input").value = q;
-    $("input").oninput = (e) => {
-      q = e.target.value;
-      limit = 60;
-      results();
-    };
     results();
   }
-  icons();
 }
-const shuffle = (a) => {
+const shuffle = (a: number[]) => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -587,7 +456,7 @@ const shuffle = (a) => {
 // Recreational rounds are deliberately separate from recorded review attempts.
 function quickMatch() {
   const pool = order.filter((i) => !retired(i));
-  const selected = [],
+  const selected: number[] = [],
     used = new Set();
   const preferred = pool.filter((i) => rec(i) || star(i));
   for (const i of [
@@ -606,43 +475,46 @@ function quickMatch() {
   if (selected.length < 2)
     return toast("Restore more words in the word bank to play.");
   const right = shuffle(selected);
-  if (right.every((i, k) => i === selected[k])) right.push(right.shift());
-  const column = (list, side) =>
+  if (right.every((i, k) => i === selected[k])) right.push(right.shift()!);
+  const column = (list: number[], side: string) =>
     list
       .map((i) => btn(side + i, deck[i][side === "nl" ? 0 : 1], "pair"))
       .join("");
-  round = { pairs: 0, misses: 0, total: selected.length };
+  game = { pairs: 0, misses: 0, total: selected.length };
   head.hidden = true;
   main.className = "lesson match";
-  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End game")}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
+  mount(
+    fragment(`<div class="row">${btn("exit", icon("x"), "", "End game")}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
  <h2>Quick match</h2><p>Pair each Dutch word with its meaning.</p>
  <div class="board"><section lang="nl">${column(selected, "nl")}</section><section>${column(right, "en")}</section></div>
- <p class="verdict" aria-live="polite">Pick a card to start.</p><div id="again"></div>`;
+ <p class="verdict" aria-live="polite">Pick a card to start.</p><div id="again"></div>`),
+    main,
+  );
   document
     .querySelectorAll(".pair")
     .forEach((b) => b.setAttribute("aria-pressed", "false"));
-  icons();
+
   window.scrollTo(0, 0);
 }
-function pickPair(b) {
-  const r = round,
+function pickPair(b: HTMLButtonElement) {
+  const r = game!,
     first = r.pick;
-  const say = (text) => ($(".verdict").textContent = text);
+  const say = (text: string) => ($(".verdict").textContent = text);
   for (const el of document.querySelectorAll(".pair.wrong"))
     el.classList.remove("wrong");
   if (first) first.setAttribute("aria-pressed", "false");
   r.pick = null;
   if (first === b) return say("Pick a card to start.");
-  const side = b.dataset.a.slice(0, 2);
-  if (!first || first.dataset.a.startsWith(side)) {
+  const side = b.dataset.a!.slice(0, 2);
+  if (!first || first.dataset.a!.startsWith(side)) {
     r.pick = b;
     b.setAttribute("aria-pressed", "true");
     return say(
       side === "nl" ? "Find the English meaning." : "Find the Dutch word.",
     );
   }
-  const i = +b.dataset.a.slice(2);
-  if (+first.dataset.a.slice(2) !== i) {
+  const i = +b.dataset.a!.slice(2);
+  if (+first.dataset.a!.slice(2) !== i) {
     r.misses++;
     for (const el of [first, b]) el.classList.add("wrong");
     return say("Give that pair another try.");
@@ -664,22 +536,22 @@ function pickPair(b) {
     $("#again").innerHTML =
       btn("match", "Play again " + icon("rotate-ccw"), "primary") +
       btn("exit", "Back to lessons", "small");
-    icons();
+
     $("#again").scrollIntoView({ block: "nearest" });
   }
 }
 
-function speak(i) {
+function speak(i: number) {
   play(i, deck[i][0], toast, state.deviceVoice);
 }
 preload(0);
 const cues = deck.map(([word, meaning]) =>
   [meaning, word[0], word.length].join("|"),
 );
-const uniqueCue = new Set(
-  ids.filter((i) => cues.indexOf(cues[i]) === cues.lastIndexOf(cues[i])),
-);
-function start(mode, list) {
+const counts = new Map<string, number>();
+for (const cue of cues) counts.set(cue, (counts.get(cue) ?? 0) + 1);
+const uniqueCue = new Set(ids.filter((i) => counts.get(cues[i]) === 1));
+function start(mode: string, list: number[]) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
     return toast("All words set aside. Restore some in the word bank.");
@@ -718,7 +590,7 @@ function start(mode, list) {
   main.className = "lesson";
   next();
 }
-function example(i) {
+function example(i: number) {
   const word = deck[i][0],
     sentence = examples[i],
     hint = traps[word] || links[word];
@@ -739,13 +611,30 @@ function example(i) {
       : "")
   );
 }
+function choices(i: number) {
+  const options = [i],
+    meanings = new Set(deck[i][1].split(" / "));
+  // Partial Fisher-Yates usually needs only three draws from the deck.
+  const pool = ids.slice();
+  while (pool.length && options.length < 4) {
+    const j = Math.floor(Math.random() * pool.length),
+      k = pool[j];
+    pool[j] = pool[pool.length - 1];
+    pool.pop();
+    const glosses = deck[k][1].split(" / ");
+    if (glosses.some((s) => meanings.has(s))) continue;
+    options.push(k);
+    glosses.forEach((s) => meanings.add(s));
+  }
+  return shuffle(options);
+}
 function next() {
   stop();
   window.scrollTo(0, 0);
-  const r = round;
+  const r = round!;
   r.item = r.queue.shift();
   if (!r.item) {
-    if (r.sample) return finishTest(r);
+    if (r.test) return finishTest(r.test);
     const earned = milestone(state);
     const awards = [];
     if (earned.studied.last > r.badge.studied.last)
@@ -764,66 +653,39 @@ function next() {
             "primary",
           )
         : "";
-    main.innerHTML = `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " Save a backup", "small")}</div></section>`;
-    icons();
+    mount(
+      fragment(
+        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " Save a backup", "small")}</div></section>`,
+      ),
+      main,
+    );
+
     return;
   }
-  const { i, intro } = r.item,
-    [nl, en] = deck[i],
-    listen = r.mode === "Listening",
-    context = r.item.spell && r.mode === "Daily lesson" && gaps[i],
-    typing = context || r.mode === "Typing" || r.item.spell,
-    cards = r.mode === "Flashcards";
+  const { i } = r.item;
   r.lock = false;
   r.guess = false;
-  let opts = [i],
-    meanings = new Set(en.split(" / "));
-  for (let k of shuffle(ids)) {
-    if (deck[k][1].split(" / ").some((s) => meanings.has(s))) continue;
-    opts.push(k);
-    deck[k][1].split(" / ").forEach((s) => meanings.add(s));
-    if (opts.length === 4) break;
-  }
-  main.innerHTML = `<div class="row">${btn("exit", icon("x"), "", "End session")}${meter(r.done / r.total)}<b>${r.done} / ${r.total}</b></div><h2>${intro ? "New word" : cards ? "Recall the meaning" : context ? "Fill in the missing word" : typing ? "Type in " + language : listen ? "What did you hear?" : "Choose the meaning"}</h2>
- <section class="box prompt"><div class="row"><small>#${i + 1} · ${((intro || context) && topic[i]) || r.mode}</small>${mark(i)}</div><h1>${listen ? "" : context ? gaps[i] : typing ? en : nl} ${typing ? "" : hear(i)}</h1>${context ? "<p>" + examples[i][1] + "</p>" : ""}${intro ? "<h3>" + en + "</h3>" + example(i) : ""}</section>
- ${!intro && !cards && !r.sample && !r.item.retry ? '<button data-a="guess" class="guess" aria-pressed="false">I’m guessing</button>' : ""}
- <div id="actions">${
-   intro
-     ? btn("next", "Continue " + icon("arrow-right"), "primary")
-     : cards
-       ? btn("flip", "Show meaning", "primary")
-       : typing
-         ? `<form novalidate><input required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}">` +
-           btn("submit", "Check", "primary") +
-           "</form>"
-         : '<div class="opts">' +
-           shuffle(opts)
-             .map((k) => btn("answer" + k, deck[k][1], "box"))
-             .join("") +
-           "</div>"
- }</div><div id="feedback"></div>`;
-  icons();
+  mount(
+    question(r, r.item, star(i), () => choices(i)),
+    main,
+  );
   preload(i);
-  if (r.sample || typing)
-    $("#actions").insertAdjacentHTML(
-      "beforeend",
-      btn("miss", "I don’t know", "small unsure"),
-    );
-  if (typing) $("input").focus();
-  if (listen) speak(i);
+  main.querySelector("input")?.focus();
+  if (r.mode === "Listening") speak(i);
 }
-function answer(ok) {
-  let r = round;
+function answer(ok: boolean) {
+  const r = round!;
   if (r.lock) return;
   r.lock = true;
-  let { i, retry } = r.item;
-  const guessed = r.guess;
+  if (!r.item) return;
+  const { i, retry } = r.item;
+  const guessed = !!r.guess;
   let delayed = false;
   $(".guess")?.remove();
-  if (r.sample) {
-    if (ok && !r.item.spell) r.correct.push(i);
-    if (ok && r.item.spell && r.correct.includes(i)) {
-      r.passed.push(i);
+  if (r.test) {
+    if (ok && !r.item.spell) r.test.correct.push(i);
+    if (ok && r.item.spell && r.test.correct.includes(i)) {
+      r.test.passed.push(i);
       setKnown([i], true);
     }
     r.done++;
@@ -844,25 +706,23 @@ function answer(ok) {
     if (!d.includes(i)) d.push(i);
     save();
   }
-  if (!r.sample) {
+  if (!r.test) {
     if (!ok && !retry) r.queue.splice(3, 0, { ...r.item, retry: true });
     else r.done++;
   }
-  document.querySelectorAll(".opts button").forEach((b) => {
+  document.querySelectorAll<HTMLButtonElement>(".opts button").forEach((b) => {
     b.disabled = true;
     if (b.dataset.a === "answer" + i) b.classList.add("correct");
   });
   if (!$(".opts")) $("#actions").innerHTML = "";
-  $("#feedback").innerHTML =
-    `<div class="row"><div><h3>${ok ? "Correct!" : r.sample ? "Keep practicing" : retry ? "Review again later" : "Let’s revisit this"}</h3>${deck[i][0]} — ${deck[i][1]}</div>${hear(i)}</div>${delayed ? "<p>30-day recall · " + (ok && !guessed ? "Passed" : "Missed") + "</p>" : ""}${ok && guessed ? "<p>Correct guess. Your level stays the same. Due again within a day.</p>" : ""}${(!ok || guessed) && !r.sample ? example(i) : ""}${btn("next", "Continue", "primary")}`;
-  icons();
+  mount(feedback(r, r.item, ok, delayed), $("#feedback"));
   $("#feedback button.primary").scrollIntoView({ block: "nearest" });
 }
-let sheetY;
+let sheetY: number | undefined;
 modal.addEventListener(
   "touchstart",
   (e) => {
-    sheetY = e.target.closest(".sheet-title")
+    sheetY = (e.target as Element).closest(".sheet-title")
       ? e.touches[0].clientY
       : undefined;
   },
@@ -888,22 +748,22 @@ modal.addEventListener("click", (e) => {
   )
     modal.close();
 });
-function popup(t, s) {
+function popup(t: string, s: string) {
   modal.setAttribute("aria-label", t);
   modal.scrollTop = 0;
-  modal.innerHTML =
-    '<div class="row sheet-title"><h3 tabindex="-1" autofocus>' +
-    t +
-    "</h3>" +
-    btn("close", icon("x"), "", "Close") +
-    "</div>" +
-    s;
-  icons();
+  mount(
+    html`<div class="row sheet-title">
+        <h3 tabindex="-1" autofocus>${t}</h3>
+        <button data-a="close" aria-label="Close">${glyph("x")}</button>
+      </div>
+      ${fragment(s)}`,
+    modal,
+  );
   modal.showModal();
-  modal.querySelector("h3").focus({ preventScroll: true });
+  modal.querySelector("h3")!.focus({ preventScroll: true });
   modal.scrollTop = 0;
 }
-let installPrompt;
+let installPrompt: InstallPrompt | null = null;
 window.addEventListener("beforeinstallprompt", (event) => {
   event.preventDefault();
   installPrompt = event;
@@ -912,7 +772,9 @@ window.addEventListener("appinstalled", () => {
   installPrompt = null;
   toast("Woord installed");
 });
+const native = import.meta.env.MODE === "native";
 const installed = () =>
+  native ||
   window.matchMedia("(display-mode: standalone)").matches ||
   navigator.standalone;
 async function install() {
@@ -955,7 +817,7 @@ function settings() {
           (state.deviceVoice && deviceVoice() ? "Device" : "Offline") +
           icon("volume-2"),
       ) +
-      btn("update", "Update app" + icon("rotate-ccw")) +
+      (native ? "" : btn("update", "Update app" + icon("rotate-ccw"))) +
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
       btn("recovery", "Find missing progress" + icon("search")) +
       btn("backupHelp", "How backups work" + icon("info")) +
@@ -970,15 +832,15 @@ function settings() {
       btn("info", "Research & method" + icon("info")) +
       "</section><small>Progress saves automatically in Woord. Keep a separate JSON file in a folder you own. No Woord account is required.</small>",
   );
-  $("dialog input").onchange = restore;
+  modal.querySelector("input")!.onchange = restore;
 }
-function fileError(message) {
+function fileError(message: string) {
   popup(
     "Backup & restore",
     "<p>" + message + "</p>" + btn("close", "OK", "primary"),
   );
 }
-async function exportFile(share) {
+async function exportFile(share: boolean) {
   let file;
   try {
     const time = new Date().toISOString().replaceAll(":", "-").slice(0, 19);
@@ -1014,7 +876,7 @@ async function exportFile(share) {
       toast("Backup saved");
       return;
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (error instanceof Error && error.name === "AbortError") return;
       if (handle)
         return fileError(
           "Could not save this file. Try another location or Download JSON in Settings.",
@@ -1029,7 +891,7 @@ async function exportFile(share) {
         return;
       }
     } catch (error) {
-      if (error.name === "AbortError") return;
+      if (error instanceof Error && error.name === "AbortError") return;
     }
   }
   const link = document.createElement("a");
@@ -1038,7 +900,8 @@ async function exportFile(share) {
   link.click();
   setTimeout(() => URL.revokeObjectURL(link.href), 30000);
 }
-async function restore(e) {
+async function restore(e: Event) {
+  if (!(e.target instanceof HTMLInputElement) || !e.target.files) return;
   let data;
   try {
     const file = e.target.files[0];
@@ -1050,17 +913,17 @@ async function restore(e) {
   }
   restoreData(data);
 }
-function restoreData(data) {
+function restoreData(data: Progress) {
   popup(
     "Restore progress?",
     `<p>This file contains <b>${Object.keys(data.words).length} words studied</b> and ${data.known?.length || 0} set aside. Restoring replaces the current learning record on this device.</p>` +
       btn("restoreNow", "Replace progress", "primary") +
       btn("settings", "Cancel"),
   );
-  modal.querySelector('[data-a="restoreNow"]').onclick = () =>
-    applyRestore(data);
+  modal.querySelector<HTMLButtonElement>('[data-a="restoreNow"]')!.onclick =
+    () => applyRestore(data);
 }
-function applyRestore(data) {
+function applyRestore(data: Progress) {
   try {
     progressStore.replace(data);
   } catch {
@@ -1075,16 +938,16 @@ function applyRestore(data) {
 }
 document.onsubmit = (e) => {
   e.preventDefault();
-  if (!e.target.querySelector("input").value.trim())
-    return e.target.querySelector("input").focus();
+  if (!$("input").value.trim()) return $("input").focus();
   answer(
-    $("input").value.trim().normalize().toLowerCase() === deck[round.item.i][0],
+    $("input").value.trim().normalize().toLowerCase() ===
+      deck[round!.item!.i][0],
   );
 };
 document.onclick = (e) => {
-  const b = e.target.closest("button");
+  const b = (e.target as Element).closest("button");
   if (!b) return;
-  const a = b.dataset.a,
+  const a = b.dataset.a || "",
     n = Number(a.match(/\d+$/)?.[0]);
   if (/^p\d/.test(a)) {
     page = n;
@@ -1105,7 +968,7 @@ document.onclick = (e) => {
     window.scrollTo(0, 0);
   }
   if (a === "guess") {
-    if (round.lock) return;
+    if (!round || round.lock) return;
     round.guess = !round.guess;
     b.setAttribute("aria-pressed", String(round.guess));
     b.textContent = round.guess ? "✓ Guessing · Review sooner" : "I’m guessing";
@@ -1121,13 +984,14 @@ document.onclick = (e) => {
       : [...state.stars, n];
     save();
     if (round) {
-      b.outerHTML = mark(n);
-      icons();
+      b.classList.toggle("marked", star(n));
+      b.setAttribute("aria-label", star(n) ? "Unsave" : "Save word");
     } else results();
   }
   if (a === "recovery") {
-    if (round) {
+    if (round || game) {
       round = null;
+      game = null;
       head.hidden = false;
       main.className = "";
       render();
@@ -1186,7 +1050,7 @@ document.onclick = (e) => {
   }
   if (a === "skipBand") {
     setKnown(
-      round.pool.filter((i) => !round.sample.includes(i)),
+      round!.test!.pool.filter((i) => !round!.test!.sample.includes(i)),
       true,
     );
     return $('[data-a="exit"]').click();
@@ -1211,6 +1075,7 @@ document.onclick = (e) => {
   if (a === "exit") {
     stop();
     round = null;
+    game = null;
     head.hidden = false;
     main.className = "";
     render();
@@ -1220,9 +1085,9 @@ document.onclick = (e) => {
   if (a === "flip") {
     $("#actions").innerHTML =
       "<h3>" +
-      deck[round.item.i][1] +
+      deck[round!.item!.i][1] +
       "</h3>" +
-      example(round.item.i) +
+      example(round!.item!.i) +
       '<div class="opts">' +
       btn("miss", "Again", "secondary") +
       btn("hit", "Got it", "primary") +
@@ -1230,8 +1095,8 @@ document.onclick = (e) => {
   }
   if (a === "hit" || a === "miss") answer(a === "hit");
   if (a.startsWith("answer")) {
-    if (n !== round.item.i) b.classList.add("wrong");
-    answer(n === round.item.i);
+    if (n !== round!.item!.i) b.classList.add("wrong");
+    answer(n === round!.item!.i);
   }
   if (a === "close") modal.close();
   if (a === "guide")
@@ -1371,7 +1236,7 @@ document.onclick = (e) => {
   if (a === "install") return install();
   if (a === "info") popup("Research & method", research);
   if (a === "shareFile" || a === "export") return exportFile(a === "shareFile");
-  if (a === "import") $("dialog input").click();
+  if (a === "import") modal.querySelector("input")!.click();
 };
 render();
 
@@ -1381,7 +1246,8 @@ else if (!Object.keys(state.words).length && progressStore.candidates().length)
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {
-  if (!document.hidden && !round && !modal.open && page !== 1) render();
+  if (!document.hidden && !round && !game && !modal.open && page !== 1)
+    render();
 }
 document.addEventListener("visibilitychange", refreshPlan);
 window.addEventListener("pageshow", refreshPlan);

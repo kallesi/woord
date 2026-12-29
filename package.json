@@ -2,24 +2,34 @@
   "name": "woord",
   "version": "1.0.0",
   "description": "",
-  "main": "index.js",
   "scripts": {
     "test": "node backup.test.js && node forecast.test.js && node memory.test.js && node review.test.js && node progress.test.js && node test.js && node update.test.js",
     "dev": "vite",
-    "build": "vite build",
-    "preview": "vite preview"
+    "build": "npm run check && vite build",
+    "preview": "vite preview",
+    "check": "tsc --noEmit",
+    "build:native": "npm run check && vite build --mode native"
   },
   "keywords": [],
   "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
+    "@capacitor/android": "^9.2.1",
+    "@capacitor/core": "^9.2.1",
+    "@capacitor/ios": "^9.2.1",
     "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
+    "lit": "^3.3.3",
     "lucide": "^1.96.0",
     "playwright": "^1.66.1",
     "sharp": "^0.35.6",
     "vite": "^8.4.6",
     "vite-plugin-pwa": "^2.0.0"
+  },
+  "devDependencies": {
+    "@capacitor/cli": "^9.2.1",
+    "prettier": "^3.10.3",
+    "typescript": "^7.1.2"
   }
 }

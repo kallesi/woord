@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { recordAttempt } from "./review.js";
-import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
-import { milestone } from "./forecast.js";
+import { recordAttempt } from "./review.ts";
+import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
+import { milestone } from "./forecast.ts";
 const day = 86400000,
   now = 100 * day;
 const state = emptyProgress();

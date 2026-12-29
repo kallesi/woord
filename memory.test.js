@@ -1,4 +1,4 @@
-import { observe, priority, reviewOrder, validModel } from "./memory.js";
+import { observe, priority, reviewOrder, validModel } from "./memory.ts";
 import assert from "node:assert/strict";
 const now = Date.now(),
   state = {};

@@ -1,8 +1,9 @@
+import type { Deck, Model, Progress, Word } from "./model.ts";
 // Online logistic regression. The intercept starts at 75% recall and the
 // feature coefficients start at zero. Never train on immediate corrections.
 const DAY = 86400000;
 export const threshold = 20;
-export function validModel(m) {
+export function validModel(m: Model) {
   return (
     Number.isSafeInteger(m?.n) &&
     m.n >= 0 &&
@@ -11,22 +12,28 @@ export function validModel(m) {
     m.weights.every((w) => Number.isFinite(w) && Math.abs(w) <= 5)
   );
 }
-function features(w, word, now) {
+function features(w: Word, word: string, now: number) {
   return [
     1,
-    Math.min(3, Math.log1p(Math.max(0, now - w.last) / DAY) / 2),
+    Math.min(3, Math.log1p(Math.max(0, now - w.last!) / DAY) / 2),
     w.level / 7,
     (w.count - w.right) / (w.count + 1),
     Math.min(1, word.length / 12),
     w.level === 0 ? 1 : 0,
   ];
 }
-function predict(m, x) {
+function predict(m: Model, x: number[]) {
   const z = x.reduce((sum, v, j) => sum + m.weights[j] * v, 0);
   return 1 / (1 + Math.exp(-z));
 }
-export function observe(state, w, word, ok, now) {
-  if (w.last && now - w.last >= 600000) {
+export function observe(
+  state: Progress,
+  w: Word,
+  word: string,
+  ok: boolean,
+  now: number,
+) {
+  if (w.last && now - w.last! >= 600000) {
     const m = (state.model ??= { n: 0, weights: [Math.log(3), 0, 0, 0, 0, 0] });
     const x = features(w, word, now);
     const error = Number(ok) - predict(m, x);
@@ -40,11 +47,21 @@ export function observe(state, w, word, ok, now) {
   }
   w.last = now;
 }
-export function priority(m, w, word, now) {
-  if (!w.last || !(m?.n >= threshold)) return 0;
+export function priority(
+  m: Model | undefined,
+  w: Word,
+  word: string,
+  now: number,
+) {
+  if (!w.last || !m || m.n < threshold) return 0;
   return 1 - predict(m, features(w, word, now));
 }
-export function reviewOrder(state, deck, list, now = Date.now()) {
+export function reviewOrder(
+  state: Progress,
+  deck: Deck,
+  list: number[],
+  now = Date.now(),
+) {
   const m = state.model;
   const scores = new Map(
     list.map((i) => {
@@ -53,5 +70,5 @@ export function reviewOrder(state, deck, list, now = Date.now()) {
       return [i, priority(m, w, deck[i][0], now) + (now - w.due) / (7 * DAY)];
     }),
   );
-  return [...list].sort((a, b) => scores.get(b) - scores.get(a));
+  return [...list].sort((a, b) => scores.get(b)! - scores.get(a)!);
 }

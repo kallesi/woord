@@ -1,6 +1,6 @@
 // The first few lessons change the illustration quickly. The bar is linear.
 const buds = [1, 10, 25, 50, 100, 250, 500, 1000, 1500, 2000];
-const stems = [
+const stems: [number, number, number, string][] = [
   [70, 48, 0, "#ff5949"],
   [41, 58, -18, "#ffac24"],
   [99, 57, 18, "#ed6698"],
@@ -12,7 +12,7 @@ const stems = [
   [103, 28, 18, "#ff7953"],
   [70, 16, 0, "#ffc33d"],
 ];
-function bouquet(count) {
+function bouquet(count: number) {
   const plants = stems.map(([x, y, a, color], i) =>
     count < buds[i]
       ? ""
@@ -34,9 +34,9 @@ function bouquet(count) {
  <path d="M64 122Q70 130 76 122" stroke="#112d45" stroke-width="3" stroke-linecap="round" fill="none"/>
  <path d="M47 125h5M88 125h5" stroke="#ffafa3" stroke-width="4" stroke-linecap="round"/></svg>`;
 }
-export function garden(studied, mastered) {
+export function garden(studied: number, mastered: number) {
   const next = buds.find((n) => n > studied);
-  const fmt = (n) => n.toLocaleString("en-US");
+  const fmt = (n: number) => n.toLocaleString("en-US");
   return `<button class="garden" data-a="garden">
  ${bouquet(studied)}
  <span class="garden-copy"><span class="garden-title">Your vocabulary</span>

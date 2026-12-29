@@ -1,12 +1,13 @@
-import { validModel } from "./memory.js";
-import { plans } from "./forecast.js";
-export const emptyProgress = () => ({
+import type { Deck, Progress } from "./model.ts";
+import { validModel } from "./memory.ts";
+import { plans } from "./forecast.ts";
+export const emptyProgress = (): Progress => ({
   words: {},
   stars: [],
   days: {},
 });
-export function validate(s, size) {
-  const valid = (i) => Number.isInteger(i) && i >= 0 && i < size;
+export function validate(s: Progress, size: number): Progress {
+  const valid = (i: number) => Number.isInteger(i) && i >= 0 && i < size;
   if (
     [s.days, s.words].some(
       (x) => !x || typeof x !== "object" || Array.isArray(x),
@@ -53,7 +54,7 @@ export function validate(s, size) {
   const { plan, words, stars, days, known, model, deviceVoice } = s;
   return { plan, words, stars, days, known, model, deviceVoice };
 }
-export function makeBackup(state, size, deck) {
+export function makeBackup(state: Progress, size: number, deck?: Deck) {
   return JSON.stringify(
     {
       app: "Woord",
@@ -80,7 +81,7 @@ export function makeBackup(state, size, deck) {
     2,
   );
 }
-export function parseBackup(text, size) {
+export function parseBackup(text: string, size: number) {
   const b = JSON.parse(text);
   if (
     b.app !== "Woord" ||

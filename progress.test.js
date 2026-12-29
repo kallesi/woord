@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
-import { openProgress } from "./progress.js";
-import { makeBackup, emptyProgress } from "./backup.js";
-import { milestone } from "./forecast.js";
+import { openProgress } from "./progress.ts";
+import { makeBackup, emptyProgress } from "./backup.ts";
+import { milestone } from "./forecast.ts";
 function storage() {
   const m = new Map();
   return {
