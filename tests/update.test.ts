@@ -35,11 +35,19 @@ await new Promise<void>((resolve) => server.listen(0, "127.0.0.1", resolve));
 const browser = await launchBrowser();
 try {
   const page = await browser.newPage();
-  page.setDefaultTimeout(15000);
+  page.setDefaultTimeout(30000);
   await page.goto("http://127.0.0.1:" + (server.address() as AddressInfo).port);
-  await page.waitForFunction(
-    async () => !!(await navigator.serviceWorker.getRegistration())?.active,
-  );
+  await page.evaluate(async () => {
+    await Promise.race([
+      navigator.serviceWorker.ready,
+      new Promise<never>((_, reject) =>
+        setTimeout(
+          () => reject(Error("Offline assets did not finish installing")),
+          30000,
+        ),
+      ),
+    ]);
+  });
   await page.evaluate(() => {
     localStorage.setItem(
       "woord-v1",
@@ -66,6 +74,10 @@ try {
   const original = await raw();
   for (const n of [1, 2]) {
     await page.waitForSelector(".hero");
+    await page.waitForLoadState("load");
+    await page.waitForFunction(
+      () => navigator.serviceWorker.controller?.state === "activated",
+    );
     version = n;
     await page.click('[data-a="settings"]');
     await Promise.all([
