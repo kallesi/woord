@@ -227,16 +227,28 @@ function forecastCard(p) {
       : "All words set aside";
   const timing =
     f.days === 0 ? "Today" : f.days === 1 ? "Tomorrow" : f.days + " days left";
-  const progress = f.active
-    ? Math.round((p.mastered / f.active) * 1000) / 10
-    : 0;
+  const progress = f.active ? (100 * p.mastered) / f.active : 0;
+  const percent = progress > 0 && progress < 1 ? "&lt;1" : Math.floor(progress);
+  const count =
+    p.mastered.toLocaleString("en-US") +
+    " / " +
+    f.active.toLocaleString("en-US");
+  const label = f.estimated ? "Estimated mastery" : "Study plan";
   return btn(
     "forecast",
-    `<div class="forecast-copy"><span>${f.estimated ? "Estimated mastery" : "Study plan"}</span><strong>${title}</strong>
- <small>${duration(p.months)} · ${f.estimated ? timing + " · " : ""}${p.mastered.toLocaleString("en-US")} of ${f.active.toLocaleString("en-US")} mastered</small>
- <span class="mastery-line"><span style="width:${progress}%"></span></span>
- <small>Today · ${p.quota ? p.completed + "/" + p.quota + " new" : "Reviews only"}${p.extra ? " (+" + p.extra + ")" : ""} · ${p.reviews.length} review${p.reviews.length === 1 ? "" : "s"} left</small></div>${icon("chevron-right")}`,
+    `
+ <span class="forecast-copy">
+ <span class="forecast-head"><span>${label}</span>${f.estimated ? `<span class="countdown">${icon("clock")}${timing}</span>` : ""}</span>
+ <strong>${title}</strong>
+ ${
+   f.active
+     ? `<span class="mastery-line" aria-hidden="true"><span style="width:${progress}%"></span></span>
+ <span class="mastery-numbers"><span>${count} mastered</span><b>${percent}%</b></span>`
+     : ""
+ }
+ </span>${icon("chevron-right")}`,
     "forecast-card",
+    `${label} · ${title} · ${duration(p.months)} · ${count} mastered. Open timeline`,
   );
 }
 function goal(p = plan()) {

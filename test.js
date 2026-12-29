@@ -92,7 +92,12 @@ assert.equal(await theme(), "dark");
 await click("p1");
 await p.screenshot({ path: "/tmp/wordsdark.png" });
 await click("p0");
-assert.match(await p.innerText(".forecast-card"), /6 months/);
+assert.match(await p.getAttribute(".forecast-card", "aria-label"), /6 months/);
+assert.match(await p.innerText(".mastery-numbers"), /0 \/ 2,000 mastered/);
+assert.equal(
+  await p.locator(".mastery-line span").evaluate((el) => el.style.width),
+  "0%",
+);
 const initialDate = await p.innerText(".forecast-card strong");
 await click("forecast");
 assert.equal(await p.innerText(".forecast-summary h3"), initialDate);
