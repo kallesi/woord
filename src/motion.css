@@ -129,26 +129,15 @@
     }
   }
 }
-@media (max-width: 760px) {
-  .sheet-title {
-    margin-inline: -18px;
-    padding-inline: 18px;
-  }
-  .sheet-title::before {
-    width: 48px;
-    left: calc(50% - 24px);
-  }
-}
 @media (max-width: 760px) and (prefers-reduced-motion: no-preference) {
-  html,
-  body {
+  html:not(:has(dialog[open])),
+  body:not(:has(dialog[open])) {
     overscroll-behavior-y: contain;
   }
   main {
     transition: translate 360ms cubic-bezier(0.2, 0.82, 0.26, 1.14);
   }
-  main.stretching,
-  dialog.stretching {
+  main.stretching {
     transition: none;
   }
 }

@@ -341,7 +341,7 @@ dialog {
 dialog::backdrop {
   background: #11263d66;
 }
-dialog > button {
+.sheet-body > button {
   width: 100%;
   justify-content: space-between;
   border-top: 1px solid var(--line);
@@ -695,8 +695,6 @@ input {
 }
 .details {
   font-size: 15px;
-  max-height: 46dvh;
-  overflow: auto;
 }
 .details .entry {
   gap: 12px;
@@ -710,7 +708,7 @@ select {
   border: 1px solid #d5dadf;
   border-radius: 12px;
 }
-dialog > .primary {
+.sheet-body > .primary {
   border-radius: 14px;
   justify-content: center;
   margin: 15px 0 0;
@@ -767,6 +765,7 @@ dialog > .primary {
 }
 html:has(dialog[open]) {
   overflow: hidden;
+  overscroll-behavior: none;
 }
 dialog {
   background: #f4f5f8;
@@ -782,29 +781,38 @@ dialog {
   min-height: 40px;
 }
 .settings-group {
-  background: white;
-  border-radius: 16px;
-  padding: 0 15px;
+  overflow: hidden;
 }
 .settings-group button {
   display: flex;
   width: 100%;
-  justify-content: space-between;
-  padding: 14px 0;
-  border-radius: 0;
+  justify-content: flex-start;
   text-align: left;
-  font-weight: 700;
+  min-height: clamp(44px, 5.75dvh, 50px);
+  padding: 9px 14px;
+  position: relative;
+  gap: 11px;
 }
-.settings-group button + button {
-  border-top: 1px solid #e6e8ed;
+.settings-group button + button::before {
+  content: "";
+  position: absolute;
+  inset: 0 0 auto 44px;
+  height: 1px;
+  background: var(--line);
+}
+.settings-group button span {
+  flex: 1;
 }
 .settings-group svg {
-  width: 20px;
-  color: #2876bf;
+  width: 19px;
+  height: 19px;
 }
 .settings-group small {
-  padding: 0 0 10px;
   margin: 0;
+  color: var(--muted);
+  font-size: 14px;
+  margin-left: auto;
+  white-space: nowrap;
 }
 dialog h4 {
   margin: 18px 0 7px 12px;
@@ -882,16 +890,46 @@ button:active {
   dialog {
     width: 100%;
     max-width: 100%;
-    max-height: 92dvh;
-    margin: auto 0 0;
+    position: fixed;
+    inset: auto 0 0;
+    height: auto;
+    max-height: calc(100dvh - max(14px, env(safe-area-inset-top)) - 10px);
+    margin: 0;
     border-radius: 26px 26px 0 0;
-    padding: 0 18px calc(22px + env(safe-area-inset-bottom));
-    overscroll-behavior: contain;
+    padding: 0;
+    overflow: clip;
+    overscroll-behavior: none;
+  }
+  dialog[open] {
+    display: flex;
+    flex-direction: column;
+  }
+  .sheet-body {
+    flex: 0 1 auto;
+    min-height: 0;
+    overflow-x: hidden;
+    overflow-y: auto;
+    overscroll-behavior: none;
+    scrollbar-width: none;
+    padding: 0 18px max(18px, calc(env(safe-area-inset-bottom) + 10px));
+  }
+  .sheet-body::-webkit-scrollbar {
+    display: none;
+  }
+  .sheet-body > :first-child {
+    margin-top: 0;
+  }
+  .sheet-body > :last-child {
+    margin-bottom: 0;
+  }
+  dialog::backdrop {
+    touch-action: none;
+    overscroll-behavior: none;
   }
   .sheet-title {
-    position: sticky;
-    top: 0;
-    padding: 26px 0 12px;
+    position: relative;
+    flex: none;
+    padding: 22px 18px 12px;
     z-index: 1;
     background: #f4f5f8;
     touch-action: none;
@@ -901,8 +939,8 @@ button:active {
     content: "";
     position: absolute;
     top: 9px;
-    left: calc(50% - 19px);
-    width: 38px;
+    left: calc(50% - 22px);
+    width: 44px;
     height: 5px;
     border-radius: 4px;
     background: #c1c6d0;
@@ -910,7 +948,7 @@ button:active {
   .sheet-title h3 {
     font-size: 23px;
   }
-  dialog > button:not(.primary) {
+  .sheet-body > button:not(.primary) {
     min-height: 52px;
   }
   .bank-search {
@@ -1259,9 +1297,6 @@ dialog .plan.chosen {
 }
 [data-theme="dark"] .week .done {
   background: #218968;
-}
-[data-theme="dark"] .settings-group button + button {
-  border-color: var(--line);
 }
 [data-theme="dark"] :is(.settings-group svg, a) {
   color: #94caff;

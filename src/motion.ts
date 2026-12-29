@@ -68,6 +68,21 @@ function release(
   )
     sheet.close();
 }
+// Keep the bottom edge anchored while the new content sets the natural height.
+let resize: Animation | undefined;
+export function changeSheet(sheet: HTMLDialogElement, change: () => void) {
+  const animate = sheet.open && mobile.matches && !reduced.matches;
+  const before = animate ? sheet.getBoundingClientRect().height : 0;
+  resize?.cancel();
+  change();
+  if (!animate) return;
+  const after = sheet.getBoundingClientRect().height;
+  if (Math.abs(after - before) < 2) return;
+  resize = sheet.animate(
+    [{ height: before + "px" }, { height: after + "px" }],
+    { duration: 230, easing: "cubic-bezier(.22,.8,.24,1)" },
+  );
+}
 export function draggableSheet(sheet: HTMLDialogElement) {
   let drag: (Pull & { id: number }) | undefined;
   function reset() {
@@ -103,7 +118,23 @@ export function draggableSheet(sheet: HTMLDialogElement) {
   sheet.addEventListener("lostpointercapture", (e) => {
     if (drag?.id === e.pointerId) reset();
   });
-  sheet.addEventListener("close", reset);
+  sheet.addEventListener("close", () => {
+    resize?.cancel();
+    reset();
+  });
+  sheet.addEventListener("click", (event) => {
+    const details = (event.target as Element).closest("summary")?.parentElement;
+    if (
+      !(details instanceof HTMLDetailsElement) ||
+      !mobile.matches ||
+      reduced.matches
+    )
+      return;
+    event.preventDefault();
+    changeSheet(sheet, () => {
+      details.open = !details.open;
+    });
+  });
 
   // Observe only gestures starting at a scroll boundary. Leave momentum scrolling
   // and horizontal swipes to the browser, including the word bank filters.
@@ -126,15 +157,21 @@ export function draggableSheet(sheet: HTMLDialogElement) {
           : !main.contains(target)
       )
         return;
-      const scroller = panel ? sheet : document.documentElement;
+      const scroller = panel
+        ? sheet.querySelector<HTMLElement>(".sheet-body")!
+        : document.documentElement;
       const top = scroller.scrollTop <= 0;
       const bottom =
         scroller.scrollTop + scroller.clientHeight >= scroller.scrollHeight - 1;
-      if (!top && !bottom) return;
+      if (panel ? !top : !top && !bottom) return;
       const first = e.touches[0];
-      const pull = begin(first.clientY, e.timeStamp, scroller.clientHeight);
+      const pull = begin(
+        first.clientY,
+        e.timeStamp,
+        panel ? sheet.offsetHeight : scroller.clientHeight,
+      );
       let mode: "sheet" | "bounce" | undefined;
-      const content = panel ? sheet : main;
+
       function move(event: TouchEvent) {
         if (
           event.touches.length !== 1 ||
@@ -148,10 +185,10 @@ export function draggableSheet(sheet: HTMLDialogElement) {
           if (Math.abs(dy) < 4) return;
           if (
             Math.abs(finger.clientX - first.clientX) > Math.abs(dy) ||
-            (dy > 0 ? !top : !bottom)
+            (dy > 0 ? !top : panel || !bottom)
           )
             return end();
-          mode = panel && dy > 0 ? "sheet" : "bounce";
+          mode = panel ? "sheet" : "bounce";
           if (mode === "bounce" && reduced.matches) return end();
         }
         event.preventDefault();
@@ -159,8 +196,8 @@ export function draggableSheet(sheet: HTMLDialogElement) {
           follow(sheet, pull, finger.clientY, event.timeStamp);
         else {
           const amount = 60 * Math.tanh(dy / 135);
-          content.classList.add("stretching");
-          content.style.translate = "0 " + amount + "px";
+          main.classList.add("stretching");
+          main.style.translate = "0 " + amount + "px";
         }
       }
       function end(event?: TouchEvent) {
@@ -177,8 +214,8 @@ export function draggableSheet(sheet: HTMLDialogElement) {
             );
           reset();
         } else if (mode === "bounce") {
-          content.classList.remove("stretching");
-          content.style.removeProperty("translate");
+          main.classList.remove("stretching");
+          main.style.removeProperty("translate");
         }
       }
       document.addEventListener("touchmove", move, { passive: false });

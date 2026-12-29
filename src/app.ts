@@ -52,7 +52,7 @@ import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
 import { tabNavigation } from "./tabs.ts";
-import { draggableSheet, reveal } from "./motion.ts";
+import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
 const $ = <K extends string>(s: K) =>
     document.querySelector<
@@ -258,7 +258,7 @@ function timeline() {
  </div>
  ${f.delay ? `<p>Your estimate is ${f.delay} day${f.delay === 1 ? "" : "s"} past the target. You can choose a fresh timeline without losing progress.</p>` : ""}
  <p>${p.remaining.toLocaleString("en-US")} words left to master. ${deck.length - f.active ? deck.length - f.active + " set aside by placement." : ""}</p>
- <details class="estimate-help"><summary>How the dates are calculated</summary>
+ <details class="estimate-help"><summary>How the dates are calculated ${icon("chevron-right")}</summary>
  <p>The estimate assumes you finish each day’s new words and answer scheduled reviews correctly when due. It uses each word’s current level and next review date.</p>
  <p>Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.</p>
  <p>A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.</p></details>
@@ -368,7 +368,6 @@ function band(b: number) {
         .join("") +
       "</div>",
   );
-  modal.scrollTop = 0;
 }
 function placement(b: number) {
   const pool = bandIds(b).filter((i) => category(i) < 2);
@@ -822,19 +821,20 @@ modal.addEventListener("click", (e) => {
     modal.close();
 });
 function popup(t: string, s: string) {
-  modal.setAttribute("aria-label", t);
-  modal.scrollTop = 0;
-  mount(
-    html`<div class="row sheet-title">
-        <h3 tabindex="-1" autofocus>${t}</h3>
-        <button data-a="close" aria-label="Close">${glyph("x")}</button>
-      </div>
-      ${fragment(s)}`,
-    modal,
-  );
-  modal.showModal();
-  modal.querySelector("h3")!.focus({ preventScroll: true });
-  modal.scrollTop = 0;
+  changeSheet(modal, () => {
+    modal.setAttribute("aria-label", t);
+    mount(
+      html`<div class="row sheet-title">
+          <h3 tabindex="-1" autofocus>${t}</h3>
+          <button data-a="close" aria-label="Close">${glyph("x")}</button>
+        </div>
+        <div class="sheet-body">${fragment(s)}</div>`,
+      modal,
+    );
+    if (!modal.open) modal.showModal();
+    modal.querySelector(".sheet-body")!.scrollTop = 0;
+    modal.querySelector("h3")!.focus({ preventScroll: true });
+  });
 }
 let installPrompt: InstallPrompt | null = null;
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -873,36 +873,52 @@ async function install() {
   );
 }
 function settings() {
+  const item = (
+    action: string,
+    label: string,
+    symbol: Parameters<typeof icon>[0],
+    value = "",
+  ) =>
+    btn(
+      action,
+      icon(symbol) +
+        "<span>" +
+        label +
+        "</span>" +
+        (value ? "<small>" + value + "</small>" : "") +
+        ([
+          "appearance",
+          "goal",
+          "voice",
+          "recovery",
+          "backupHelp",
+          "info",
+        ].includes(action)
+          ? icon("chevron-right")
+          : ""),
+    );
   popup(
     "Settings",
     '<section class="settings-group">' +
-      btn(
-        "appearance",
-        "Appearance · " + window.woordTheme.preference + icon("moon"),
-      ) +
-      btn(
-        "goal",
-        "Study intensity · " + duration(plan().months) + icon("target"),
-      ) +
-      btn(
+      item("appearance", "Appearance", "moon", window.woordTheme.preference) +
+      item("goal", "Study intensity", "target", duration(plan().months)) +
+      item(
         "voice",
-        "Pronunciation · " +
-          (state.deviceVoice && deviceVoice() ? "Device" : "Offline") +
-          icon("volume-2"),
+        "Pronunciation",
+        "volume-2",
+        state.deviceVoice && deviceVoice() ? "Device" : "Offline",
       ) +
-      (native ? "" : btn("update", "Update app" + icon("rotate-ccw"))) +
+      (native ? "" : item("update", "Update app", "rotate-ccw")) +
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
-      btn("shareFile", "Save a backup" + icon("download")) +
-      btn("import", "Restore a backup" + icon("upload")) +
-      btn("recovery", "Find missing progress" + icon("search")) +
-      btn("backupHelp", "How backups work" + icon("info")) +
+      item("shareFile", "Save a backup", "download") +
+      item("import", "Restore a backup", "upload") +
+      item("recovery", "Find missing progress", "search") +
+      item("backupHelp", "How backups work", "info") +
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
-      (installed()
-        ? ""
-        : btn("install", "Install Woord" + icon("smartphone"))) +
-      btn("info", "Research & method" + icon("info")) +
-      "</section><small>Progress saves automatically in Woord. Keep a backup in a folder you own. No Woord account is required.</small>",
+      (installed() ? "" : item("install", "Install Woord", "smartphone")) +
+      item("info", "Research & method", "book-open") +
+      "</section>",
   );
   modal.querySelector("input")!.onchange = restore;
 }
@@ -1207,7 +1223,7 @@ document.onclick = (e) => {
         "</b>" +
         hear(n) +
         "</div>" +
-        `<details class="estimate-help"><summary>Study effort · ${effortLabel(workload.weights[n])}</summary><p>Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.</p></details>` +
+        `<details class="estimate-help"><summary>Study effort · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.</p></details>` +
         example(n) +
         (family[n]
           ? "<h4>Related verb forms</h4>" +
