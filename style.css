@@ -1133,3 +1133,49 @@ button.badge {
     linear-gradient(90deg, #ffecd2, transparent 30%), url(/spain.svg),
     linear-gradient(#ffdaa9, #fff2ce);
 }
+.goal {
+  flex-wrap: wrap;
+  row-gap: 12px;
+}
+.timeline {
+  width: 100%;
+  border-radius: 14px;
+  background: #edf6ff;
+  text-align: left;
+  gap: 12px;
+  padding: 12px 15px;
+  color: #245587;
+}
+.timeline div {
+  flex: 1;
+}
+.timeline strong,
+.timeline span {
+  display: block;
+}
+.timeline span {
+  font-size: 14px;
+  font-weight: 650;
+  margin-top: 2px;
+}
+.timeline svg:last-child {
+  width: 18px;
+}
+.plan span {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.plan svg {
+  color: #159372;
+  width: 18px;
+}
+@media (max-width: 400px) {
+  .timeline {
+    gap: 7px;
+    padding: 10px;
+  }
+  .timeline span {
+    font-size: 13px;
+  }
+}

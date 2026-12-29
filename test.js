@@ -29,7 +29,10 @@ for (let width of [1280, 390]) {
   await p.evaluate(() => window.scrollTo(0, 320));
   assert.ok(await p.evaluate(() => window.scrollY > 0));
   assert.deepEqual(await bar.boundingBox(), before);
-  assert.notEqual(await bar.evaluate(el => getComputedStyle(el).backgroundColor), "rgba(0, 0, 0, 0)");
+  assert.notEqual(
+    await bar.evaluate((el) => getComputedStyle(el).backgroundColor),
+    "rgba(0, 0, 0, 0)",
+  );
   await p.screenshot({ path: "/tmp/scrolled-" + width + ".png" });
   await p.evaluate(() => window.scrollTo(0, 0));
 }
@@ -58,11 +61,18 @@ await p.fill("input", "water");
 await p.locator(".entry button:last-child").first().click();
 assert.equal((await state()).stars.length, 1);
 await click("settings");
+await click("backupHelp");
+await p.getByText("On this device", { exact: true }).waitFor();
+await p.locator("dialog [data-a=settings]").click();
 let dl = p.waitForEvent("download");
 await click("export");
 let file = await (await dl).path();
 await click("close");
 await click("p0");
+await click("timeline");
+await p.locator("dialog [data-a=goal]").click();
+await click("set40");
+assert.match(await p.innerText(".timeline"), /Est. completion/);
 await click("goal");
 await click("set5");
 assert.equal((await state()).goal, 5);

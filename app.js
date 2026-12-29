@@ -1,3 +1,10 @@
+import {
+  forecast,
+  completion,
+  duration,
+  goals,
+  intervals,
+} from "./forecast.js";
 import { course, language } from "./course.js";
 import esDeck from "./spanish.json";
 import esExamples from "./spanish-examples.json";
@@ -145,8 +152,78 @@ function week() {
     "</div>"
   );
 }
+const estimate = (g = state.goal) => forecast(state, deck.length, today(), g);
 function goal() {
-  return `<section class="goal box">${target}<div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", today() + " / " + state.goal + " words " + icon("chevron-right"), "small")}</div>${meter(today() / state.goal)}</div>${week()}</section>`;
+  const f = estimate();
+  const projected = Number.isFinite(f.days);
+  const faster = f.remaining && !projected ? estimate(40) : null;
+  const subtitle = !f.remaining
+    ? "All active words have reached mastery"
+    : projected
+      ? "Est. completion · " + completion(f.days)
+      : Number.isFinite(faster.days)
+        ? "At 40 words/day · " + completion(faster.days)
+        : "Tap to compare daily goals";
+  return `<section class="goal box">${target}<div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", today() + " / " + state.goal + " words " + icon("chevron-right"), "small")}</div>${meter(today() / state.goal)}</div>${week()}
+  ${btn("timeline", icon("clock") + "<div><strong>" + (f.remaining ? "Deck mastery · " + duration(f.days) : "Deck complete") + "</strong><span>" + subtitle + "</span></div>" + icon("chevron-right"), "timeline")}
+  </section>`;
+}
+function timeline() {
+  const f = estimate();
+  const fast = !Number.isFinite(f.days) && f.remaining ? estimate(40) : null;
+  const milestone =
+    f.remaining > 100 && Number.isFinite(f.milestone)
+      ? "<p>Next 100 words mastered by <b>" +
+        completion(f.milestone) +
+        "</b> at your current goal.</p>"
+      : "";
+  const date = Number.isFinite(f.days)
+    ? "<p>Estimated completion <b>" +
+      completion(f.days) +
+      "</b> · " +
+      duration(f.days) +
+      "</p>"
+    : "<p>At this goal, the model doesn’t reach all 2,000 words within 10 years. Reviews of mastered words can fill the daily goal.</p>" +
+      (Number.isFinite(fast?.days)
+        ? "<p>At 40 words a day, estimated completion is <b>" +
+          completion(fast.days) +
+          "</b> · " +
+          duration(fast.days) +
+          ".</p>"
+        : "");
+  popup(
+    "Deck mastery",
+    `<p><b>${state.goal} words a day</b> · ${f.remaining.toLocaleString("en-US")} left</p>
+ ${f.remaining ? milestone + date : "<p>Every word has reached mastery or was skipped in placement. Keep reviewing to maintain recall.</p>"}
+ ${btn("goal", "Compare daily goals " + icon("arrow-right"), "primary")}
+ <h4>How the estimate works</h4>
+ <p>Mastery means getting a word right on five scheduled attempts in a row. This forecast counts the first time each word reaches that level and excludes placement skips. The map shows current mastery, which can drop after a miss.</p>
+ <p>We simulate daily study from your current progress, with reviews first. A miss restarts the sequence. We take the middle result of three simulations.</p>
+ <p>We assume 90% correct recall, the default target in <a href="https://docs.ankiweb.net/deck-options.html#desired-retention">Anki’s FSRS guidance</a>. This is a planning assumption. Actual accuracy and skipped days change the timeline. These dates estimate vocabulary practice, not conversational fluency.</p>`,
+  );
+}
+function compareGoals() {
+  popup(
+    "Daily goal",
+    '<p>Each word counts once a day, including reviews. Choose a goal to update your plan.</p><div class="row"><small>Words per day</small><small>Est. deck completion</small></div>' +
+      goals
+        .map((g) => {
+          const f = estimate(g);
+          return btn(
+            "set" + g,
+            "<span>" +
+              g +
+              " " +
+              (g === state.goal ? icon("check") : "") +
+              "</span><span>" +
+              (f.remaining ? completion(f.days) : "Complete") +
+              "</span>",
+            "plan",
+          );
+        })
+        .join("") +
+      btn("timeline", "How dates are estimated " + icon("info")),
+  );
 }
 function home() {
   let list = daily(),
@@ -455,16 +532,17 @@ function answer(ok) {
     $(".unsure")?.remove();
   } else if (!retry) {
     let w = rec(i) || { level: 0, count: 0, right: 0 };
+    if (w.level >= 5) w.reached = true;
     observe(state, w, deck[i][0], ok, Date.now());
     if (ok) {
       if (!rec(i) || due(i)) w.level = Math.min(7, w.level + 1);
+      if (w.level >= 5) w.reached = true;
       w.right++;
       r.score++;
     } else w.level = 0;
     w.count++;
     if (!ok || due(i) || !w.due)
-      w.due =
-        Date.now() + [10 / 1440, 1, 3, 7, 14, 30, 60, 120][w.level] * 86400000;
+      w.due = Date.now() + intervals[w.level] * 86400000;
     state.words[i] = w;
     let d = (state.days[day()] ??= []);
     if (!d.includes(i)) d.push(i);
@@ -549,6 +627,7 @@ function settings() {
       btn("goal", "Daily goal · " + state.goal + " words" + icon("target")) +
       btn("update", "Update app" + icon("rotate-ccw")) +
       '</section><h4>Backup & restore</h4><section class="settings-group">' +
+      btn("backupHelp", "How backups work" + icon("info")) +
       btn("snapshot", "Back up on this device" + icon("download")) +
       (saved
         ? btn("rollback", "Restore device backup" + icon("rotate-ccw")) +
@@ -590,13 +669,14 @@ async function restore(e) {
       (s.model !== undefined && !validModel(s.model)) ||
       (s.known !== undefined &&
         (!Array.isArray(s.known) || !s.known.every(valid))) ||
-      ![5, 10, 15, 20, 30].includes(s.goal) ||
+      !goals.includes(s.goal) ||
       !s.stars.every(valid) ||
       !Object.entries(s.words).every(
         ([i, w]) =>
           valid(+i) &&
           String(+i) === i &&
           Number.isFinite(w.due) &&
+          (w.reached === undefined || typeof w.reached === "boolean") &&
           (w.last === undefined || Number.isFinite(w.last)) &&
           w.count >= 0 &&
           w.right >= 0 &&
@@ -800,19 +880,19 @@ document.onclick = (e) => {
     }
   }
   if (a === "rollback") return restore();
-  if (a === "goal")
+
+  if (a === "backupHelp")
     popup(
-      "Daily goal",
-      "<p>Count each word once per day, including reviews.</p>" +
-        [5, 10, 15, 20, 30]
-          .map((v) =>
-            btn(
-              "set" + v,
-              v + " words" + (v === state.goal ? icon("check") : ""),
-            ),
-          )
-          .join(""),
+      "How backups work",
+      `<p>Backups save only the current course (${language}). They include your daily goal, practice history, review schedule, bookmarks, placement results and smart review model.</p>
+ <h4>On this device</h4><p>Tap <b>Back up on this device</b> to save one snapshot. The next backup replaces it after confirmation. Tap <b>Restore device backup</b> to roll back to the date shown. Removing the app or clearing site data can erase both copies.</p>
+ <h4>In Files or iCloud Drive</h4><p>Tap <b>Save JSON to Files</b>. On iPhone, choose Save to Files if prompted or check Downloads. Keep the file in iCloud Drive to transfer it to another phone. Repeat for each course.</p>
+ <p>To restore, select the same language, tap <b>Restore from JSON</b>, choose the file and confirm. This replaces current progress for that course. Export a fresh copy first if you want to keep both versions.</p>
+ <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
+        btn("settings", "Back to Settings", "primary"),
     );
+  if (a === "timeline") timeline();
+  if (a === "goal") compareGoals();
   if (/^set\d/.test(a)) {
     state.goal = n;
     save();
