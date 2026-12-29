@@ -97,9 +97,9 @@ await click("match");
 assert.equal(await p.innerText("#score"), "0 / 4");
 await click("exit");
 assert.deepEqual(await state(), beforeGame);
-assert.match(await p.innerText(".journey"), /0 \/ 2,000/);
-await click("route");
-assert.match(await p.innerText("dialog"), /Delft/);
+assert.match(await p.innerText(".garden"), /0 \/ 2,000/);
+await click("garden");
+assert.match(await p.innerText("dialog"), /tulips grow/);
 await click("close");
 await click("guide");
 assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
@@ -191,9 +191,23 @@ await click("goal");
 await click("timeline");
 await p.locator("dialog [data-a=goal]").click();
 await click("set36");
+assert.match(await p.innerText(".goal"), /2 \/ 2 new/);
+assert.match(await p.innerText(".today-detail"), /8 extra new/);
+assert.match(await p.innerText(".garden"), /10 \/ 2,000/);
+assert.equal(
+  await p.locator(".goal .meter div").evaluate((el) => el.style.width),
+  "100%",
+);
 assert.match(await p.innerText(".timeline"), /Target/);
 await click("goal");
 await click("set3");
+const goalNow = await p.innerText(".goal");
+assert.match(goalNow, /10 \/ 3\d new/);
+assert.match(await p.innerText(".garden"), /10 \/ 2,000/);
+await click("p2");
+assert.equal(await p.innerText(".goal"), goalNow);
+assert.match(await p.innerText(".garden"), /10 \/ 2,000/);
+await click("p0");
 assert.equal((await state()).plan.months, 3);
 await click("settings");
 p.on("dialog", (d) => d.accept());
@@ -298,6 +312,8 @@ await p.fill("input", deck[reviewId][0]);
 await click("submit");
 assert.equal((await state()).words[reviewId].level, 2);
 await click("exit");
+assert.match(await p.innerText(".today-detail"), /1 reviewed/);
+assert.match(await p.innerText(".goal"), /0 \/ \d+ new/);
 await click("guide");
 await click("topic1");
 assert.match(await p.innerText(".prompt"), /Mag ik wat water/);
@@ -388,8 +404,8 @@ assert.deepEqual(
   await mobile.evaluate(() => JSON.parse(localStorage["woord-v1"])),
   exported.courses.nl,
 );
-assert.match(await mobile.innerText(".journey"), /10 \/ 2,000/);
-await mobile.locator(".journey").screenshot({ path: "/tmp/ride.png" });
+assert.match(await mobile.innerText(".garden"), /10 \/ 2,000/);
+await mobile.locator(".garden").screenshot({ path: "/tmp/garden.png" });
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

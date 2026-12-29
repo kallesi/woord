@@ -22,7 +22,7 @@ import {
 } from "./course.js";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.js";
 import { recordAttempt } from "./review.js";
-import { journey, itinerary } from "./journey.js";
+import { garden } from "./garden.js";
 import { research } from "./research.js";
 import { reviewOrder, threshold } from "./memory.js";
 import { deviceVoice, preload, play, stop } from "./playback.js";
@@ -186,7 +186,6 @@ const streak = () => {
   while (state.days[day(-start - n)]) n++;
   return n;
 };
-const today = () => state.days[day()]?.length || 0;
 function daily(p = plan()) {
   const reviews = reviewOrder(state, deck, p.reviews);
   const fresh = order.filter((i) => !retired(i) && !rec(i));
@@ -216,7 +215,14 @@ function goal(p = plan()) {
       ? "Adjust your target"
       : "Target · " + formatDate(p.end)
     : "Deck complete";
-  return `<section class="goal box"><div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", (p.total ? today() + " / " + p.total + " words" : "All caught up") + icon("chevron-right"), "small")}</div>${meter(p.total ? today() / p.total : 1)}</div>${week()}
+  const reviewText =
+    p.reviewed + p.reviews.length
+      ? `${p.reviewed} reviewed · ${p.reviews.length} left`
+      : "No reviews due";
+  return `<section class="goal box"><div class="grow">
+ <div class="row"><h3>Daily goal</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + " new" : "No new words left") + icon("chevron-right"), "small")}</div>
+ ${p.quota ? meter(p.completed / p.quota) : ""}
+ <div class="today-detail">${p.extra ? "+" + p.extra + " extra new · " : ""}${reviewText}</div></div>${week()}
  ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>" + label + "</span></div>" + icon("chevron-right"), "timeline")}
  </section>`;
 }
@@ -242,7 +248,7 @@ function timeline() {
   popup(
     "Your study plan",
     `<p><b>${p.remaining.toLocaleString()} words left</b> to reach mastery for the first time. Placement skips are excluded.</p>
- <p>Today you have ${p.fresh} new words and ${p.reviews.length} reviews left. Lessons cover up to 10 words at a time.</p>
+ <p>Today you have ${p.fresh} new words and ${p.reviews.length} reviews left. A first attempt adds one word to both your daily and overall totals. Reviews build recall without adding the word twice. Lessons cover up to 10 words at a time.</p>
  <p>We spread new words across your plan and reserve the last 25 days for reviews. Five successful scheduled answers earn mastery. Correct guesses hold your level. Reviews come after 1, 3, 7 and 14 days, then continue at longer intervals.</p>
  <p>Dates are targets. Missed answers and days off can delay mastery. The daily pace adjusts up to 60 new words. You can start a fresh timeline without losing progress.</p>
  ${btn("goal", "Compare plans", "primary")}`,
@@ -269,15 +275,9 @@ function badges() {
     `<h4>${label} · ${track.count} / 2,000</h4><div class="badges">${milestones.map((n) => '<div class="' + (n <= track.count ? "earned" : n === track.next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`;
   popup(
     "Word milestones",
-    `<p>Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.</p>
+    `<p>Your tulips grow as you study new words. Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.</p>
  <p><b>${recalled.recalls.toLocaleString()} successful recalls</b> including repeat practice. Immediate retries, matches and placement skips earn no credit.</p>
  ${grid("New words studied", recalled.studied)}${grid("Words recalled", recalled)}`,
-  );
-}
-function routeCard() {
-  return journey(
-    Object.keys(state.words).length,
-    ids.filter((i) => category(i) === 2).length,
   );
 }
 function home() {
@@ -289,12 +289,12 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Explore Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goed zo!" : today() ? "Welkom!" : "Hallo!"}</h1>
- <div class="meta">${today() >= p.total ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? [list.length - n ? list.length - n + " new word" + (list.length - n === 1 ? "" : "s") : "", n ? n + " review" + (n === 1 ? "" : "s") : ""].filter(Boolean).join(" · ") : ""}</div>
- ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
+  return `<div class="dateline"><span>${date}</span>${btn("info", "Research " + icon("arrow-up-right"), "small")}</div><section class="hero"><button class="badge" data-a="guide" aria-label="Explore Dutch starter lessons">Dutch · 2,000 words ${icon("chevron-right")}</button><h1>${!p.pending ? "Goed zo!" : p.learned || p.reviewed ? "Welkom!" : "Hallo!"}</h1>
+ <div class="meta">${!p.pending ? "Daily goal reached" : n ? "Time to review" : list.length ? topic[list[0]] || "Today’s Dutch" : "All caught up"} </div><div class="lesson-count">${list.length ? [list.length - n ? list.length - n + " new word" + (list.length - n === 1 ? "" : "s") : "", n ? n + " review" + (n === 1 ? "" : "s") : ""].filter(Boolean).join(" · ") : ""}</div>
+ ${btn("daily", (list.length ? (!p.pending ? "Extra lesson" : p.learned || p.reviewed ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
  <div class="play-title"><h2>Quick practice</h2>${btn("placement", "Placement test " + icon("chevron-right"), "small")}</div>
  <section class="modes">${["Match", ...modes].map((m, i) => btn(i === 0 ? "match" : "mode" + (i - 1), icon(["layers", "book-open", "headphones", "keyboard"][i]) + "<div><h3>" + m + "</h3><span>" + ["Pair four words", "Recall meanings", "Train your ear", "Spell in Dutch"][i] + "</span></div>")).join("")}</section>
- ${routeCard()}<div class="record">${goal(p)}${tracker()}</div>
+ ${garden(p.studied, p.mastered)}<div class="record">${goal(p)}${tracker()}</div>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
@@ -407,9 +407,10 @@ function retention() {
  ${checks.length ? btn("checks", "See checked words " + icon("arrow-right"), "small") : ""}</section>`;
 }
 function progress() {
+  const p = plan();
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${routeCard()}${tracker()}${goal()}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${garden(p.studied, p.mastered)}${tracker()}${goal(p)}${stats()}${retention()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -496,7 +497,9 @@ function results() {
         : "<p>No words here yet.</p>");
   icons();
 }
+let renderedDay;
 function render() {
+  renderedDay = day();
   head.innerHTML = `<div class="wrap">${btn("p0", '<img src="./logo.svg" alt="">Woord', "logo")}<nav>${["Learn", "Word bank", "Progress"].map((t, i) => btn("p" + i, icon(["house", "book-open", "chart-no-axes-column"][i]) + t, page === i ? "active" : "")).join("")}</nav><aside>${btn("p2", streak() ? streak() + (streak() === 1 ? " day" : " days") : "Study record", "fire", "Day streak: " + streak())}${btn("settings", icon("settings"), "", "Settings")}</aside></div>`;
   main.innerHTML = [home, bank, progress][page]();
   $("nav .active")?.setAttribute("aria-current", "page");
@@ -690,7 +693,7 @@ function next() {
       awards.push(earned.studied.last + " words studied");
     if (earned.last > r.badge.last)
       awards.push(earned.last + " words recalled");
-    const pending = plan().total - today();
+    const { pending } = plan();
     const followup =
       r.mode === "Daily lesson" && pending > 0
         ? btn(
@@ -1275,12 +1278,7 @@ document.onclick = (e) => {
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
-  if (a === "route")
-    popup(
-      "Road to Amsterdam",
-      itinerary(Object.keys(state.words).length) +
-        btn("milestones", "Word milestones " + icon("arrow-right"), "primary"),
-    );
+  if (a === "garden") return badges();
   if (a === "milestones") badges();
   if (a === "timeline") timeline();
   if (a === "goal") compareGoals();
@@ -1301,3 +1299,13 @@ render();
 if (blocked) warn(blocked);
 else if (!Object.keys(state.words).length && progressStore.candidates().length)
   recovery();
+
+// An installed PWA may resume on another day without a reload.
+function refreshPlan() {
+  if (!document.hidden && !round && !modal.open && page !== 1) render();
+}
+document.addEventListener("visibilitychange", refreshPlan);
+window.addEventListener("pageshow", refreshPlan);
+setInterval(() => {
+  if (renderedDay !== day()) refreshPlan();
+}, 60000);

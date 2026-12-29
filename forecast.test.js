@@ -23,3 +23,27 @@ assert.equal(milestone(state).count, 1);
 for (let i = 0; i < 10; i++) state.words[i] = { right: 1 };
 assert.equal(milestone(state).last, 10);
 assert.equal(milestone(state).next, 25);
+const practice = {
+  days: { [day]: [0, 1, 2, 3, 4, 4] },
+  words: {
+    0: { first: day, due: now.getTime() + 1 },
+    1: { first: day, due: now.getTime() + 1 },
+    2: { first: day, due: now.getTime() + 1 },
+    3: { first: "2025-12-01", level: 5, due: now.getTime() + 1 },
+    4: { first: "2025-12-01", due: now.getTime() + 1 },
+    5: { first: "2025-12-01", due: now.getTime() - 1 },
+  },
+};
+const slow = pace(practice, 2000, day, 36, now);
+assert.equal(slow.studied, 6);
+assert.equal(slow.mastered, 1);
+assert.equal(slow.learned, 3);
+assert.equal(slow.reviewed, 2);
+assert.equal(slow.completed, 2);
+assert.equal(slow.extra, 1);
+assert.equal(slow.pending, 1);
+const faster = pace(practice, 2000, day, 2, now);
+assert.equal(faster.studied, slow.studied);
+assert.equal(faster.completed, 3);
+assert.equal(faster.extra, 0);
+assert.equal(faster.pending, faster.quota - 3 + 1);

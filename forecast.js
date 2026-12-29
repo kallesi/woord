@@ -46,19 +46,30 @@ export function pace(
   let unseen = 0,
     remaining = 0,
     learned = 0;
+  let studied = 0,
+    mastered = 0,
+    reviewed = 0;
   const reviews = [];
   for (let i = 0; i < size; i++) {
-    if (skip.has(i)) continue;
     const w = state.words[i];
+    // Historical first attempts still count if a word was later set aside.
+    if (w) {
+      studied++;
+      if (w.first === day) learned++;
+      else if (answered.has(i)) reviewed++;
+    }
+    if (skip.has(i)) continue;
+    if (w?.level >= 5) mastered++;
     if (!w?.reached && !(w?.level >= 5)) remaining++;
     if (!w) unseen++;
-    else if (w.first === day) learned++;
-    else if (w.due <= now.getTime() && !answered.has(i)) reviews.push(i);
+    else if (w.first !== day && w.due <= now.getTime() && !answered.has(i))
+      reviews.push(i);
   }
   const daily = Math.ceil((unseen + learned) / Math.max(1, days - reserve + 1));
   // Don't turn missed days into a single overwhelming catch-up session.
   const quota = Math.min(60, daily);
-  const fresh = Math.max(0, quota - learned);
+  const fresh = Math.min(unseen, Math.max(0, quota - learned));
+  const pending = fresh + reviews.length;
   return {
     months,
     end,
@@ -72,7 +83,14 @@ export function pace(
       daily > 60 ||
       (days < reserve && unseen > 0) ||
       (days < 0 && remaining > 0),
-    total: answered.size + fresh + reviews.length,
+    studied,
+    mastered,
+    learned,
+    reviewed,
+    pending,
+    extra: Math.max(0, learned - quota),
+    completed: Math.min(learned, quota),
+    total: quota + reviewed + reviews.length,
   };
 }
 export const milestones = [
