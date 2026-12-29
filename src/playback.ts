@@ -13,7 +13,7 @@ export function preload(i: number) {
   if (!packs.has(part)) {
     const entry: Pack = {};
     packs.set(part, entry);
-    entry.pending = fetch("./voices/" + course + "-v2-" + part + ".bin")
+    entry.pending = fetch("./voices/" + course + "-v3-" + part + ".bin")
       .then((response) => {
         if (!response.ok) throw Error();
         return response.blob();

@@ -1392,6 +1392,7 @@ document.onclick = (e) => {
     return;
   }
   if (a === "voice") {
+    const sample = order[0];
     const v = deviceVoice();
     popup(
       text(language + " pronunciation", "荷兰语发音"),
@@ -1408,8 +1409,8 @@ document.onclick = (e) => {
         ) +
         "</p><p>" +
         text(
-          "Choose a voice for this course. Offline clips use media volume. Device speech can depend on Silent Mode and installed voices.",
-          "离线录音使用媒体音量。系统语音可能受静音模式和已安装语音包影响。",
+          "Supertonic 3 generated 1,990 Dutch pronunciations with AI. The other 10 are human recordings. Offline audio uses media volume. Device speech can depend on Silent Mode and installed voices.",
+          "离线发音中有 1,990 个由 Supertonic 3 人工智能合成，另有 10 个为真人录音。离线发音使用媒体音量，系统语音可能受静音模式和已安装语音包影响。",
         ) +
         "</p>" +
         btn(
@@ -1423,8 +1424,8 @@ document.onclick = (e) => {
             )
           : "<small>" + t("No matching device voice found.") + "</small>") +
         btn(
-          "hear0",
-          text("Play “", "播放“") + deck[0][0] + "” " + icon("volume-2"),
+          "hear" + sample,
+          text("Play “", "播放“") + deck[sample][0] + "” " + icon("volume-2"),
         ),
     );
     return;
@@ -1432,7 +1433,7 @@ document.onclick = (e) => {
   if (a === "offlineVoice" || a === "systemVoice") {
     state.deviceVoice = a === "systemVoice";
     save();
-    speak(0);
+    speak(order[0]);
     settings();
     return;
   }
