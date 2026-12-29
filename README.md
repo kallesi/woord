@@ -27,3 +27,9 @@ Settings → Back up on this device creates one replaceable local JSON snapshot.
 Tap the flag above Daily lesson to change courses. The installed app caches both courses and about 31 MB of audio. Each course has its own progress and model. The registry in course.js connects each learning language to its audio and localized decks. Add meanings and examples under the app display locale, keeping the same word IDs across locales. The document language selects the prompt language. Each new target needs a stable code, unique storage key, and matching pronunciation assets.
 
 spanish.json is adapted from [Hermit Dave, FrequencyWords, OpenSubtitles 2018 Spanish](https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/es/es_50k.txt) with the same filtering approach and CC BY-SA 4.0 terms described above. Spanish audio uses [Piper es_ES-sharvard-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/es/es_ES/sharvard/medium), speaker 1, trained on [Sharvard](https://datashare.ed.ac.uk/handle/10283/574), [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/). See [Sharvard corpus paper](https://doi.org/10.3109/14992027.2014.907507). Spanish byte boundaries are in es-offsets.json.
+
+## Study plans and badges
+
+The default is Steady (12 months). Plans run from 2 to 36 calendar months, anchored on selection or the first practice answer. Each day, the remaining new words are divided across the available introduction days, reserving 25 days for the four scheduled reviews after a correct first answer. Due reviews are additional. Sessions contain at most 10 distinct words, with retries as needed. The target date assumes daily study and can slip after missed sessions or incorrect answers.
+
+Badges count each distinct word once after a successful first attempt in a practice round. Immediate retries and placement skips do not earn badges. Current mastery is tracked separately.

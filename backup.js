@@ -1,7 +1,6 @@
 import { validModel } from "./memory.js";
-import { goals } from "./forecast.js";
+import { plans } from "./forecast.js";
 export const emptyProgress = () => ({
-  goal: 10,
   words: {},
   stars: [],
   days: {},
@@ -15,7 +14,10 @@ function validate(s, size) {
     (s.model !== undefined && !validModel(s.model)) ||
     (s.known !== undefined &&
       (!Array.isArray(s.known) || !s.known.every(valid))) ||
-    !goals.includes(s.goal) ||
+    (s.plan !== undefined &&
+      (!plans.includes(s.plan.months) ||
+        !Number.isFinite(s.plan.start) ||
+        !Number.isFinite(new Date(s.plan.start).getTime()))) ||
     !s.stars.every(valid) ||
     !Object.entries(s.words).every(
       ([i, w]) =>
@@ -39,8 +41,8 @@ function validate(s, size) {
   )
     throw Error();
 
-  const { goal, words, stars, days, known, model } = s;
-  return { goal, words, stars, days, known, model };
+  const { plan, words, stars, days, known, model } = s;
+  return { plan, words, stars, days, known, model };
 }
 function sizeOf(c) {
   return Object.values(c.locales)[0].deck.length;

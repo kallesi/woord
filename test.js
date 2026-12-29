@@ -41,6 +41,9 @@ const state = () => p.evaluate(() => JSON.parse(localStorage["woord-v1"]));
 await p.evaluate(() => navigator.serviceWorker.ready);
 await p.context().setOffline(true);
 await p.reload();
+await click("goal");
+await p.locator("dialog").screenshot({ path: "/tmp/plans.png" });
+await click("set2");
 await click("daily");
 let attempts = 0;
 while (await p.locator(".prompt").count()) {
@@ -53,6 +56,10 @@ while (await p.locator(".prompt").count()) {
   await click("next");
 }
 assert.equal(attempts, 11);
+assert.match(await p.innerText(".tracker"), /1 more word/);
+await click("milestones");
+await p.waitForSelector(".badges .upnext");
+await click("close");
 assert.equal(Object.keys((await state()).words).length, 10);
 await click("exit");
 await click("p1");
@@ -65,7 +72,7 @@ await click("backupHelp");
 await p.getByText("On this device", { exact: true }).waitFor();
 await p.locator("dialog [data-a=settings]").click();
 const spanishState = {
-  goal: 20,
+  plan: { months: 6, start: Date.now() },
   words: {},
   stars: [12],
   known: [44],
@@ -86,18 +93,19 @@ assert.deepEqual(exported.courses.nl, await state());
 await p.evaluate(() => localStorage.removeItem("woord-es-v1"));
 await click("close");
 await click("p0");
+await click("goal");
 await click("timeline");
 await p.locator("dialog [data-a=goal]").click();
-await click("set40");
-assert.match(await p.innerText(".timeline"), /Est. completion/);
+await click("set36");
+assert.match(await p.innerText(".timeline"), /Target/);
 await click("goal");
-await click("set5");
-assert.equal((await state()).goal, 5);
+await click("set3");
+assert.equal((await state()).plan.months, 3);
 await click("settings");
 p.on("dialog", (d) => d.accept());
 await p.setInputFiles("dialog input", file);
 await p.waitForSelector("dialog", { state: "hidden" });
-assert.equal((await state()).goal, 10);
+assert.equal((await state()).plan.months, 2);
 assert.deepEqual(await readSpanish(), spanishState);
 await click("mode2");
 await p.fill("input", "wrong");

@@ -10,7 +10,12 @@ const catalog = ["nl", "es", "fr"].map((code) => ({
   key: code,
   locales: { en: { deck: [1, 2, 3] } },
 }));
-const data = new Map([["nl", JSON.stringify({ ...emptyProgress(), goal: 5 })]]);
+const data = new Map([
+  [
+    "nl",
+    JSON.stringify({ ...emptyProgress(), plan: { months: 6, start: 1000 } }),
+  ],
+]);
 const storage = {
   getItem: (k) => data.get(k) ?? null,
   setItem: (k, v) => data.set(k, v),
@@ -18,12 +23,12 @@ const storage = {
 };
 const text = makeBackup(catalog, storage, "es", {
   ...emptyProgress(),
-  goal: 15,
+  plan: { months: 12, start: 1000 },
 });
 const entries = parseBackup(text, catalog);
 assert.deepEqual(
-  entries.map((c) => c.data.goal),
-  [5, 15, 10],
+  entries.map((c) => c.data.plan?.months),
+  [6, 12, undefined],
 );
 const corrupt = JSON.parse(text);
 corrupt.courses.fr.stars = [4];
@@ -31,7 +36,10 @@ assert.throws(() => parseBackup(JSON.stringify(corrupt), catalog));
 assert.throws(() =>
   parseBackup(JSON.stringify({ version: 1, ...emptyProgress() }), catalog),
 );
-data.set("nl", JSON.stringify({ ...emptyProgress(), goal: 30 }));
+data.set(
+  "nl",
+  JSON.stringify({ ...emptyProgress(), plan: { months: 36, start: 1000 } }),
+);
 const before = new Map(data);
 assert.throws(() =>
   applyBackup(entries, {
@@ -44,5 +52,5 @@ assert.throws(() =>
 );
 assert.deepEqual(data, before);
 applyBackup(entries, storage);
-assert.equal(JSON.parse(data.get("nl")).goal, 5);
-assert.equal(JSON.parse(data.get("es")).goal, 15);
+assert.equal(JSON.parse(data.get("nl")).plan.months, 6);
+assert.equal(JSON.parse(data.get("es")).plan.months, 12);

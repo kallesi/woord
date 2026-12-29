@@ -1,9 +1,12 @@
 import {
-  forecast,
-  completion,
-  duration,
-  goals,
+  plans,
+  names,
   intervals,
+  formatDate,
+  duration,
+  pace,
+  milestone,
+  milestones,
 } from "./forecast.js";
 import {
   course,
@@ -140,12 +143,12 @@ const streak = () => {
   return n;
 };
 const today = () => state.days[day()]?.length || 0;
-function daily() {
-  const reviews = reviewOrder(state, deck, ids.filter(due));
-  const size = Math.max(1, state.goal - today());
-  return reviews
-    .concat(available().filter((i) => !rec(i)))
-    .slice(0, today() >= state.goal ? 10 : size);
+function daily(p = plan()) {
+  const reviews = reviewOrder(state, deck, p.reviews);
+  const fresh = available().filter((i) => !rec(i));
+  if (!reviews.length && !p.fresh)
+    return reviewOrder(state, deck, ids.filter(due)).concat(fresh).slice(0, 10);
+  return reviews.concat(fresh.slice(0, p.fresh)).slice(0, 10);
 }
 const meter = (n) =>
   `<div class="meter"><div style="width:${Math.min(n * 100, 100)}%"></div></div>`;
@@ -162,86 +165,72 @@ function week() {
     "</div>"
   );
 }
-const estimate = (g = state.goal) => forecast(state, deck.length, today(), g);
-function goal() {
-  const f = estimate();
-  const projected = Number.isFinite(f.days);
-  const faster = f.remaining && !projected ? estimate(40) : null;
-  const subtitle = !f.remaining
-    ? "All active words have reached mastery"
-    : projected
-      ? "Est. completion · " + completion(f.days)
-      : Number.isFinite(faster.days)
-        ? "At 40 words/day · " + completion(faster.days)
-        : "Tap to compare daily goals";
-  return `<section class="goal box">${target}<div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", today() + " / " + state.goal + " words " + icon("chevron-right"), "small")}</div>${meter(today() / state.goal)}</div>${week()}
-  ${btn("timeline", icon("clock") + "<div><strong>" + (f.remaining ? "Deck mastery · " + duration(f.days) : "Deck complete") + "</strong><span>" + subtitle + "</span></div>" + icon("chevron-right"), "timeline")}
-  </section>`;
-}
-function timeline() {
-  const f = estimate();
-  const fast = !Number.isFinite(f.days) && f.remaining ? estimate(40) : null;
-  const milestone =
-    f.remaining > 100 && Number.isFinite(f.milestone)
-      ? "<p>Next 100 words mastered by <b>" +
-        completion(f.milestone) +
-        "</b> at your current goal.</p>"
-      : "";
-  const date = Number.isFinite(f.days)
-    ? "<p>Estimated completion <b>" +
-      completion(f.days) +
-      "</b> · " +
-      duration(f.days) +
-      "</p>"
-    : "<p>At this goal, the model doesn’t reach all 2,000 words within 10 years. Reviews of mastered words can fill the daily goal.</p>" +
-      (Number.isFinite(fast?.days)
-        ? "<p>At 40 words a day, estimated completion is <b>" +
-          completion(fast.days) +
-          "</b> · " +
-          duration(fast.days) +
-          ".</p>"
-        : "");
-  popup(
-    "Deck mastery",
-    `<p><b>${state.goal} words a day</b> · ${f.remaining.toLocaleString("en-US")} left</p>
- ${f.remaining ? milestone + date : "<p>Every word has reached mastery or was skipped in placement. Keep reviewing to maintain recall.</p>"}
- ${btn("goal", "Compare daily goals " + icon("arrow-right"), "primary")}
- <h4>How the estimate works</h4>
- <p>Mastery means getting a word right on five scheduled attempts in a row. This forecast counts the first time each word reaches that level and excludes placement skips. The map shows current mastery, which can drop after a miss.</p>
- <p>We simulate daily study from your current progress, with reviews first. A miss restarts the sequence. We take the middle result of three simulations.</p>
- <p>We assume 90% correct recall, the default target in <a href="https://docs.ankiweb.net/deck-options.html#desired-retention">Anki’s FSRS guidance</a>. This is a planning assumption. Actual accuracy and skipped days change the timeline. These dates estimate vocabulary practice, not conversational fluency.</p>`,
-  );
+const plan = (months) => pace(state, deck.length, day(), months);
+function goal(p = plan()) {
+  const label = p.remaining
+    ? p.behind
+      ? "Adjust your target"
+      : "Target · " + formatDate(p.end)
+    : "Deck complete";
+  return `<section class="goal box">${target}<div class="grow"><div class="row"><h3>Daily goal</h3>${btn("goal", (p.total ? today() + " / " + p.total + " words" : "All caught up") + icon("chevron-right"), "small")}</div>${meter(p.total ? today() / p.total : 1)}</div>${week()}
+ ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + names[plans.indexOf(p.months)] + "</strong><span>" + label + "</span></div>" + icon("chevron-right"), "timeline")}
+ </section>`;
 }
 function compareGoals() {
   popup(
-    "Daily goal",
-    '<p>Each word counts once a day, including reviews. Choose a goal to update your plan.</p><div class="row"><small>Words per day</small><small>Est. deck completion</small></div>' +
-      goals
-        .map((g) => {
-          const f = estimate(g);
+    "Study intensity",
+    "<p>Choose your target for the remaining words. Daily reviews are added separately.</p>" +
+      plans
+        .map((m, i) => {
+          const p = plan(m);
           return btn(
-            "set" + g,
-            "<span>" +
-              g +
-              " " +
-              (g === state.goal ? icon("check") : "") +
-              "</span><span>" +
-              (f.remaining ? completion(f.days) : "Complete") +
-              "</span>",
-            "plan",
+            "set" + m,
+            `<div><b>${duration(m)}</b> · ${names[i]} ${plan().months === m ? icon("check") : ""}</div><div>${p.quota ? p.quota + " new/day" : "Reviews only"}<small>${p.behind ? "Replan from today" : formatDate(p.end)}</small></div>`,
+            "plan" + (plan().months === m ? " chosen" : ""),
           );
         })
         .join("") +
-      btn("timeline", "How dates are estimated " + icon("info")),
+      btn("timeline", "How the plan works " + icon("info")),
+  );
+}
+function timeline() {
+  const p = plan();
+  popup(
+    "Your study plan",
+    `<p><b>${p.remaining.toLocaleString()} words left</b> to reach mastery for the first time. Placement skips are excluded.</p>
+ <p>Today you have ${p.fresh} new words and ${p.reviews.length} reviews left. Lessons cover up to 10 words at a time.</p>
+ <p>We spread new words across your plan and reserve the last 25 days for reviews. Five correct scheduled answers in a row earn mastery. Reviews come after 1, 3, 7 and 14 days, then continue at longer intervals.</p>
+ <p>Dates are targets. Missed answers and days off can delay mastery. The daily pace adjusts up to 60 new words. You can start a fresh timeline without losing progress.</p>
+ ${btn("goal", "Compare plans", "primary")}`,
+  );
+}
+const medal = `<svg class="medal" viewBox="0 0 80 82" aria-hidden="true"><path fill="#3176cd" d="M22 40L9 80L25 74L34 82L42 52L50 82L60 72L74 76L57 38Z"/><circle cx="40" cy="35" r="32" fill="#ed901d"/><circle cx="40" cy="32" r="31" fill="#ffce47"/><circle cx="40" cy="32" r="24" fill="#f8a11e" stroke="#fff1a1" stroke-width="3"/><path d="M40 11L46 24L61 26L50 37L53 52L40 45L27 52L30 37L19 26L34 24Z" fill="#fff3ac"/><path d="M6 3L8 9L14 11L8 13L6 19L4 13L0 11L4 9ZM72 42L74 48L80 50L74 52L72 58L70 52L64 50L70 48Z" fill="#f8a11e"/></svg>`;
+function tracker() {
+  const { count, last, next, percent } = milestone(state);
+  const left = next - count;
+  return btn(
+    "milestones",
+    medal +
+      `<div class="grow"><div class="row"><h3>${next ? next + "-word badge" : "All badges earned!"}</h3><b>${count} / ${next ?? last}</b></div>
+ <div class="track"><div style="width:${percent}%"></div></div><span>${!count ? "Recall your first 10 words to earn it" : next ? left + " more " + (left === 1 ? "word" : "words") + (last ? " · " + last + "-word badge earned" : " to your first badge") : "2,000 words recalled"}</span></div>`,
+    "tracker",
+  );
+}
+function badges() {
+  const { count, next } = milestone(state);
+  popup(
+    "Word badges",
+    `<p>You've recalled <b>${count.toLocaleString()}</b> different words on the first try. Each word counts once. Reviews keep your memory fresh and earned badges stay yours.</p><div class="badges">${milestones.map((n) => '<div class="' + (n <= count ? "earned" : n === next ? "upnext" : "locked") + '">' + medal + "<b>" + n + "</b></div>").join("")}</div>`,
   );
 }
 function home() {
-  let list = daily(),
+  const p = plan();
+  let list = daily(p),
     n = list.filter(due).length;
-  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= state.goal ? "Goal reached!" : "Daily lesson"}</h1>
+  return `<section class="hero"><button class="badge" data-a="courses" aria-label="Switch course"><span aria-hidden="true">${active.flag}</span>${language} • 2,000 words ${icon("chevron-right")}</button><h1>${today() >= p.total ? "Goal reached!" : "Daily lesson"}</h1>
  <div class="meta">${icon("layers")}${list.length - n} new words <em></em>${icon("rotate-ccw")}${n} review${n === 1 ? "" : "s"}</div>
- ${btn("daily", (list.length ? (today() >= state.goal ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
- ${goal()}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
+ ${btn("daily", (list.length ? (today() >= p.total ? "Extra lesson" : today() ? "Continue lesson" : "Start lesson") : "Practice words") + icon("arrow-right"), "primary")}</section>
+ ${tracker()}${goal(p)}${btn("placement", icon("target") + "<div><h3>Vocabulary test</h3><span>Skip words you already know.</span></div>" + icon("chevron-right"), "box placement")}<h2>Practice</h2><section class="modes">${modes.map((m, i) => btn("mode" + i, draw(art[i]) + "<div><h3>" + m + "</h3><span>" + ["Review at your pace", "Train your ear", "Spell the word"][i] + "</span></div>" + icon("arrow-up-right"))).join("")}</section>
  <div class="row lower"><h2>Vocabulary</h2>${btn("p1", "Word bank " + icon("arrow-right"), "small")}</div>${stats()}`;
 }
 const mastered = (i) => rec(i)?.level >= 5;
@@ -347,7 +336,7 @@ function adaptive() {
 function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
-  return `<h2>Progress</h2>${goal()}${stats()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
+  return `<h2>Progress</h2>${tracker()}${goal()}${stats()}${adaptive()}<section class="box panel"><h3>Learning history</h3>${[
     ["Day streak", streak()],
     ["Days active", Object.keys(state.days).length],
     ["Answers", total],
@@ -457,7 +446,14 @@ function start(mode, list) {
   if (!list.length)
     return toast("All words tested out. Restore some in the word bank.");
   navigator.storage?.persist?.().catch(() => {});
-  round = { mode, total: list.length, score: 0, queue: [], done: 0 };
+  round = {
+    badge: milestone(state).last,
+    mode,
+    total: list.length,
+    score: 0,
+    queue: [],
+    done: 0,
+  };
   for (let j = 0; j < list.length; j += 4) {
     const group = list.slice(j, j + 4);
     if (mode === "Daily lesson")
@@ -482,7 +478,20 @@ function next() {
   r.item = r.queue.shift();
   if (!r.item) {
     if (r.sample) return finishTest(r);
-    main.innerHTML = `<section class="box panel finish">${target}<h2>Session complete!</h2><p>${r.score} of ${r.total} correct on the first try</p>${btn("exit", "Done", "primary")}</section>`;
+    const earned = milestone(state).last;
+    const pending = plan().total - today();
+    const followup =
+      r.mode === "Daily lesson" && pending > 0
+        ? btn(
+            "daily",
+            "Continue · " +
+              Math.min(10, pending) +
+              " words" +
+              icon("arrow-right"),
+            "primary",
+          )
+        : "";
+    main.innerHTML = `<section class="box panel finish">${earned > r.badge ? '<div class="celebrate">' + medal + "</div><h2>" + earned + "-word badge earned!</h2>" : target + "<h2>Session complete!</h2>"}<p>${r.score} of ${r.total} correct on the first try</p>${tracker()}${followup}${btn("exit", followup ? "Finish for now" : "Done", followup ? "small" : "primary")}</section>`;
     icons();
     return;
   }
@@ -541,7 +550,8 @@ function answer(ok) {
     r.done++;
     $(".unsure")?.remove();
   } else if (!retry) {
-    let w = rec(i) || { level: 0, count: 0, right: 0 };
+    state.plan ??= { months: 12, start: Date.now() };
+    let w = rec(i) || { first: day(), level: 0, count: 0, right: 0 };
     if (w.level >= 5) w.reached = true;
     observe(state, w, deck[i][0], ok, Date.now());
     if (ok) {
@@ -629,7 +639,10 @@ function settings() {
     "Settings",
     '<section class="settings-group">' +
       btn("courses", "Course · " + language + icon("book-open")) +
-      btn("goal", "Daily goal · " + state.goal + " words" + icon("target")) +
+      btn(
+        "goal",
+        "Study intensity · " + duration(plan().months) + icon("target"),
+      ) +
       btn("update", "Update app" + icon("rotate-ccw")) +
       '</section><h4>Backup & restore · All languages</h4><section class="settings-group">' +
       btn("backupHelp", "How backups work" + icon("info")) +
@@ -864,10 +877,12 @@ document.onclick = (e) => {
  <p>Backups are manual. Woord doesn’t sync changes between devices.</p>` +
         btn("settings", "Back to Settings", "primary"),
     );
+  if (a === "milestones") badges();
   if (a === "timeline") timeline();
   if (a === "goal") compareGoals();
   if (/^set\d/.test(a)) {
-    state.goal = n;
+    if (!state.plan || state.plan.months !== n || plan().behind)
+      state.plan = { months: n, start: Date.now() };
     save();
     modal.close();
     render();

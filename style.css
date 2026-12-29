@@ -1186,3 +1186,158 @@ button.badge {
     font-size: 13px;
   }
 }
+.tracker {
+  display: flex;
+  width: 100%;
+  margin: 16px 0 0;
+  padding: 16px 20px;
+  gap: 17px;
+  background: linear-gradient(110deg, #fff1bc, #ffe5b6);
+  border: 1px solid #ffdc8c;
+  border-radius: 20px;
+  text-align: left;
+  color: #563714;
+}
+.medal {
+  width: 63px;
+  height: 66px;
+}
+.tracker .grow {
+  min-width: 0;
+}
+.tracker b {
+  font-size: 15px;
+}
+.tracker span {
+  color: #785027;
+  font-size: 14px;
+  font-weight: 700;
+}
+.track {
+  height: 12px;
+  background: #fff9e7;
+  box-shadow: inset 0 1px 3px #ab712b33;
+  overflow: hidden;
+  border-radius: 8px;
+  margin: 6px 0;
+}
+.track > div {
+  height: 100%;
+  background: repeating-linear-gradient(
+    120deg,
+    #ff842b 0 9px,
+    #ff9a37 9px 18px
+  );
+  border-radius: 8px;
+}
+.tracker + .goal {
+  margin-top: 14px;
+}
+.badges {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 10px;
+}
+.badges div {
+  text-align: center;
+  border-radius: 14px;
+  padding: 8px 0;
+}
+.badges b {
+  display: block;
+  font-size: 14px;
+}
+.badges .earned {
+  background: #ffefba;
+}
+.badges .upnext {
+  outline: 2px solid #ffab40;
+}
+.badges .locked svg {
+  filter: grayscale(1);
+  opacity: 0.28;
+}
+.badges .medal {
+  width: 44px;
+  height: 46px;
+}
+.celebrate .medal {
+  width: 110px;
+  height: 115px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .celebrate .medal {
+    animation: win 0.65s ease-out;
+  }
+  @keyframes win {
+    0% {
+      transform: scale(0.3) rotate(-25deg);
+    }
+    65% {
+      transform: scale(1.18) rotate(8deg);
+    }
+    100% {
+      transform: none;
+    }
+  }
+}
+.plan div:first-child {
+  font-weight: 600;
+}
+.plan div:last-child {
+  text-align: right;
+}
+.plan b {
+  font-weight: 900;
+}
+.plan small {
+  margin: 0;
+  font-size: 13px;
+}
+.plan svg {
+  vertical-align: middle;
+}
+dialog .plan.chosen {
+  color: #12795e;
+  background: #e1f6ee;
+  border-radius: 12px;
+  padding-inline: 8px;
+}
+.placement {
+  background: #f1edff;
+  border-color: #e1dafb;
+}
+.placement svg:first-child {
+  color: #7650b6;
+}
+.placement span {
+  color: #514e6f;
+}
+@media (max-width: 560px) {
+  .tracker {
+    gap: 10px;
+    padding: 11px 14px;
+  }
+  .tracker .medal {
+    width: 50px;
+    height: 54px;
+  }
+  .tracker h3 {
+    font-size: 17px;
+  }
+  .tracker span,
+  .tracker b {
+    font-size: 13px;
+  }
+  dialog .plan {
+    font-size: 14px;
+    padding-block: 9px;
+  }
+}
+.finish .small {
+  margin-top: 16px;
+  min-height: 44px;
+}
+.finish .tracker {
+  margin-bottom: 6px;
+}
