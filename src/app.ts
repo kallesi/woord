@@ -1,3 +1,4 @@
+import "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { question, feedback } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";

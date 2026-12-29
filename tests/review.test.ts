@@ -1,13 +1,23 @@
+import type { Word } from "../src/model.ts";
 import assert from "node:assert/strict";
-import { recordAttempt } from "./review.ts";
-import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
-import { milestone } from "./forecast.ts";
+import { recordAttempt } from "../src/review.ts";
+import { makeBackup, parseBackup, emptyProgress } from "../src/backup.ts";
+import { milestone } from "../src/forecast.ts";
 const day = 86400000,
   now = 100 * day;
 const state = emptyProgress();
-const w = (state.words[0] = { level: 0, count: 0, right: 0 });
-const attempt = (opts = {}, time = now) =>
-  recordAttempt(state, w, "ik", { ok: true, typed: true, ...opts }, time);
+const w: Word = (state.words[0] = { due: 0, level: 0, count: 0, right: 0 });
+const attempt = (
+  opts: Partial<{ ok: boolean; typed: boolean; guessed: boolean }> = {},
+  time = now,
+) =>
+  recordAttempt(
+    state,
+    w,
+    "ik",
+    { ok: true, typed: true, guessed: false, ...opts },
+    time,
+  );
 attempt({ guessed: true });
 assert.equal(w.due, now + day);
 assert.equal(w.level, 0);
@@ -23,7 +33,7 @@ for (const [age, level, typed, offset, eligible] of [
   [30, 5, true, 1, false],
   [30, 5, true, 0, true],
   [61, 6, true, 0, true],
-]) {
+] as const) {
   Object.assign(w, { level, last: now - age * day, due: now + offset });
   assert.equal(attempt({ typed }), eligible);
 }
@@ -34,7 +44,7 @@ assert.equal(w.level, 7);
 assert.equal(w.due, now + 121 * day);
 const restored = parseBackup(makeBackup(state, 2000), 2000);
 assert.deepEqual(restored.words, state.words);
-w.check30.passed = "true";
+Object.assign(w.check30, { passed: "true" });
 assert.throws(() => makeBackup(state, 2000));
 attempt({ ok: false }, now + 151 * day);
 assert.equal(w.level, 0);

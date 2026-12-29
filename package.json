@@ -1,17 +1,19 @@
 {
   "name": "woord",
   "version": "1.0.0",
-  "description": "",
+  "description": "Offline Dutch vocabulary practice with spaced reviews and on-device progress.",
   "scripts": {
-    "test": "node backup.test.js && node forecast.test.js && node memory.test.js && node review.test.js && node progress.test.js && node test.js && node update.test.js",
+    "test": "npm run test:unit && npm run test:browser",
     "dev": "vite",
     "build": "npm run check && vite build",
     "preview": "vite preview",
     "check": "tsc --noEmit",
-    "build:native": "npm run check && vite build --mode native"
+    "build:native": "npm run check && vite build --mode native",
+    "test:unit": "node --test tests/backup.test.ts tests/forecast.test.ts tests/memory.test.ts tests/review.test.ts tests/progress.test.ts",
+    "test:browser": "node tests/browser.test.ts && node tests/update.test.ts",
+    "art": "node scripts/art.ts",
+    "benchmark": "node scripts/benchmark.ts"
   },
-  "keywords": [],
-  "author": "",
   "license": "ISC",
   "type": "module",
   "dependencies": {
@@ -21,15 +23,25 @@
     "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
     "lit": "^3.3.3",
-    "lucide": "^1.96.0",
-    "playwright": "^1.66.1",
-    "sharp": "^0.35.6",
-    "vite": "^8.4.6",
-    "vite-plugin-pwa": "^2.0.0"
+    "lucide": "^1.96.0"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",
+    "@types/node": "^24.0.0",
+    "playwright": "^1.66.1",
     "prettier": "^3.10.3",
-    "typescript": "^7.1.2"
+    "sharp": "^0.35.6",
+    "typescript": "^7.1.2",
+    "vite": "^8.4.6",
+    "vite-plugin-pwa": "^2.0.0"
+  },
+  "private": true,
+  "engines": {
+    "node": ">=24"
+  },
+  "overrides": {
+    "workbox-build": {
+      "glob": "15.0.19"
+    }
   }
 }

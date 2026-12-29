@@ -1,8 +1,25 @@
+import { readFileSync } from "node:fs";
+import { transformWithOxc } from "vite";
 import { VitePWA } from "vite-plugin-pwa";
 export default ({ mode }: { mode: string }) => ({
   build: { outDir: mode === "native" ? "dist-native" : "dist" },
   base: "./",
   plugins: [
+    // The theme must run synchronously before styles paint, even offline.
+    {
+      name: "woord-early-theme",
+      async transformIndexHtml(html: string) {
+        const { code } = await transformWithOxc(
+          readFileSync("src/theme.ts", "utf8"),
+          "theme.ts",
+          { lang: "ts" },
+        );
+        return html.replace(
+          "<!-- early-theme -->",
+          () => "<script>" + code + "</script>",
+        );
+      },
+    },
     mode !== "native" &&
       VitePWA({
         manifest: {

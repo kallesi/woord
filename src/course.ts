@@ -1,8 +1,8 @@
 import type { Deck } from "./model.ts";
-import rawDeck from "./deck.json";
-import original from "./examples.json";
-import offsets from "./offsets.json";
-import lessons from "./dutch-lessons.txt?raw";
+import rawDeck from "../data/deck.json";
+import original from "../data/examples.json";
+import offsets from "../data/offsets.json";
+import lessons from "../data/dutch-lessons.txt?raw";
 export const deck = rawDeck as Deck;
 export const language = "Dutch",
   course = "nl",

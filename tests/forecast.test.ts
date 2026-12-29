@@ -1,14 +1,22 @@
-import { pace, targetDate, plans, milestone, forecast } from "./forecast.ts";
+import type { Word, Progress } from "../src/model.ts";
+const base: Word = { level: 0, due: 0, right: 0, count: 1 };
+import {
+  pace,
+  targetDate,
+  plans,
+  milestone,
+  forecast,
+} from "../src/forecast.ts";
 import assert from "node:assert/strict";
 const now = new Date(2026, 0, 1, 12);
-const state = { words: {}, days: {} };
+const state: Progress = { stars: [], words: {}, days: {} };
 const day = "2026-1-1";
 const quotas = plans.map((m) => pace(state, 2000, day, m, now).quota);
 assert.deepEqual(quotas, [2, 3, 6, 13, 31, 58]);
 assert.equal(targetDate(2, new Date(2026, 11, 31)).getDate(), 28);
 state.plan = { months: 12, start: +now };
-state.words[0] = { right: 1, first: day, due: +now };
-state.words[1] = { right: 0, due: +now };
+state.words[0] = { ...base, right: 1, first: day, due: +now };
+state.words[1] = { ...base, right: 0, due: +now };
 state.days[day] = [0];
 const p = pace(state, 2000, day, 12, now);
 assert.equal(p.fresh, 5);
@@ -20,18 +28,19 @@ assert.equal(
 );
 assert.equal(pace(state, 2000, day, 12, new Date(2027, 5, 1)).behind, true);
 assert.equal(milestone(state).count, 1);
-for (let i = 0; i < 10; i++) state.words[i] = { right: 1 };
+for (let i = 0; i < 10; i++) state.words[i] = { ...base, right: 1 };
 assert.equal(milestone(state).last, 10);
 assert.equal(milestone(state).next, 25);
-const practice = {
+const practice: Progress = {
+  stars: [],
   days: { [day]: [0, 1, 2, 3, 4, 4] },
   words: {
-    0: { first: day, due: now.getTime() + 1 },
-    1: { first: day, due: now.getTime() + 1 },
-    2: { first: day, due: now.getTime() + 1 },
-    3: { first: "2025-12-01", level: 5, due: now.getTime() + 1 },
-    4: { first: "2025-12-01", due: now.getTime() + 1 },
-    5: { first: "2025-12-01", due: now.getTime() - 1 },
+    0: { ...base, first: day, due: now.getTime() + 1 },
+    1: { ...base, first: day, due: now.getTime() + 1 },
+    2: { ...base, first: day, due: now.getTime() + 1 },
+    3: { ...base, first: "2025-12-01", level: 5, due: now.getTime() + 1 },
+    4: { ...base, first: "2025-12-01", due: now.getTime() + 1 },
+    5: { ...base, first: "2025-12-01", due: now.getTime() - 1 },
   },
 };
 const slow = pace(practice, 2000, day, 36, now);
@@ -47,26 +56,27 @@ assert.equal(faster.studied, slow.studied);
 assert.equal(faster.completed, 3);
 assert.equal(faster.extra, 0);
 assert.equal(faster.pending, faster.quota - 3 + 1);
-const fresh = { days: {}, words: {} };
+const fresh: Progress = { stars: [], days: {}, words: {} };
 const six = pace(fresh, 2000, day, undefined, now);
 assert.equal(six.months, 6);
 assert.equal(six.quota, 13);
 const firstForecast = forecast(fresh, six, now);
 assert.equal(
-  firstForecast.estimated.getTime(),
+  firstForecast.estimated!.getTime(),
   new Date(2026, 6, 1, 12).getTime(),
 );
 assert.equal(
-  firstForecast.lastNew.getTime(),
+  firstForecast.lastNew!.getTime(),
   new Date(2026, 5, 6, 12).getTime(),
 );
 assert.equal(firstForecast.nextMark, 1);
 assert.deepEqual(firstForecast.nextDate, new Date(2026, 0, 26, 12));
-const partial = {
+const partial: Progress = {
+  stars: [],
   words: {
-    0: { level: 4, due: +now + 3 * 86400000 },
-    1: { level: 3, due: +now + 4 * 86400000, reached: true },
-    2: { level: 5 },
+    0: { ...base, level: 4, due: +now + 3 * 86400000 },
+    1: { ...base, level: 3, due: +now + 4 * 86400000, reached: true },
+    2: { ...base, level: 5 },
   },
   known: [3],
   days: {},
@@ -78,7 +88,8 @@ assert.equal(current.remaining, 2);
 assert.equal(forecast(partial, current, now).active, 3);
 assert.equal(forecast(partial, current, now).days, 18);
 assert.equal(forecast(partial, current, now).lastNew, null);
-const late = {
+const late: Progress = {
+  stars: [],
   days: {},
   words: {},
   plan: { start: +new Date(2025, 0, 1), months: 6 },
@@ -86,7 +97,11 @@ const late = {
 const slipped = forecast(late, pace(late, 2000, day, undefined, now), now);
 assert.equal(slipped.days, 33 + 25);
 assert.ok(slipped.delay > 0);
-const done = { days: {}, words: { 0: { level: 5 } } };
+const done: Progress = {
+  stars: [],
+  days: {},
+  words: { 0: { ...base, level: 5 } },
+};
 assert.equal(
   forecast(done, pace(done, 1, day, undefined, now), now).estimated,
   null,
@@ -95,7 +110,7 @@ assert.equal(
 // A mixed deck with two introduction days remaining. A fixed target allocates
 // fewer words on long-word days, while every mastery still counts as one.
 const { effort, effortLabel, introductions, budgets } =
-  await import("./effort.ts");
+  await import("../src/effort.ts");
 assert.equal(effortLabel(effort("water")), "1×");
 assert.equal(effortLabel(effort("bedankt")), "1.1×");
 assert.equal(effort("geïnteresseerd"), effort("gei\u0308nteresseerd"));
@@ -104,12 +119,14 @@ const mixed = {
   order: [0, 1, 2, 3, 4, 5, 6, 7, 8, 9],
   weights: [30, 30, 30, 30, 20, 20, 20, 20, 20, 20],
 };
-const target = {
+const target: Progress = {
+  stars: [],
   days: {},
   words: {},
   plan: { months: 2, start: +new Date(2025, 10, 27, 12) },
 };
-const weighted = (record, work = mixed) => pace(record, 10, day, 2, now, work);
+const weighted = (record: Progress, work = mixed) =>
+  pace(record, 10, day, 2, now, work);
 const heavy = weighted(target);
 assert.equal(heavy.days, 26);
 assert.equal(heavy.quota, 4);
@@ -121,7 +138,7 @@ assert.equal(forecast(target, heavy, now).days, 26);
 const after = {
   ...target,
   days: { [day]: [0] },
-  words: { 0: { first: day, level: 1, due: +now + 86400000 } },
+  words: { 0: { ...base, first: day, level: 1, due: +now + 86400000 } },
 };
 assert.equal(weighted(after).quota, 4);
 assert.equal(weighted(after).fresh, 3);

@@ -1,9 +1,7 @@
-import { chromium } from "playwright";
+import { launchBrowser } from "../scripts/browser.ts";
+
 import { preview } from "vite";
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
+const browser = await launchBrowser();
 try {
   const builds = process.argv.slice(2);
   if (!builds.length) builds.push("dist");
@@ -22,7 +20,7 @@ try {
     await p.evaluate(() => document.fonts.ready);
     await p.click("[data-a=p1]");
     const times = await p.evaluate(() => {
-      const input = document.querySelector("input"),
+      const input = document.querySelector("input")!,
         times = [];
       for (let i = 0; i < 12; i++) {
         const start = performance.now();

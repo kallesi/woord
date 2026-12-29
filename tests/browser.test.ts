@@ -1,11 +1,22 @@
+import { launchBrowser } from "../scripts/browser.ts";
+import type { Progress, Deck } from "../src/model.ts";
+declare global {
+  interface Window {
+    played: number;
+    sharedFile: {
+      courses: { nl: Progress };
+      wordIndex: Record<string, string>;
+    };
+    selectedName: string;
+    backupText: string;
+    saved: boolean;
+  }
+}
 import { preview } from "vite";
 const server = await preview({ preview: { port: 4191, strictPort: true } });
-import { chromium, devices } from "playwright";
+import { devices } from "playwright";
 import assert from "node:assert/strict";
-const browser = await chromium.launch({
-  executablePath: "/usr/bin/chromium",
-  args: ["--no-sandbox"],
-});
+const browser = await launchBrowser();
 const p = await browser.newPage();
 p.on("pageerror", console.error);
 p.setDefaultTimeout(2500);
@@ -21,9 +32,9 @@ await p.goto("http://localhost:4191/");
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
 await p.locator(".hero h1").dblclick();
-assert.equal(await p.evaluate(() => getSelection().toString()), "");
+assert.equal(await p.evaluate(() => getSelection()!.toString()), "");
 await p.keyboard.press("Control+a");
-assert.equal(await p.evaluate(() => getSelection().toString()), "");
+assert.equal(await p.evaluate(() => getSelection()!.toString()), "");
 assert.equal(
   await p
     .locator(".hero h1")
@@ -40,10 +51,10 @@ for (let width of [1280, 768, 320, 390]) {
       () => document.documentElement.scrollWidth <= window.innerWidth,
     ),
   );
-  await p.screenshot({ path: "/tmp/" + width + ".png" });
+  await p.screenshot({ path: "test-results/" + width + ".png" });
   const bar = p.locator("header");
   const before = await bar.boundingBox();
-  assert.ok((await p.locator(".hero").boundingBox()).y >= before.height);
+  assert.ok((await p.locator(".hero").boundingBox())!.y >= before!.height);
   await p.evaluate(() => window.scrollTo(0, 320));
   assert.ok(await p.evaluate(() => window.scrollY > 0));
   assert.deepEqual(await bar.boundingBox(), before);
@@ -51,10 +62,10 @@ for (let width of [1280, 768, 320, 390]) {
     await bar.evaluate((el) => getComputedStyle(el).backgroundColor),
     "rgba(0, 0, 0, 0)",
   );
-  await p.screenshot({ path: "/tmp/scrolled-" + width + ".png" });
+  await p.screenshot({ path: "test-results/scrolled-" + width + ".png" });
   await p.evaluate(() => window.scrollTo(0, 0));
 }
-const click = (a) => p.click('[data-a="' + a + '"]');
+const click = (a: string) => p.click('[data-a="' + a + '"]');
 const state = () => p.evaluate(() => JSON.parse(localStorage["woord-v1"]));
 await p.evaluate(() => navigator.serviceWorker.ready);
 await p.context().setOffline(true);
@@ -64,7 +75,10 @@ await p.emulateMedia({ colorScheme: "dark" });
 await p.waitForSelector('html[data-theme="dark"]');
 for (const width of [1280, 390]) {
   await p.setViewportSize({ width, height: 900 });
-  await p.screenshot({ path: "/tmp/night" + width + ".png", fullPage: true });
+  await p.screenshot({
+    path: "test-results/night" + width + ".png",
+    fullPage: true,
+  });
 }
 await click("settings");
 assert.equal(
@@ -74,7 +88,10 @@ assert.equal(
   "none",
 );
 await p.keyboard.press("Tab");
-assert.equal(await p.evaluate(() => document.activeElement.dataset.a), "close");
+assert.equal(
+  await p.evaluate(() => (document.activeElement as HTMLElement).dataset.a),
+  "close",
+);
 assert.equal(
   await p
     .locator("dialog [data-a=close]")
@@ -90,9 +107,12 @@ await p.emulateMedia({ colorScheme: "light" });
 await p.reload();
 assert.equal(await theme(), "dark");
 await click("p1");
-await p.screenshot({ path: "/tmp/wordsdark.png" });
+await p.screenshot({ path: "test-results/wordsdark.png" });
 await click("p0");
-assert.match(await p.getAttribute(".forecast-card", "aria-label"), /6 months/);
+assert.match(
+  (await p.getAttribute(".forecast-card", "aria-label"))!,
+  /6 months/,
+);
 assert.match(await p.innerText(".mastery-numbers"), /0 \/ 2,000 mastered/);
 assert.equal(
   await p.locator(".mastery-line span").evaluate((el) => el.style.width),
@@ -101,10 +121,12 @@ assert.equal(
 const initialDate = await p.innerText(".forecast-card strong");
 await click("forecast");
 assert.equal(await p.innerText(".forecast-summary h3"), initialDate);
-await p.locator("dialog").screenshot({ path: "/tmp/woord-master-date.png" });
+await p
+  .locator("dialog")
+  .screenshot({ path: "test-results/woord-master-date.png" });
 await click("close");
 await click("goal");
-await p.locator("dialog").screenshot({ path: "/tmp/plans.png" });
+await p.locator("dialog").screenshot({ path: "test-results/plans.png" });
 await click("set2");
 assert.notEqual(await p.innerText(".forecast-card strong"), initialDate);
 await click("settings");
@@ -115,18 +137,18 @@ assert.match(await p.innerText(".study[open]"), /80%/);
 assert.ok(
   await p.locator("dialog").evaluate((el) => el.scrollWidth <= el.clientWidth),
 );
-await p.screenshot({ path: "/tmp/woord-research.png" });
+await p.screenshot({ path: "test-results/woord-research.png" });
 await click("close");
 const beforeGame = await state();
 await click("match");
 const matches = await p
   .locator(".board [lang=nl] button")
-  .evaluateAll((els) => els.map((el) => el.dataset.a.slice(2)));
+  .evaluateAll((els) => els.map((el) => el.dataset.a!.slice(2)));
 assert.equal(matches.length, 4);
 await click("nl" + matches[0]);
 await click("en" + matches[1]);
 assert.equal(await p.locator(".pair.wrong").count(), 2);
-await p.screenshot({ path: "/tmp/woord-match.png" });
+await p.screenshot({ path: "test-results/woord-match.png" });
 for (const id of matches) {
   await click("en" + id);
   await click("nl" + id);
@@ -153,8 +175,8 @@ while (await p.locator(".prompt").count()) {
       await p.click('.opts button:not([data-a="answer' + id + '"])');
     else await click("answer" + id);
     if (attempts === 1) {
-      await p.screenshot({ path: "/tmp/answerdark.png" });
-      const fill = (sel) =>
+      await p.screenshot({ path: "test-results/answerdark.png" });
+      const fill = (sel: string) =>
         p.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
       assert.notEqual(await fill(".opts .correct"), await fill(".opts .wrong"));
     }
@@ -165,7 +187,7 @@ assert.equal(attempts, 11);
 assert.match(await p.innerText(".tracker"), /1 more word/);
 assert.match(await p.innerText(".tracker"), /New words studied\s*10 \/ 25/);
 assert.match(await p.innerText(".tracker"), /Words recalled\s*9 \/ 10/);
-await p.screenshot({ path: "/tmp/woord-milestones.png" });
+await p.screenshot({ path: "test-results/woord-milestones.png" });
 await p.evaluate(() => {
   Object.defineProperty(window, "showSaveFilePicker", {
     configurable: true,
@@ -177,7 +199,7 @@ await p.evaluate(() => {
   });
   Object.defineProperty(navigator, "share", {
     configurable: true,
-    value: async ({ files }) => {
+    value: async ({ files }: { files: File[] }) => {
       window.sharedFile = JSON.parse(await files[0].text());
     },
   });
@@ -194,8 +216,8 @@ assert.ok(
   ),
 );
 await p.evaluate(() => {
-  delete navigator.canShare;
-  delete navigator.share;
+  Reflect.deleteProperty(navigator, "canShare");
+  Reflect.deleteProperty(navigator, "share");
 });
 await click("milestones");
 await p.waitForSelector(".badges .upnext");
@@ -225,7 +247,9 @@ await p.locator("dialog [data-a=settings]").click();
 let dl = p.waitForEvent("download");
 await click("export");
 let file = await (await dl).path();
-const exported = JSON.parse((await import("node:fs")).readFileSync(file));
+const exported = JSON.parse(
+  (await import("node:fs")).readFileSync(file, "utf8"),
+);
 assert.deepEqual(Object.keys(exported.courses), ["nl"]);
 assert.deepEqual(exported.courses.nl, await state());
 await click("close");
@@ -282,7 +306,9 @@ await p.reload();
 assert.equal((await state()).stars.length, 1);
 await click("placement");
 await click("begin");
-const deck = JSON.parse((await import("node:fs")).readFileSync("deck.json"));
+const deck: Deck = JSON.parse(
+  (await import("node:fs")).readFileSync("data/deck.json", "utf8"),
+);
 let missed;
 for (let j = 0; j < 20; j++) {
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
@@ -313,10 +339,10 @@ assert.equal(
   await p.evaluate(() => localStorage.getItem("woord-backup-all-v2")),
   null,
 );
-await p.screenshot({ path: "/tmp/settings.png" });
+await p.screenshot({ path: "test-results/settings.png" });
 await click("close");
 await click("p2");
-await p.locator(".atlas").screenshot({ path: "/tmp/atlas.png" });
+await p.locator(".atlas").screenshot({ path: "test-results/atlas.png" });
 await click("band0");
 await click("restoreBand0");
 await click("close");
@@ -343,7 +369,7 @@ await click("theme0");
 assert.equal(await theme(), "light");
 await click("close");
 await p.evaluate((deck) => {
-  const s = JSON.parse(localStorage["woord-v1"]);
+  const s: Progress = JSON.parse(localStorage["woord-v1"]);
   s.known = [];
   s.days = {}; // Simulate the following day.
   delete s.words[deck.findIndex(([word]) => word === "water")];
@@ -375,7 +401,7 @@ assert.match(await p.innerText("#feedback"), /Correct guess/);
 assert.equal((await state()).words[guessedId].level, 0);
 await click("exit");
 await p.evaluate((id) => {
-  const s = JSON.parse(localStorage["woord-v1"]);
+  const s: Progress = JSON.parse(localStorage["woord-v1"]);
   s.days = {};
   s.words = {
     [id]: {
@@ -401,7 +427,7 @@ assert.match(await p.innerText(".entry"), /Passed/);
 const mobile = await browser.newPage({ ...devices["Pixel 7"] });
 await mobile.goto("http://localhost:4191/");
 await mobile.evaluate(() => navigator.serviceWorker.ready);
-const tap = (a) => mobile.tap('[data-a="' + a + '"]');
+const tap = (a: string) => mobile.tap('[data-a="' + a + '"]');
 assert.deepEqual(
   await mobile.evaluate(() =>
     [1, 2].map((n) =>
@@ -431,19 +457,21 @@ assert.match(await mobile.innerText("dialog"), /Android/);
 await tap("close");
 await tap("settings");
 await mobile.addInitScript(() => {
-  window.showSaveFilePicker = async (options) => {
-    window.selectedName = options.suggestedName;
-    return {
-      createWritable: async () => ({
-        write: async (file) => {
-          window.backupText = await file.text();
-        },
-        close: async () => {
-          window.saved = true;
-        },
-      }),
-    };
-  };
+  Object.assign(window, {
+    showSaveFilePicker: async (options: { suggestedName: string }) => {
+      window.selectedName = options.suggestedName;
+      return {
+        createWritable: async () => ({
+          write: async (file: File) => {
+            window.backupText = await file.text();
+          },
+          close: async () => {
+            window.saved = true;
+          },
+        }),
+      };
+    },
+  });
 });
 
 await mobile.setInputFiles("dialog input", file);
@@ -462,7 +490,7 @@ assert.match(
   await mobile.evaluate(() => window.selectedName),
   /woord-dutch-.*json$/,
 );
-await mobile.screenshot({ path: "/tmp/woord-android.png" });
+await mobile.screenshot({ path: "test-results/woord-android.png" });
 let downloads = 0;
 mobile.on("download", () => downloads++);
 await mobile.evaluate(() => {
@@ -478,7 +506,7 @@ assert.deepEqual(
   exported.courses.nl,
 );
 assert.match(await mobile.innerText(".garden"), /10 \/ 2,000/);
-await mobile.locator(".garden").screenshot({ path: "/tmp/garden.png" });
+await mobile.locator(".garden").screenshot({ path: "test-results/garden.png" });
 await browser.close();
 await server.close();
 console.log("Offline practice, retries, persistence and restore passed");

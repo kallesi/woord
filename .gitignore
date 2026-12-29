@@ -1,3 +1,14 @@
 dist
 node_modules
 /dist-native/
+/test-results/
+/coverage/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+*.p12
+*.mobileprovision
+*.jks
+*.keystore

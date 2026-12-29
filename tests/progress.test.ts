@@ -1,18 +1,18 @@
 import assert from "node:assert/strict";
-import { openProgress } from "./progress.ts";
-import { makeBackup, emptyProgress } from "./backup.ts";
-import { milestone } from "./forecast.ts";
+import { openProgress } from "../src/progress.ts";
+import { makeBackup, emptyProgress } from "../src/backup.ts";
+import { milestone } from "../src/forecast.ts";
 function storage() {
-  const m = new Map();
+  const m = new Map<string, string>();
   return {
-    getItem: (k) => m.get(k) ?? null,
-    setItem: (k, v) => m.set(k, v),
-    removeItem: (k) => m.delete(k),
+    getItem: (k: string) => m.get(k) ?? null,
+    setItem: (k: string, v: string) => m.set(k, v),
+    removeItem: (k: string) => m.delete(k),
     size: () => m.size,
   };
 }
-globalThis.localStorage = storage();
-globalThis.sessionStorage = storage();
+Object.defineProperty(globalThis, "localStorage", { value: storage() });
+Object.defineProperty(globalThis, "sessionStorage", { value: storage() });
 const key = "woord-v1",
   open = () => openProgress(key, 2000);
 const data = {
@@ -41,7 +41,7 @@ assert.equal(sessionStorage.size(), 0);
 open().prepare(data);
 localStorage.removeItem(key);
 assert.deepEqual(open().data, data);
-assert.deepEqual(JSON.parse(localStorage.getItem(key)), data);
+assert.deepEqual(JSON.parse(localStorage.getItem(key)!), data);
 open().prepare(data);
 const newer = { ...data, stars: [2, 3] };
 openProgress(key, 2000).save(newer);

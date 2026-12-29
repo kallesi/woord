@@ -1,6 +1,6 @@
 import fs from "node:fs";
 import sharp from "sharp";
-const svg = (w, h, s) =>
+const svg = (w: number, h: number, s: string) =>
   `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${w} ${h}">${s}</svg>`;
 const seal = `<rect width="64" height="64" rx="8" fill="#e74932"/>
 <g fill="#fff5df"><path d="M32 44Q14 39 15 14L26 21L32 10L38 21L49 14Q50 39 32 44Z"/>
@@ -24,10 +24,11 @@ for (const n of [180, 192, 512])
     .toFile("public/" + n + ".png");
 
 // A canal postcard with stepped gables and a little sailboat.
-const rep = (n, f) => Array.from({ length: n }, (_, i) => f(i)).join("");
-const group = (x, y, s, body) =>
+const rep = (n: number, f: (index: number) => string) =>
+  Array.from({ length: n }, (_, i) => f(i)).join("");
+const group = (x: number, y: number, s: number, body: string) =>
   `<g transform="translate(${x} ${y}) scale(${s})">${body}</g>`;
-const path = (d, fill = "none", width = 1.1) =>
+const path = (d: string, fill = "none", width = 1.1) =>
   `<path d="${d}" fill="${fill}" stroke-width="${width}"/>`;
 const ink = "#163645",
   paper = "#fff6dd";
@@ -38,7 +39,14 @@ const gables = [
   "M0 0L30 -30L60 0",
   "M0 0V-8H60V0",
 ];
-function house(x, y, s, style, rows, paint) {
+function house(
+  x: number,
+  y: number,
+  s: number,
+  style: number,
+  rows: number,
+  paint: string,
+) {
   const base = rows * 30 + 6;
   return group(
     x,

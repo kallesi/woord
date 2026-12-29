@@ -1,6 +1,6 @@
 // Keep native editing shortcuts in search and answer fields.
 (() => {
-  const editing = (target) =>
+  const editing = (target: EventTarget | null) =>
     target instanceof HTMLElement &&
     (target.matches("input, textarea") || target.isContentEditable);
   for (const type of ["copy", "selectstart"]) {
@@ -24,8 +24,13 @@ for (const type of ["gesturestart", "gesturechange", "touchmove", "wheel"]) {
   document.addEventListener(
     type,
     (event) => {
-      if (type === "touchmove" && event.touches.length < 2) return;
-      if (type === "wheel" && !event.ctrlKey) return;
+      if (
+        type === "touchmove" &&
+        "touches" in event &&
+        (event as TouchEvent).touches.length < 2
+      )
+        return;
+      if (event instanceof WheelEvent && !event.ctrlKey) return;
       if (event.cancelable) event.preventDefault();
     },
     { passive: false, capture: true },
