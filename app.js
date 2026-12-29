@@ -734,7 +734,7 @@ function next() {
      : cards
        ? btn("flip", "Show meaning", "primary")
        : typing
-         ? `<form><input required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}">` +
+         ? `<form novalidate><input required autofocus autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" placeholder="${language} · ${nl[0] + "_".repeat(nl.length - 1)}">` +
            btn("submit", "Check", "primary") +
            "</form>"
          : '<div class="opts">' +
@@ -833,7 +833,7 @@ function popup(t, s) {
   modal.setAttribute("aria-label", t);
   modal.scrollTop = 0;
   modal.innerHTML =
-    '<div class="row sheet-title"><h3>' +
+    '<div class="row sheet-title"><h3 tabindex="-1" autofocus>' +
     t +
     "</h3>" +
     btn("close", icon("x"), "", "Close") +
@@ -841,6 +841,8 @@ function popup(t, s) {
     s;
   icons();
   modal.showModal();
+  modal.querySelector("h3").focus({ preventScroll: true });
+  modal.scrollTop = 0;
 }
 let installPrompt;
 window.addEventListener("beforeinstallprompt", (event) => {
@@ -851,11 +853,11 @@ window.addEventListener("appinstalled", () => {
   installPrompt = null;
   toast("Woord installed");
 });
+const installed = () =>
+  window.matchMedia("(display-mode: standalone)").matches ||
+  navigator.standalone;
 async function install() {
-  if (
-    window.matchMedia("(display-mode: standalone)").matches ||
-    navigator.standalone
-  )
+  if (installed())
     return popup(
       "Woord is installed",
       "<p>Open Woord online once to cache lessons and pronunciation for offline study.</p>",
@@ -903,11 +905,19 @@ function settings() {
       btn("import", "Restore from JSON" + icon("upload")) +
       '<input hidden type=file accept=".json,application/json">' +
       '</section><h4>About Woord</h4><section class="settings-group">' +
-      btn("install", "Install Woord" + icon("smartphone")) +
+      (installed()
+        ? ""
+        : btn("install", "Install Woord" + icon("smartphone"))) +
       btn("info", "Research & method" + icon("info")) +
       "</section><small>Progress saves automatically in Woord. Keep a separate JSON file in a folder you own. No Woord account is required.</small>",
   );
   $("dialog input").onchange = restore;
+}
+function fileError(message) {
+  popup(
+    "Backup & restore",
+    "<p>" + message + "</p>" + btn("close", "OK", "primary"),
+  );
 }
 async function exportFile(share) {
   let file;
@@ -919,7 +929,7 @@ async function exportFile(share) {
       { type: "application/json" },
     );
   } catch {
-    return alert("Could not export Dutch progress.");
+    return fileError("Could not export Dutch progress.");
   }
   if (share && window.showSaveFilePicker) {
     let handle;
@@ -947,7 +957,7 @@ async function exportFile(share) {
     } catch (error) {
       if (error.name === "AbortError") return;
       if (handle)
-        return alert(
+        return fileError(
           "Could not save this file. Try another location or Download JSON in Settings.",
         );
     }
@@ -977,21 +987,25 @@ async function restore(e) {
     e.target.value = "";
     data = parseBackup(await file.text(), deck.length);
   } catch {
-    return alert("Invalid Woord backup. Progress has not been changed.");
+    return fileError("Invalid Woord backup. Progress has not been changed.");
   }
   restoreData(data);
 }
 function restoreData(data) {
-  if (
-    !confirm(
-      `Replace Dutch progress with this backup?\n\n${Object.keys(data.words).length} studied · ${data.known?.length || 0} set aside`,
-    )
-  )
-    return;
+  popup(
+    "Restore progress?",
+    `<p>This file contains <b>${Object.keys(data.words).length} words studied</b> and ${data.known?.length || 0} set aside. Restoring replaces the current learning record on this device.</p>` +
+      btn("restoreNow", "Replace progress", "primary") +
+      btn("settings", "Cancel"),
+  );
+  modal.querySelector('[data-a="restoreNow"]').onclick = () =>
+    applyRestore(data);
+}
+function applyRestore(data) {
   try {
     progressStore.replace(data);
   } catch {
-    return alert("Could not restore progress. Check available storage.");
+    return fileError("Could not restore progress. Check available storage.");
   }
   state = data;
   blocked = "";
@@ -1002,6 +1016,8 @@ function restoreData(data) {
 }
 document.onsubmit = (e) => {
   e.preventDefault();
+  if (!e.target.querySelector("input").value.trim())
+    return e.target.querySelector("input").focus();
   answer(
     $("input").value.trim().normalize().toLowerCase() === deck[round.item.i][0],
   );
@@ -1261,7 +1277,11 @@ document.onclick = (e) => {
     try {
       theme.choose(theme.options[n]);
     } catch {
-      alert("Appearance changed for this session only.");
+      return popup(
+        "Appearance",
+        "<p>Appearance changed for this session only.</p>" +
+          btn("settings", "Back to Settings", "primary"),
+      );
     }
     return settings();
   }

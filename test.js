@@ -20,6 +20,19 @@ await p.addInitScript(() => {
 await p.goto("http://localhost:4191/");
 await p.waitForSelector(".hero");
 await p.evaluate(() => document.fonts.ready);
+await p.locator(".hero h1").dblclick();
+assert.equal(await p.evaluate(() => getSelection().toString()), "");
+await p.keyboard.press("Control+a");
+assert.equal(await p.evaluate(() => getSelection().toString()), "");
+assert.equal(
+  await p
+    .locator(".hero h1")
+    .evaluate((el) =>
+      el.dispatchEvent(new Event("copy", { bubbles: true, cancelable: true })),
+    ),
+  false,
+);
+
 for (let width of [1280, 768, 320, 390]) {
   await p.setViewportSize({ width, height: 900 });
   assert.ok(
@@ -54,6 +67,20 @@ for (const width of [1280, 390]) {
   await p.screenshot({ path: "/tmp/night" + width + ".png", fullPage: true });
 }
 await click("settings");
+assert.equal(
+  await p
+    .locator("dialog [data-a=close]")
+    .evaluate((el) => getComputedStyle(el).outlineStyle),
+  "none",
+);
+await p.keyboard.press("Tab");
+assert.equal(await p.evaluate(() => document.activeElement.dataset.a), "close");
+assert.equal(
+  await p
+    .locator("dialog [data-a=close]")
+    .evaluate((el) => getComputedStyle(el).outlineStyle),
+  "solid",
+);
 await click("appearance");
 await click("theme1");
 assert.equal(await theme(), "light");
@@ -168,7 +195,10 @@ await p.fill("input", "slim");
 await p.locator(".detail").first().click();
 assert.match(await p.innerText("dialog"), /slank/);
 await click("close");
-await p.fill("input", "fiets");
+await p.fill("input", "test");
+await p.keyboard.press("Control+a");
+await p.keyboard.type("fiets");
+assert.equal(await p.inputValue("input"), "fiets");
 await p.fill("input", "water");
 await p.locator(".entry button:last-child").first().click();
 assert.equal((await state()).stars.length, 1);
@@ -210,8 +240,12 @@ assert.match(await p.innerText(".garden"), /10 \/ 2,000/);
 await click("p0");
 assert.equal((await state()).plan.months, 3);
 await click("settings");
-p.on("dialog", (d) => d.accept());
+
 await p.setInputFiles("dialog input", file);
+await p.locator("dialog [data-a=settings]").click();
+assert.equal((await state()).plan.months, 3);
+await p.setInputFiles("dialog input", file);
+await click("restoreNow");
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).plan.months, 2);
 await click("mode2");
@@ -274,6 +308,7 @@ await click("close");
 assert.equal((await state()).known.length, 0);
 await click("settings");
 await p.setInputFiles("dialog input", secondFile);
+await click("restoreNow");
 await p.waitForSelector("dialog", { state: "hidden" });
 assert.equal((await state()).known.length, 99);
 await click("p0");
@@ -352,7 +387,29 @@ const mobile = await browser.newPage({ ...devices["Pixel 7"] });
 await mobile.goto("http://localhost:4191/");
 await mobile.evaluate(() => navigator.serviceWorker.ready);
 const tap = (a) => mobile.tap('[data-a="' + a + '"]');
+assert.deepEqual(
+  await mobile.evaluate(() =>
+    [1, 2].map((n) =>
+      document.dispatchEvent(
+        new TouchEvent("touchmove", {
+          cancelable: true,
+          touches: Array.from(
+            { length: n },
+            (_, identifier) => new Touch({ target: document.body, identifier }),
+          ),
+        }),
+      ),
+    ),
+  ),
+  [true, false],
+);
 await tap("settings");
+assert.equal(
+  await mobile
+    .locator("dialog [data-a=close]")
+    .evaluate((el) => getComputedStyle(el).outlineStyle),
+  "none",
+);
 await tap("install");
 await mobile.waitForSelector("dialog h4");
 assert.match(await mobile.innerText("dialog"), /Android/);
@@ -373,8 +430,9 @@ await mobile.addInitScript(() => {
     };
   };
 });
-mobile.on("dialog", (d) => d.accept());
+
 await mobile.setInputFiles("dialog input", file);
+await tap("restoreNow");
 await mobile.waitForSelector("dialog", { state: "hidden" });
 await mobile.context().setOffline(true);
 await mobile.reload();
