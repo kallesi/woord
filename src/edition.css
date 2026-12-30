@@ -273,26 +273,73 @@ button,
   color: var(--muted);
 }
 :root .atlas .row > b {
-  background: conic-gradient(var(--jade) var(--pct), var(--line) 0);
+  background: conic-gradient(var(--mastered) var(--pct), var(--line) 0);
 }
 :root .atlas .row > b span {
   background: var(--surface);
 }
-:root .c0 {
-  background: var(--line);
-  fill: var(--line);
+:root {
+  --started: #eb795b;
+  --step1: #9864d8;
+  --step2: #397ee0;
+  --step3: #10b7be;
+  --step4: #21935a;
+  --mastered: #edac22;
+  --aside: #8493aa;
 }
-:root .c1 {
-  background: #c78d42;
-  fill: #c78d42;
+:root[data-theme="dark"] {
+  --step1: #be97ff;
+  --step2: #629bff;
+  --step3: #43d5e0;
+  --step4: #59ca7c;
+  --mastered: #ffce60;
 }
-:root .c2 {
-  background: var(--jade);
-  fill: var(--jade);
+.c0 {
+  --stage: var(--line);
 }
-:root .c3 {
-  background: #8493aa;
-  fill: #8493aa;
+.c1 {
+  --stage: var(--started);
+}
+.c2 {
+  --stage: var(--step1);
+}
+.c3 {
+  --stage: var(--step2);
+}
+.c4 {
+  --stage: var(--step3);
+}
+.c5 {
+  --stage: var(--step4);
+}
+.c6 {
+  --stage: var(--mastered);
+}
+.c7 {
+  --stage: var(--aside);
+}
+.tile path {
+  fill: var(--stage);
+}
+:is(.details, .legend, .mastery-line) i {
+  background: var(--stage);
+}
+.atlas .legend {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 18px;
+}
+.atlas .legend b {
+  margin-left: auto;
+}
+@media (max-width: 360px) {
+  .atlas .legend {
+    column-gap: 10px;
+  }
+  .atlas .legend span {
+    font-size: 12px;
+    gap: 4px;
+  }
 }
 :root .tile svg {
   width: 100%;
@@ -1441,7 +1488,13 @@ main.lesson {
 :root :is(.forecast-card, .forecast-summary) {
   --rail: #ffffff36;
   --fill: #ffce60;
-  --partial: #66dfcc;
+  --partial: linear-gradient(
+    90deg,
+    var(--step4) 25%,
+    var(--step3) 25% 50%,
+    var(--step2) 50% 75%,
+    var(--step1) 75%
+  );
   color: #fffaf0;
   background: #173654;
   border-radius: 20px;
@@ -1488,11 +1541,9 @@ main.lesson {
 }
 .mastery-line > .earned {
   min-width: 3px;
-  background: linear-gradient(
-    to right,
-    var(--fill) var(--gold),
-    var(--partial) var(--gold)
-  );
+  background: none;
+  display: flex;
+  overflow: hidden;
 }
 .mastery-numbers {
   color: #eef6ff;
@@ -1512,6 +1563,8 @@ main.lesson {
   background: var(--fill);
 }
 .mastery-numbers span + span::before {
+  width: 16px;
+  border-radius: 4px;
   background: var(--partial);
 }
 @media (max-width: 365px) {
@@ -1886,40 +1939,56 @@ main.lesson {
 }
 
 /* The first practice and scored attempts share the same result palette. */
-#feedback:has([data-result="hit"]), .story-options [data-result="hit"] {
+#feedback:has([data-result="hit"]),
+.story-options [data-result="hit"] {
   --result: #087452;
   --result-edge: #04543e;
   --result-wash: #e1f8ed;
   --result-text: #076546;
 }
-#feedback:has([data-result="miss"]), .story-options [data-result="miss"] {
+#feedback:has([data-result="miss"]),
+.story-options [data-result="miss"] {
   --result: #bb3929;
   --result-edge: #912618;
   --result-wash: #ffebe6;
   --result-text: #a52e20;
 }
-:root[data-theme="dark"] :is(#feedback:has([data-result="hit"]), .story-options [data-result="hit"]) {
+:root[data-theme="dark"]
+  :is(#feedback:has([data-result="hit"]), .story-options [data-result="hit"]) {
   --result-wash: #12392f;
   --result-text: #83edc0;
 }
-:root[data-theme="dark"] :is(#feedback:has([data-result="miss"]), .story-options [data-result="miss"]) {
+:root[data-theme="dark"]
+  :is(
+    #feedback:has([data-result="miss"]),
+    .story-options [data-result="miss"]
+  ) {
   --result-wash: #482824;
   --result-text: #ffab99;
 }
-:root main.lesson #feedback:not(:empty), :root .story-options button[data-result] {
+:root main.lesson #feedback:not(:empty),
+:root .story-options button[data-result] {
   border-radius: 18px;
   background: var(--result-wash);
   box-shadow: inset 0 0 0 2px var(--result);
 }
 @media (min-width: 561px) {
-  main.lesson #feedback:not(:empty) {padding: 16px;}
+  main.lesson #feedback:not(:empty) {
+    padding: 16px;
+  }
 }
 #feedback .answer-result {
   justify-content: flex-start;
   gap: 10px;
 }
-.result-copy { flex: 1; min-width: 0; }
-#feedback .answer-result h3 { color: var(--result-text); margin: 0 0 2px; }
+.result-copy {
+  flex: 1;
+  min-width: 0;
+}
+#feedback .answer-result h3 {
+  color: var(--result-text);
+  margin: 0 0 2px;
+}
 .result-mark {
   display: grid;
   place-items: center;
@@ -1931,29 +2000,59 @@ main.lesson {
   background: var(--result);
   box-shadow: 0 3px var(--result-edge);
 }
-.result-mark svg { width: 25px; height: 25px; stroke-width: 3.5; }
+.result-mark svg {
+  width: 25px;
+  height: 25px;
+  stroke-width: 3.5;
+}
 :root #feedback .primary {
   background: var(--result);
   box-shadow: 0 4px var(--result-edge);
 }
 @media (prefers-reduced-motion: no-preference) {
-  .lesson #feedback:not(:empty) { animation: result-in 190ms ease-out; }
-  [data-result="hit"] .result-mark, .story-options [data-result="hit"], .opts .correct {
+  .lesson #feedback:not(:empty) {
+    animation: result-in 190ms ease-out;
+  }
+  [data-result="hit"] .result-mark,
+  .story-options [data-result="hit"],
+  .opts .correct {
     animation: result-pop 390ms ease-out;
   }
-  [data-result="miss"] .result-mark, .story-options [data-result="miss"], .opts .wrong, .pair.wrong {
+  [data-result="miss"] .result-mark,
+  .story-options [data-result="miss"],
+  .opts .wrong,
+  .pair.wrong {
     animation: result-shake 330ms ease-out;
   }
-  @keyframes result-in { from { opacity: 0.4; translate: 0 10px; } }
+  @keyframes result-in {
+    from {
+      opacity: 0.4;
+      translate: 0 10px;
+    }
+  }
   @keyframes result-pop {
-    0% { transform: scale(.85); }
-    48% { transform: scale(1.08); }
-    76% { transform: scale(.98); }
+    0% {
+      transform: scale(0.85);
+    }
+    48% {
+      transform: scale(1.08);
+    }
+    76% {
+      transform: scale(0.98);
+    }
   }
   @keyframes result-shake {
-    18% { transform: translateX(-6px); }
-    38% { transform: translateX(5px); }
-    58% { transform: translateX(-4px); }
-    78% { transform: translateX(2px); }
+    18% {
+      transform: translateX(-6px);
+    }
+    38% {
+      transform: translateX(5px);
+    }
+    58% {
+      transform: translateX(-4px);
+    }
+    78% {
+      transform: translateX(2px);
+    }
   }
 }

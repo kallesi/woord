@@ -299,7 +299,7 @@ function timeline() {
  ${f.estimated && !f.history && f.span >= 3 ? (zh ? "<p>近期学习数据不足，暂时按计划估算。</p>" : "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>") : ""}
  <p>${f.active ? `<b>${p.steps.toLocaleString("en-US")} / ${p.stepGoal.toLocaleString("en-US")}</b> ${text("mastery steps", "个掌握步骤")} · ${p.unseen.toLocaleString("en-US")}${text(" unseen", " 个未学")}` : ""}${deck.length - f.active ? (f.active ? " · " : "") + (deck.length - f.active) + text(" set aside", " 个已跳过") : ""}</p>
  <details class="estimate-help"><summary>${t("How the dates are calculated")} ${icon("chevron-right")}</summary>
- <p>${text("Each word has five steps. Gold shows mastered words. Teal shows steps earned on words you’re learning. Each correct scheduled answer adds one step up to five. A miss resets that word’s steps. Guesses and extra practice earn no steps. Words set aside are excluded.", "每个词分五步掌握。金色代表已掌握的词，青色代表学习中已完成的步骤。按计划每答对一次前进一步，最多五步。答错会重置该词的进度。猜测与额外练习不增加步数，已跳过的词不计入总数。")}</p>
+ <p>${text("Each word has five steps. Gold shows mastered words. Violet, blue, turquoise and green show steps one through four. Each correct scheduled answer adds one step up to five. A miss resets that word’s steps. Guesses and extra practice earn no steps. Words set aside are excluded.", "每个词分五步掌握。金色代表已掌握的词，紫色、蓝色、青色和绿色分别表示第一至第四步。按计划每答对一次前进一步，最多五步。答错会重置该词的进度。猜测与额外练习不增加步数，已跳过的词不计入总数。")}</p>
  <p>${text("After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.", "完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。")}</p>
  <p>${text("Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.", "近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。")}</p>
  <p>${text("Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.", "每日目标按课程词序分配。长词预计最多需要短词的 1.5 倍学习时间，因此每天的词数可能不同。")}</p>
@@ -366,16 +366,30 @@ function retired(i: number) {
 }
 const available = () => ids.filter((i) => !retired(i));
 const bandIds = (b: number) => ids.slice(b * 100, b * 100 + 100);
-const category = (i: number) =>
-  retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0;
-const labels = ["New", "Learning", "Mastered", "Set aside"];
+const testable = (i: number) => !retired(i) && !mastered(i);
+// The map separates unstudied words from attempts with no review credit.
+function stage(i: number) {
+  if (retired(i)) return 7;
+  const word = rec(i);
+  return word ? 1 + Math.min(5, word.level) : 0;
+}
+function stageLabels() {
+  return [
+    t("New"),
+    text("Started", "已接触"),
+    ...[1, 2, 3, 4].map((n) => (zh ? `第 ${n} 步` : `Step ${n}`)),
+    t("Mastered"),
+    t("Set aside"),
+  ];
+}
 function stats() {
-  // Group squares by color so each band needs at most four SVG paths.
+  // One SVG path per stage within each block.
+  const labels = stageLabels();
   const counts = labels.map(() => 0);
   const tiles = Array.from({ length: 20 }, (_, band) => {
     const paths = labels.map(() => "");
     for (let n = 0; n < 100; n++) {
-      const group = category(band * 100 + n);
+      const group = stage(band * 100 + n);
       counts[group]++;
       paths[group] += `M${(n % 10) * 5} ${Math.floor(n / 10) * 5}h4v4h-4Z`;
     }
@@ -389,21 +403,22 @@ function stats() {
       text("Words ", "单词 ") + (100 * band + 1) + "–" + (100 * band + 100),
     );
   }).join("");
-  const total = counts[2],
+  const total = counts[6],
     percent = +(total / 20).toFixed(2);
   return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>${t("Words mastered")}</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
  <div class="map">${tiles}</div>
- <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + t(l) + " <b>" + counts[k] + "</b></span>").join("")}</div>
+ <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + l + " <b>" + counts[k] + "</b></span>").join("")}</div>
  <small>${t("Each square is one word, grouped by frequency. Tap a block to explore 100 words.")}</small></section>`;
 }
 function band(b: number) {
   const group = bandIds(b);
+  const labels = stageLabels();
   popup(
     text("Words ", "单词 ") + (b * 100 + 1) + "–" + (b + 1) * 100,
     "<p>" +
-      group.filter((i) => category(i) === 2).length +
+      group.filter((i) => stage(i) === 6).length +
       text(" of 100 mastered</p>", " / 100 已掌握</p>") +
-      (group.some((i) => category(i) < 2)
+      (group.some(testable)
         ? btn("test" + b, t("Take vocabulary test") + " " + icon("arrow-right"))
         : "") +
       (group.some(retired)
@@ -414,12 +429,12 @@ function band(b: number) {
         .map(
           (i) =>
             '<div class="entry"><i class="c' +
-            category(i) +
+            stage(i) +
             '"></i><div class="grow">' +
             deck[i][0] +
             " · " +
             deck[i][1] +
-            "</div>" +
+            "<br><small>" + labels[stage(i)] + "</small></div>" +
             (retired(i) ? btn("undo" + i, t("Restore"), "small") : "") +
             "</div>",
         )
@@ -428,7 +443,7 @@ function band(b: number) {
   );
 }
 function placement(b: number) {
-  const pool = bandIds(b).filter((i) => category(i) < 2);
+  const pool = bandIds(b).filter(testable);
   if (!pool.length) return;
   const sample = shuffle(pool).slice(0, 10);
   modal.close();
@@ -1356,7 +1371,7 @@ document.onclick = (e) => {
     return update(b, prepareUpdate);
   }
   if (a === "placement") {
-    const first = ids.find((i) => category(i) < 2);
+    const first = ids.find(testable);
     if (first === undefined)
       return toast(t("All words mastered or set aside."));
     const index = Math.floor(first / 100);
@@ -1379,7 +1394,7 @@ document.onclick = (e) => {
             j +
             '" ' +
             (index === j ? "selected" : "") +
-            (bandIds(j).every((i) => category(i) > 1) ? " disabled" : "") +
+            (!bandIds(j).some(testable) ? " disabled" : "") +
             ">" +
             text("Words ", "单词 ") +
             (100 * j + 1) +

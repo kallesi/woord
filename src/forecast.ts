@@ -62,6 +62,7 @@ export function pace(
     steps = 0,
     reviewed = 0;
   const reviews = [];
+  const levelCounts = [0, 0, 0, 0, 0, 0];
   for (let i = 0; i < size; i++) {
     const w = state.words[i];
     // Historical first attempts still count if a word was later set aside.
@@ -71,7 +72,11 @@ export function pace(
       else if (answered.has(i)) reviewed++;
     }
     if (skip.has(i)) continue;
-    if (w) steps += Math.min(5, w.level);
+    if (w) {
+      const level = Math.min(5, w.level);
+      steps += level;
+      levelCounts[level]++;
+    }
     if (w?.level >= 5) mastered++;
     if (!(w?.level >= 5)) remaining++;
     if (!w) unseen++;
@@ -101,6 +106,7 @@ export function pace(
   const stepGoal = (mastered + remaining) * 5;
   return {
     steps,
+    levelCounts,
     stepGoal,
     learning: remaining - unseen,
     months,

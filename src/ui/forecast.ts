@@ -16,7 +16,15 @@ export const longDate = (date: Date) =>
 export function masteryProgress(p: ReturnType<typeof pace>) {
   if (!p.stepGoal) return { markup: "", label: t("All words set aside") };
   const width = (100 * p.steps) / p.stepGoal;
-  const gold = p.steps ? (100 * (5 * p.mastered)) / p.steps : 0;
+  // The meter measures earned steps, while the map counts individual words.
+  const segments = [5, 4, 3, 2, 1]
+    .map((level) => {
+      const earned = p.levelCounts[level] * level;
+      return earned
+        ? `<i class="c${level + 1}" style="flex:${earned}"></i>`
+        : "";
+    })
+    .join("");
   const percent = Number(width.toFixed(2)) + "%";
   const mastered =
     p.mastered.toLocaleString("en-US") +
@@ -34,7 +42,7 @@ export function masteryProgress(p: ReturnType<typeof pace>) {
     " · " +
     learning;
   const markup = `<span class="step-meter">
-    <span class="mastery-line" aria-hidden="true"><span class="${p.steps ? "earned" : ""}" style="width:${width}%;--gold:${gold}%"></span></span>
+    <span class="mastery-line" aria-hidden="true"><span class="${p.steps ? "earned" : ""}" style="width:${width}%">${segments}</span></span>
     <b>${percent}</b></span>
     <span class="mastery-numbers"><span>${mastered}</span><span>${learning}</span></span>`;
   return { markup, label };

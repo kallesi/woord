@@ -662,18 +662,6 @@ input {
   aspect-ratio: 1;
   border-radius: 25%;
 }
-.c0 {
-  background: #e4eaf0;
-}
-.c1 {
-  background: #ff9935;
-}
-.c2 {
-  background: #16a184;
-}
-.c3 {
-  background: #8162df;
-}
 .legend {
   display: flex;
   gap: 16px;

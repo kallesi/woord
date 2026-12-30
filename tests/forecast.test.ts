@@ -86,6 +86,7 @@ const current = pace(partial, 4, day, undefined, now);
 assert.equal(current.months, 12);
 assert.equal(current.remaining, 2);
 assert.equal(current.steps, 12);
+assert.deepEqual(current.levelCounts, [0, 0, 0, 1, 1, 1]);
 assert.equal(current.stepGoal, 15);
 assert.equal(current.learning, 2);
 const early = pace(
