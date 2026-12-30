@@ -88,7 +88,7 @@ export function question(
         ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
           intro
             ? html`<h3>${en}</h3>
-                ${unsafeHTML(picture(i, drawing) || `<button class="small" data-a="draw${i}">${text("Draw a memory cue", "画一幅记忆图")}</button>`)}
+                ${unsafeHTML(picture(i, drawing))}
                 ${example(i)}`
             : nothing
         }
@@ -154,7 +154,7 @@ export function feedback(
         ${r.points}/${r.attempts}</small
       >
     </div>
-    ${!r.test ? unsafeHTML(picture(i, drawing)) : nothing}
+    ${!r.test && drawing ? unsafeHTML(picture(i, drawing)) : nothing}
     ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
     ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess && (retry || item.repeat) ? html`<p>${text("Correct guess. No practice point.", "猜对了，本题不计分。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button

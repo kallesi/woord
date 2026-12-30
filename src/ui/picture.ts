@@ -1,43 +1,25 @@
 import { deck } from "../course.ts";
 import { text } from "../locale.ts";
 import pictures from "../../data/pictures.txt?raw";
-import symbols from "../../data/symbols.txt?raw";
-import atlas from "./cues.svg?url";
 import "./picture.css";
 
-const cues = new Map<string, string[]>();
-for (const line of symbols.trim().split("\n")) {
-  const [key, en, zh] = line.split("|");
-  const [symbol, ...words] = key.split(" ");
-  for (const word of words) cues.set(word, [symbol, en, zh]);
-}
+// Only show reviewed, literal matches. Never infer a picture from a translation.
+const cues = new Map<string, string>();
 for (const line of pictures.trim().split("\n")) {
-  const [key, en, zh] = line.split("|");
-  const [word, symbol] = key.split(" ");
-  cues.set(word, [symbol, en, zh]);
-}
-function illustration(symbol: string) {
-  if (symbol === "cup") return '<span class="memory-art comic scene-1"></span>';
-  if (/^\d+$/.test(symbol)) {
-    const scene = +symbol >= 12;
-    const i = +symbol - (scene ? 12 : 0);
-    const cols = scene ? 4 : 3;
-    return `<span class="memory-art portrait${scene ? " vignette" : ""}" style="background-position:${((i % cols) * 100) / (cols - 1)}% ${(Math.floor(i / cols) * 100) / 3}%"></span>`;
-  }
-  const glyphs = symbol
-    .split("+")
-    .map((id) => `<svg viewBox="0 0 24 24"><use href="${atlas}#${id}"/></svg>`)
-    .join("");
-  return `<span class="memory-art motif${symbol === "MoneyBag" ? " money" : ""}">${glyphs}</span>`;
+  const [id, ...words] = line.split(" ");
+  for (const word of words) cues.set(word, id);
 }
 const sketch = (path: string) =>
   `<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${path}" /></svg>`;
 export function picture(i: number, path?: string, editable = false) {
-  const [symbol, en, cn] = cues.get(deck[i][0]) ?? [];
-  const visual = path ? sketch(path) : symbol ? illustration(symbol) : "";
-  const caption = !path && en ? text(en, cn) : "";
+  const id = cues.get(deck[i][0]);
+  const visual = path
+    ? sketch(path)
+    : id
+      ? `<img class="memory-art" alt="" draggable="false" src="./symbols/${id}.svg">`
+      : "";
   if (!visual && !editable) return "";
-  return `<div class="memory-cue" data-cue="${i}">${visual ? `<div class="cue-body"><span aria-hidden="true">${visual}</span>${caption ? `<span>${caption}</span>` : ""}</div>` : ""}
+  return `<div class="memory-cue" data-cue="${i}">${visual}
  ${editable ? `<button class="small" data-a="draw${i}">${path ? text("Edit my drawing", "编辑我的图画") : text("Draw a memory cue", "画一幅记忆图")}</button>` : ""}</div>`;
 }
 export function sketchEditor(

@@ -13,8 +13,7 @@
     "test:browser": "node tests/browser.test.ts && node tests/offline.test.ts && node tests/motion.test.ts && node tests/sheets.test.ts && node tests/chinese.test.ts && node tests/keyboard.test.ts && node tests/lesson-screen.test.ts && node tests/pictures.test.ts && node tests/update.test.ts",
     "art": "node scripts/art.ts",
     "benchmark": "node scripts/benchmark.ts",
-    "screenshots": "node scripts/screenshots.ts",
-    "cues": "node scripts/cue-art.ts"
+    "screenshots": "node scripts/screenshots.ts"
   },
   "license": "ISC",
   "type": "module",

@@ -7,35 +7,19 @@ const names = (file: string) =>
   readFileSync("data/" + file + ".txt", "utf8")
     .trim()
     .split("\n");
-const starter = names("dutch-lessons")
-  .filter((x) => !x.startsWith("#"))
-  .map((x) => x.split("|")[0]);
-const cues = names("pictures").map((x) => x.split(" ")[0]);
-assert.deepEqual(cues, starter);
-const atlas = readFileSync("src/ui/cues.svg", "utf8");
-const coverage: string[] = [];
-for (const file of ["pictures", "symbols"]) {
-  for (const row of names(file)) {
-    const [key, ...captions] = row.split("|");
-    const fields = key.split(" ");
-    const id = (file === "pictures" ? fields.pop() : fields.shift())!;
-    coverage.push(...fields);
-    assert.ok(
-      fields.length &&
-        (!captions.length ||
-          (captions.length === 2 && captions.every((x) => x.trim()))),
-      row,
-    );
-    if (id === "cup") continue;
-    if (/^\d+$/.test(id)) assert.ok(Number(id) < 28, row);
-    else
-      for (const glyph of id.split("+"))
-        assert.ok(atlas.includes('<symbol id="' + glyph + '"'), row);
+const deck = JSON.parse(readFileSync("data/deck.json", "utf8")) as string[][];
+const mapped = new Set<string>();
+for (const row of names("pictures")) {
+  const [id, ...words] = row.split(" ");
+  assert.match(id, /^[a-z]+$/);
+  assert.ok(words.length);
+  assert.match(readFileSync("public/symbols/" + id + ".svg", "utf8"), /<svg /);
+  for (const word of words) {
+    assert.equal(deck.find(([w]) => w === word)?.[1], id, word);
+    assert.ok(!mapped.has(word), word);
+    mapped.add(word);
   }
 }
-const deck = JSON.parse(readFileSync("data/deck.json", "utf8")) as string[][];
-assert.equal(coverage.length, 2000);
-assert.deepEqual(coverage.sort(), deck.map(([word]) => word).sort());
 const server = await preview({
   build: { outDir: process.argv[2] ?? "dist" },
   preview: { port: 4342, strictPort: true },
@@ -63,6 +47,18 @@ try {
   }
   await p.reload();
   await p.evaluate(() => document.fonts.ready);
+  await p.evaluate(
+    async (ids) => {
+      await Promise.all(
+        ids.map(async (id) => {
+          const img = new Image();
+          img.src = "./symbols/" + id + ".svg";
+          await img.decode();
+        }),
+      );
+    },
+    names("pictures").map((row) => row.split(" ")[0]),
+  );
   for (let i = 0; i < 3; i++) {
     if (i) await p.tap(".start-actions .primary");
     await p.waitForSelector(".scene-" + i);
@@ -86,41 +82,30 @@ try {
   await p.tap(".draw-link");
   await p.tap(".clear-sketch");
   await p.tap(".save-sketch");
-  await p.waitForSelector(".prompt .portrait");
-  assert.equal(await p.locator(".portrait").count(), 1);
+  await p.waitForSelector(".prompt .sketch", { state: "detached" });
   for (let i = 0; i < 4; i++) await tap("next");
   assert.equal(await p.locator(".memory-cue").count(), 0);
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
   await tap("answer" + id);
-  assert.equal(await p.locator("#feedback .memory-cue").count(), 1);
+  await p.waitForSelector("#feedback .primary");
+  assert.equal(await p.locator("#feedback .memory-cue").count(), 0);
   await snap("cue-result");
   await tap("exit");
   await tap("p1");
-  for (const [word, visual] of [
-    ["tussen", ".vignette"],
-    ["geld", ".motif"],
-    ["snelheid", ".motif"],
-    ["of", ".motif"],
+  for (const [word, id] of [
+    ["tussen", "between"],
+    ["geld", "money"],
+    ["zag", ""],
+    ["omdat", ""],
   ]) {
     await p.fill("input[type=search]", word);
     await tap("detail" + deck.findIndex(([w]) => w === word));
-    await p.waitForSelector(".memory-cue " + visual);
-    if (visual === ".motif")
-      await p.waitForFunction(() =>
-        [...document.querySelectorAll<SVGUseElement>(".memory-cue use")].every(
-          (el) => el.getBBox().width > 0,
-        ),
-      );
-    else assert.match(await p.innerText(".memory-cue"), /elephants/);
-    if (visual === ".motif") {
-      const tiles = p.locator(".memory-cue .motif > svg");
-      assert.equal(await tiles.count(), word === "of" ? 2 : 1);
-      if (word === "geld")
-        assert.match(
-          (await tiles.locator("use").getAttribute("href"))!,
-          /#MoneyBag$/,
-        );
-    }
+    await p.waitForSelector("dialog .memory-cue");
+    const art = p.locator("dialog .memory-art");
+    if (id) {
+      assert.equal(await art.getAttribute("src"), "./symbols/" + id + ".svg");
+      await art.evaluate((img) => (img as HTMLImageElement).decode());
+    } else assert.equal(await art.count(), 0);
     await snap("picture-" + word);
     await tap("close");
   }
@@ -157,7 +142,7 @@ try {
   await p.setViewportSize({ width: 320, height: 568 });
   await snap("short-story");
   console.log(
-    "Story, full deck coverage, hidden cues, word drawings and backup passed",
+    "Story, reviewed symbols, hidden cues, word drawings and backup passed",
   );
 } finally {
   await b.close();

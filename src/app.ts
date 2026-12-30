@@ -1441,7 +1441,7 @@ document.onclick = (e) => {
       "<h3>" +
       deck[round!.item!.i][1] +
       "</h3>" +
-      picture(round!.item!.i, state.drawings?.[round!.item!.i]) +
+      (state.drawings?.[round!.item!.i] ? picture(round!.item!.i, state.drawings[round!.item!.i]) : "") +
       example(round!.item!.i) +
       '<div class="opts">' +
       btn("miss", t("Again"), "secondary") +

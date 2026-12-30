@@ -45,9 +45,9 @@ After an introduction, learners choose the meaning. At review levels 1, 3, 5, 6 
 
 ### Illustrated vocabulary
 
-The 100 bilingual starter prompts live in `data/pictures.txt` as `word cue|English|中文`. The other 1,900 forms live in `data/symbols.txt` as `cue word word` with optional `|English|中文` prompts. Each form must appear exactly once. Numeric cues 0–11 refer to `memories.webp`, 12–27 to `scenes.webp`, and `cup` to the café comic. The three WebP sheets are AI-generated illustrations for Woord.
+The allowlist in `data/pictures.txt` pairs a symbol name with one or more Dutch forms. Each must match its English gloss exactly. Review the image against both translations before adding it. Matching filenames alone can confuse senses such as the tool “saw” and the verb “saw”. Unlisted words render without an automatic picture. The opening café comic is separate.
 
-Named cues select Lucide or custom pictograms. Join two names with `+` to show a pair. Run `npm run cues` after adding pictograms to regenerate the SVG sprite, then `npm run build && node tests/pictures.test.ts` to check coverage and offline rendering. The service worker caches the sprite and all three sheets.
+The SVG files in `public/symbols/` come unchanged from [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols/tree/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN) © 2018–2026 Steve Lee under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution appears in both languages in Research & method. Run `npm run build && node tests/pictures.test.ts` to validate the allowlist and decode every file offline.
 
 A personal sketch replaces the built-in cue until cleared. Only numeric pen strokes in a restricted path format are saved, with a 2,048-character limit per word. Backups include sketches keyed by the original word IDs. Drawing does not change a word’s score.
 

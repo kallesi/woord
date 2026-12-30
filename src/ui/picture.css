@@ -2,44 +2,14 @@
   margin: 12px auto;
   text-align: center;
 }
-.cue-body {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 12px;
-  font-size: 15px;
-  line-height: 1.35;
-}
-.cue-body > span + span {
-  text-align: left;
-  max-width: 23ch;
-}
 .memory-art {
-  display: grid;
-  place-items: center;
-  font-size: 34px;
-  line-height: 1;
-  min-width: 52px;
-  min-height: 48px;
-}
-.memory-art.portrait {
-  background-image: url(/memories.webp);
-  background-size: 300% 400%;
-  width: clamp(72px, 13svh, 124px);
+  display: block;
+  width: clamp(62px, 10svh, 88px);
   aspect-ratio: 1;
-  border-radius: 16px;
-}
-.memory-art.comic {
-  width: clamp(114px, 33vw, 162px);
-  border-radius: 14px;
-}
-.prompt .cue-body {
-  flex-direction: column;
-  gap: 7px;
-}
-.prompt .cue-body > span + span {
-  text-align: center;
-  max-width: 36ch;
+  margin: auto;
+  padding: 5px;
+  background: white;
+  border-radius: 12px;
 }
 :root main.lesson .prompt[data-intro="yes"]:has(.memory-cue) h1 {
   margin-top: 4px;
@@ -47,12 +17,6 @@
 :root main.lesson .prompt[data-intro="yes"] .memory-cue + p {
   margin: 10px auto 0;
   padding-top: 10px;
-}
-#feedback .memory-art.portrait {
-  width: 58px;
-}
-#feedback .cue-body {
-  font-size: 14px;
 }
 #feedback .memory-cue {
   margin: 6px auto;
@@ -87,15 +51,6 @@
   font-size: 14px;
 }
 @media (max-height: 700px) {
-  .prompt .cue-body {
-    flex-direction: row;
-  }
-  .prompt .cue-body > span + span {
-    text-align: left;
-  }
-  .prompt .memory-art.portrait {
-    width: 65px;
-  }
   .memory-cue .sketch {
     width: 94px;
   }
@@ -104,40 +59,4 @@
 .prompt .draw-link {
   margin-left: auto;
   color: var(--seal);
-}
-.memory-art.vignette {
-  background-image: url(/scenes.webp);
-  background-size: 400% 400%;
-}
-.memory-art.motif {
-  --tile: clamp(66px, 11svh, 92px);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  gap: 5px;
-  height: var(--tile);
-  min-width: var(--tile);
-  background: #fff1d9;
-  border-radius: 16px;
-  padding-inline: 8px;
-}
-:root .motif > svg {
-  width: calc(var(--tile) * 0.59);
-  height: calc(var(--tile) * 0.59);
-  flex: none;
-}
-:root .motif > svg:not(:only-child) {
-  width: calc(var(--tile) * 0.51);
-}
-:root .motif.money > svg {
-  width: calc(var(--tile) * 0.85);
-  height: calc(var(--tile) * 0.85);
-}
-#feedback .motif {
-  --tile: 54px;
-}
-@media (max-height: 700px) {
-  .prompt .motif {
-    --tile: 58px;
-  }
 }

@@ -17,7 +17,8 @@ The Dutch record uses `woord-v1` and the external JSON format uses version 2. Wo
 
 | Material | Evidence and transfer checks |
 | --- | --- |
-| Application code and artwork | The package declares ISC. Confirm copyright holders, contributor permissions and the scope of any transfer. Existing public releases may be reused under their original terms. |
+| Vocabulary pictograms | [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols), © 2018–2026 Steve Lee, [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Preserve attribution and share adaptations of the symbols under the same license. |
+| Application code and original artwork | The package declares ISC. Confirm copyright holders, contributor permissions and the scope of any transfer. Existing public releases may be reused under their original terms. |
 | Dutch deck | The [data notes](DEVELOPMENT.md#data) identify the source and CC BY-SA 4.0 terms. Preserve attribution and share-alike terms for the adapted deck. Arrange Dutch editorial review of glosses and examples. |
 | Audio | [Recording credits](public/credits.html) identify the ten human recordings and the Supertonic 3 AI voice. Preserve attribution, check the terms for each recording and the voice model, and retain source files and generation settings where available. The runtime packs are checked in. See the [build notes](DEVELOPMENT.md#audio-placement-and-personalization) for regeneration and verification. |
 | Dependencies | [Notices](public/notices.txt) accompany the shipped assets. Review the locked dependencies and native SDK licenses for each distribution channel. |

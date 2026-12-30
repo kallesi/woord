@@ -12,7 +12,9 @@
 
 The opening comic introduces a simple habit. Learn a few frequent words, picture what they mean, then watch a short Dutch video whose actions make the speech easy to follow. Replay it in **Research & method**.
 
-[New-word cards](docs/images/illustration.png) include a visual cue for every one of the 2,000 Dutch word forms. For [*tussen*](docs/images/tussen.png) (between), the learner sees Noor squeezed between two elephants. For *omdat* (because), one falling domino knocks over the next. Related forms share scenes and pictograms. Selected cues include a short prompt in English or Simplified Chinese. The pictures disappear during recall. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
+Selected words have a simple pictogram on first introduction and in the Word bank. See [*geld*](docs/images/geld.png) and [*tussen*](docs/images/tussen.png). Recall and corrections omit automatic pictures. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
+
+[Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols) © 2018–2026 Steve Lee, used unchanged under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
 
 ## A learner can see where to spend the next ten minutes
 
