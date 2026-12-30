@@ -7,7 +7,6 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
-import { games, playGame, collection } from "./ui/games.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
@@ -18,6 +17,8 @@ import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
 import { lockLesson } from "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
+import { bindTiles } from "./ui/games.ts";
+import "./games.css";
 import { question, feedback } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
@@ -73,7 +74,6 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
-import "./games.css";
 import { tabNavigation } from "./tabs.ts";
 import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
@@ -102,7 +102,6 @@ let state = emptyProgress(),
   filter = 0,
   q = "",
   round: Lesson | null = null,
-  playing = false,
   game: Match | null = null,
   timer: number;
 function toast(s: string) {
@@ -346,7 +345,7 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}${games(state)}
+  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
     ${fragment(garden(p.studied, p.mastered))}
     <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
     <div class="row lower">
@@ -519,7 +518,7 @@ function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
   return html`<h2>${t("Progress")}</h2>
-    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}${collection(state)}
+    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}
     <section class="box panel">
       <h3>${t("Learning history")}</h3>
       ${[
@@ -599,7 +598,7 @@ function renderPage(target: HTMLElement, index: number, animateFilter = false) {
   }
 }
 const navigate = tabNavigation(
-  () => (starting || round || playing || game || modal.open ? -1 : page),
+  () => (starting || round || game || modal.open ? -1 : page),
   renderPage,
   (target, index) => {
     page = index;
@@ -787,7 +786,14 @@ function start(mode: string, list: number[]) {
   );
   if (repeats.length > 1 && repeats[0].i === round.queue.at(-1)?.i)
     repeats.reverse();
-  round.queue.push(...repeats);
+  // Vary the practice pass without replacing scheduled recall or adding turns.
+  round.queue.push(...repeats.map((item, index) => {
+    const format = index % 3;
+    if (format === 0 && autoplay.enabled) return { ...item, canal: true };
+    if (format === 1 && deck[item.i][0].length > 1)
+      return { ...item, tiles: true };
+    return item;
+  }));
   round.total += repeats.length;
   head.hidden = true;
   lockLesson(main);
@@ -881,6 +887,7 @@ function next() {
   preload(i);
 
   const input = main.querySelector("input");
+  if (r.item.tiles) bindTiles(main, deck[i][0], answer, shuffle);
   if (input) bindAnswer(input, deck[i][0], answer);
   if (
     !r.test &&
@@ -889,7 +896,7 @@ function next() {
     !document.hidden
   )
     r.shownAt = performance.now();
-  if (r.mode === "Listening" || (autoplay.enabled && !input)) speak(i);
+  if (r.mode === "Listening" || (autoplay.enabled && !input && !r.item.tiles)) speak(i);
 }
 function interruptTiming() {
   if (round) round.shownAt = undefined;
@@ -902,7 +909,7 @@ function answer(ok: boolean) {
   r.lock = true;
   if (!r.item) return;
   const { i, retry } = r.item;
-  const revealWord = autoplay.enabled && !!main.querySelector("#actions input");
+  const revealWord = autoplay.enabled && (!!r.item.tiles || !!main.querySelector("#actions input"));
   effect(ok ? "correct" : "incorrect", revealWord ? () => speak(i) : undefined);
   const item = r.item;
   const elapsed =
@@ -1258,10 +1265,6 @@ document.onclick = (e) => {
   if (!b) return;
   const a = b.dataset.a || "",
     n = Number(a.match(/\d+$/)?.[0]);
-  if (a === "canal" || a === "tiles") {
-    playing = playGame(a, state, main, head, { save, speak, toast, shuffle });
-    return;
-  }
   if (a === "language")
     return popup(
       text("Language", "语言"),
@@ -1307,13 +1310,14 @@ document.onclick = (e) => {
   }
   if (a === "offline") return enterApp();
   if (a === "startRestore") return main.querySelector("input")!.click();
-  if (a === "checks" || a === "stamps") {
-    q = "";
-    filter = filters.indexOf(a === "checks" ? "30-day checks" : "Game stamps");
-    limit = 60;
-    navigate(1);
+  if (/^p\d/.test(a) || a === "checks") {
+    if (a === "checks") {
+      q = "";
+      filter = filters.indexOf("30-day checks");
+      limit = 60;
+    }
+    navigate(a === "checks" ? 1 : n);
   }
-  if (/^p\d/.test(a)) navigate(n);
   if (/^f\d/.test(a)) {
     const previous = filter;
     filter = n;
@@ -1341,7 +1345,7 @@ document.onclick = (e) => {
     results();
   }
   if (a.startsWith("hear")) {
-    if (round?.mode === "Listening" && !round.lock && round.item?.i === n)
+    if (round && (round.mode === "Listening" || round.item?.canal) && !round.lock && round.item?.i === n)
       exposure(n, "replay");
     interruptTiming();
     speak(n);
@@ -1358,9 +1362,8 @@ document.onclick = (e) => {
     } else results();
   }
   if (a === "recovery") {
-    if (round || playing || game) {
+    if (round || game) {
       round = null;
-      playing = false;
       game = null;
       head.hidden = false;
       main.className = "";
@@ -1458,7 +1461,6 @@ document.onclick = (e) => {
   if (a === "exit") {
     stop();
     round = null;
-    playing = false;
     game = null;
     head.hidden = false;
     main.className = "";
@@ -1725,7 +1727,7 @@ else if (recoverable) recovery();
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {
-  if (!document.hidden && !round && !playing && !game && !modal.open && page !== 1)
+  if (!document.hidden && !round && !game && !modal.open && page !== 1)
     render();
 }
 document.addEventListener("visibilitychange", refreshPlan);

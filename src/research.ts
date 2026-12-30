@@ -92,10 +92,10 @@ const studies = [
     "10.1080/17470218.2015.1094494",
   ],
   [
-    "Play for a goal you can see",
+    "Play as you review",
     "Sailer & Homner · 2020",
     "Across 19 comparisons, gamified learning showed a small positive effect on learning outcomes. Results for motivation varied more in the most rigorous studies.",
-    "In Canal run, listen and pick the meaning. In Letter dock, build the Dutch word from memory using tiles. Each confident first try earns a mark. Collect both marks on the same word for a stamp. Misses and guesses come back once for practice.",
+    "Your second round mixes short games into the lesson. Listen and pick a meaning, or build a Dutch word from shuffled letters. Each confident correct answer earns one practice point.",
     "The Gamification of Learning: a Meta-analysis",
     "Educational Psychology Review",
     "10.1007/s10648-019-09498-w",
@@ -155,7 +155,7 @@ const chineseStudies = [
   [
     "让游戏目标看得见",
     "一项荟萃分析汇总了 19 组比较，发现游戏化对学习成绩有小幅积极作用。在更严格的研究中，对动机的影响较不稳定。",
-    "在运河听力赛中听音选义，在字母码头用字母拼出荷兰语单词。每个词在两种游戏中都首次答对且未猜测，即可收集一枚印章。答错或猜测的词会再练一次。",
+    "第二轮练习穿插听音选义和字母拼词游戏。答对且未猜测，即可获得一个练习分。",
   ],
 ];
 export const research = () => `<article class="research">

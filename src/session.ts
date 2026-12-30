@@ -5,6 +5,8 @@ export interface Question {
   spell?: boolean;
   retry?: boolean;
   repeat?: boolean;
+  canal?: boolean;
+  tiles?: boolean;
 }
 export interface Lesson {
   mode: string;

@@ -1,3 +1,4 @@
+import { canal } from "./games.ts";
 import { t, text, locale } from "../locale.ts";
 import { html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
@@ -35,21 +36,23 @@ export function question(
 ) {
   const { i, intro, spell, retry } = item,
     [nl, en] = deck[i];
-  const listen = r.mode === "Listening",
+  const listen = r.mode === "Listening" || item.canal,
     context = spell && !r.test && gaps[i],
     typing = context || r.mode === "Typing" || spell,
     cards = r.mode === "Flashcards";
   const title = intro
     ? t("New word")
-    : cards
-      ? t("Recall the meaning")
-      : context
-        ? t("Fill in the missing word")
-        : typing
-          ? text("Type in " + language, "请用荷兰语拼写")
-          : listen
-            ? t("What did you hear?")
-            : t("Choose the meaning");
+    : item.tiles
+      ? text("Build the Dutch word", "拼出荷兰语单词")
+      : cards
+        ? t("Recall the meaning")
+        : context
+          ? t("Fill in the missing word")
+          : typing
+            ? text("Type in " + language, "请用荷兰语拼写")
+            : listen
+              ? t("What did you hear?")
+              : t("Choose the meaning");
   // Each attempt owns its input, feedback and disabled buttons, including retries.
   return keyed(
     item,
@@ -63,6 +66,7 @@ export function question(
         <b>${r.done} / ${r.total}</b>
       </div>
       <h2>${title}</h2>
+      ${item.canal ? canal(r.done, r.total) : nothing}
       <section class="box prompt" data-intro=${intro ? "yes" : "no"}>
         <div class="row">
           <small
@@ -79,11 +83,11 @@ export function question(
           </button>
         </div>
         <h1
-          lang=${typing && !context ? locale() : "nl"}
+          lang=${(typing || item.tiles) && !context ? locale() : "nl"}
           class=${context ? "sentence" : ""}
         >
-          ${listen ? "" : context ? gaps[i] : typing ? en : nl}
-          ${typing ? nothing : speaker(i)}
+          ${listen ? "" : context ? gaps[i] : typing || item.tiles ? en : nl}
+          ${typing || item.tiles ? nothing : speaker(i)}
         </h1>
         ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
           intro
@@ -103,25 +107,33 @@ export function question(
               ? html`<button data-a="flip" class="primary">
                   ${t("Show meaning")}
                 </button>`
-              : typing
-                ? html`<form novalidate>
-                    <input
-                      lang="nl"
-                      required
-                      aria-label=${t("Dutch answer")}
-                      enterkeyhint="done"
-                      autocomplete="off"
-                      autocapitalize="off"
-                      autocorrect="off"
-                      spellcheck="false"
-                      placeholder="${text(language, "荷兰语")} · ${nl[0] + "_".repeat(nl.length - 1)}"
-                    />
-                  </form>`
-                : html`<div class="opts">
-                    ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}
+              : item.tiles
+                ? html`<div class="tile-task">
+                    <div class="slots" aria-live="polite"></div>
+                    <div class="letters" lang="nl"></div>
+                    <button class="small undo-tile">
+                      ${glyph("rotate-ccw")} ${text("Undo", "撤销")}
+                    </button>
                   </div>`
+                : typing
+                  ? html`<form novalidate>
+                      <input
+                        lang="nl"
+                        required
+                        aria-label=${t("Dutch answer")}
+                        enterkeyhint="done"
+                        autocomplete="off"
+                        autocapitalize="off"
+                        autocorrect="off"
+                        spellcheck="false"
+                        placeholder="${text(language, "荷兰语")} · ${nl[0] + "_".repeat(nl.length - 1)}"
+                      />
+                    </form>`
+                  : html`<div class="opts">
+                      ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}
+                    </div>`
         }
-        ${r.test || typing ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
+        ${r.test || typing || item.tiles ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
       </div>
       <div id="feedback"></div>`,
   );

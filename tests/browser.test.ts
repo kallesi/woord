@@ -189,13 +189,23 @@ assert.equal(await p.locator("dialog [data-a^=topic]").count(), 10);
 await click("close");
 await click("daily");
 assert.match(await p.innerText(".prompt"), /Hallo, hoe gaat het/);
+const deck: Deck = JSON.parse(
+  (await import("node:fs")).readFileSync("data/deck.json", "utf8"),
+);
 let attempts = 0;
 while (await p.locator(".prompt").count()) {
-  if (await p.locator(".opts").count()) {
+  if (await p.locator(".opts, .letters").count()) {
     const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
     if (attempts++ === 0)
       await p.click('.opts button:not([data-a="answer' + id + '"])');
-    else await click("answer" + id);
+    else if (await p.locator(".letters").count()) {
+      for (const c of deck[id][0])
+        await p
+          .locator(".letters button:enabled")
+          .filter({ hasText: c })
+          .first()
+          .click();
+    } else await click("answer" + id);
     if (attempts === 21) {
       await click("guessed");
       assert.equal((await state()).activity[id].repeat.correct, 0);
@@ -365,9 +375,6 @@ await p.reload();
 assert.equal((await state()).stars.length, 1);
 await click("placement");
 await click("begin");
-const deck: Deck = JSON.parse(
-  (await import("node:fs")).readFileSync("data/deck.json", "utf8"),
-);
 let missed;
 for (let j = 0; j < 20; j++) {
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
