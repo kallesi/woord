@@ -43,13 +43,9 @@ Daily sessions prioritize due words. The first 100 introductions use short every
 
 After an introduction, learners choose the meaning. At review levels 1, 3, 5, 6 and 7 and after a marked correct guess, daily lessons ask for typed Dutch using a sentence gap for the 140 words with prompts or the selected language’s gloss elsewhere. If the gloss, first letter and length together identify multiple entries, gloss-based daily reviews stay multiple choice. Typed answers submit on an exact match. A full-length mismatch allows 1.2 seconds for correction. Enter checks a shorter response immediately. Each new word receives a second shuffled meaning question after the first pass. Misses receive feedback and one retry. Five successful scheduled answers mark mastery. This threshold, the intervals, the balance of question types, the lesson sequence and forecast are design choices. They have not been independently validated for Woord.
 
-### Illustrated vocabulary
+### Personal drawings
 
-The allowlist in `data/pictures.txt` pairs a symbol name with one or more Dutch forms. Each must match its English gloss exactly. Review the image against both translations before adding it. Matching filenames alone can confuse senses such as the tool “saw” and the verb “saw”. Unlisted words render without an automatic picture. The opening café comic is separate.
-
-The SVG files in `public/symbols/` come unchanged from [Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols/tree/fa94a93ca1b5357c0b6e0d9f8a81c426a1dfefdf/EN) © 2018–2026 Steve Lee under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Attribution appears in both languages in Research & method. Run `npm run build && node tests/pictures.test.ts` to validate the allowlist and decode every file offline.
-
-A personal sketch replaces the built-in cue until cleared. Only numeric pen strokes in a restricted path format are saved, with a 2,048-character limit per word. Backups include sketches keyed by the original word IDs. Drawing does not change a word’s score.
+The vocabulary cards show only sketches created by the learner. Only numeric pen strokes in a restricted path format are saved, with a 2,048-character limit per word. Backups include sketches keyed by the original word IDs. Drawing does not change a word’s score.
 
 ### Skill stats
 

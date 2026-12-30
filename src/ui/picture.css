@@ -2,15 +2,6 @@
   margin: 12px auto;
   text-align: center;
 }
-.memory-art {
-  display: block;
-  width: clamp(62px, 10svh, 88px);
-  aspect-ratio: 1;
-  margin: auto;
-  padding: 5px;
-  background: white;
-  border-radius: 12px;
-}
 :root main.lesson .prompt[data-intro="yes"]:has(.memory-cue) h1 {
   margin-top: 4px;
 }

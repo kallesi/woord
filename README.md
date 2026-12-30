@@ -12,9 +12,7 @@
 
 The opening comic introduces a simple habit. Learn a few frequent words, picture what they mean, then watch a short Dutch video whose actions make the speech easy to follow. Replay it in **Research & method**.
 
-Selected words have a simple pictogram on first introduction and in the Word bank. See [*geld*](docs/images/geld.png) and [*tussen*](docs/images/tussen.png). Recall and corrections omit automatic pictures. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
-
-[Mulberry Symbols](https://github.com/mulberrysymbols/mulberry-symbols) © 2018–2026 Steve Lee, used unchanged under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/).
+Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
 
 ## A learner can see where to spend the next ten minutes
 

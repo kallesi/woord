@@ -77,7 +77,7 @@ const studies = [
     "Picture the meaning",
     "Chun & Plass · 1996",
     "In three studies of students reading German, words with text and picture annotations were recalled better than words with text alone or text and video annotations.",
-    "Some words have a simple picture. Look at the cup as you learn <i>koffie</i>, then try to recall the word without the picture.",
+    "When learning <i>koffie</i>, picture your morning cup. Try recalling the Dutch word later without looking at your notes.",
     "Effects of Multimedia Annotations on Vocabulary Acquisition",
     "The Modern Language Journal",
     "10.1111/j.1540-4781.1996.tb01159.x",
@@ -136,7 +136,7 @@ const chineseStudies = [
   [
     "把词义变成画面",
     "三项德语阅读研究发现，与仅有文字或文字搭配视频的注释相比，文字配图更有助于学生回忆单词。",
-    "部分词配有简明图示。学 koffie（咖啡）时，先看看咖啡杯，再试着不看图回忆这个词。",
+    "学习 koffie（咖啡）时，想象早晨喝咖啡的杯子。稍后试着不看笔记回忆这个荷兰语单词。",
   ],
   [
     "亲手画出记忆线索",
@@ -176,7 +176,7 @@ ${
 <p>通常间隔 1、3、7、14、30、60 和 120 天复习。累计 20 次间隔至少十分钟的答题后，设备会优先安排容易忘记的词。</p>
 <p>30 天回忆仅计掌握后间隔至少 30 天的最近一次到期拼写成绩。猜测与错误不算通过。</p>
 <p>ben 和 zijn 等不同词形分开统计。测试跳过的词不计入掌握数。回忆里程碑仅统计首次尝试答对且未标记猜测的词，每个词只计一次。</p></details>
-<details><summary>材料与许可</summary><p>词表根据 OpenSubtitles 2018 和 <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave 的 FrequencyWords</a> 改编，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 许可。释义随语境变化，词表包含俚语和成人用语。</p><p><a href="https://github.com/mulberrysymbols/mulberry-symbols">Mulberry Symbols</a> © 2018–2026 Steve Lee · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="./credits.html">录音来源及致谢</a></p></details>`
+<details><summary>材料与许可</summary><p>词表根据 OpenSubtitles 2018 和 <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave 的 FrequencyWords</a> 改编，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 许可。释义随语境变化，词表包含俚语和成人用语。</p><p><a href="./credits.html">录音来源及致谢</a></p></details>`
     : `<h4>Your study plan</h4>
 <details><summary>Vocabulary and the CEFR</summary><p>The <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe’s CEFR scale</a> describes communication skills. Woord uses familiar phrases, routine situations and reasons or opinions to organize A1, A2 and B1 practice. See Skill stats in Progress for your listening and sentence results.</p></details>
 <details><summary>How scoring and reviews work</summary>
@@ -188,5 +188,5 @@ ${
 <p><b>Progress.</b> Inflections such as <i>ben</i> and <i>zijn</i> count separately. Placement skips stay separate from mastery. Recall milestones count each word once, on a first-try success without a marked guess.</p></details>
 <details><summary>Materials & licensing</summary>
 <p>The filtered deck and English glosses adapt <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave’s FrequencyWords</a> from OpenSubtitles 2018 under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Meanings depend on context. The deck includes slang and adult language.</p>
-<p><a href="https://github.com/mulberrysymbols/mulberry-symbols">Mulberry Symbols</a> © 2018–2026 Steve Lee · <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a></p><p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`
+<p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`
 }<button class="secondary" data-a="story">${zh ? "重看咖啡馆故事" : "Replay the café story"}</button></article>`;

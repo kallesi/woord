@@ -3,23 +3,7 @@ import { launchBrowser } from "../scripts/browser.ts";
 import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { makeBackup, parseBackup } from "../src/backup.ts";
-const names = (file: string) =>
-  readFileSync("data/" + file + ".txt", "utf8")
-    .trim()
-    .split("\n");
 const deck = JSON.parse(readFileSync("data/deck.json", "utf8")) as string[][];
-const mapped = new Set<string>();
-for (const row of names("pictures")) {
-  const [id, ...words] = row.split(" ");
-  assert.match(id, /^[a-z]+$/);
-  assert.ok(words.length);
-  assert.match(readFileSync("public/symbols/" + id + ".svg", "utf8"), /<svg /);
-  for (const word of words) {
-    assert.equal(deck.find(([w]) => w === word)?.[1], id, word);
-    assert.ok(!mapped.has(word), word);
-    mapped.add(word);
-  }
-}
 const server = await preview({
   build: { outDir: process.argv[2] ?? "dist" },
   preview: { port: 4342, strictPort: true },
@@ -47,18 +31,6 @@ try {
   }
   await p.reload();
   await p.evaluate(() => document.fonts.ready);
-  await p.evaluate(
-    async (ids) => {
-      await Promise.all(
-        ids.map(async (id) => {
-          const img = new Image();
-          img.src = "./symbols/" + id + ".svg";
-          await img.decode();
-        }),
-      );
-    },
-    names("pictures").map((row) => row.split(" ")[0]),
-  );
   for (let i = 0; i < 3; i++) {
     if (i) await p.tap(".start-actions .primary");
     await p.waitForSelector(".scene-" + i);
@@ -92,21 +64,11 @@ try {
   await snap("cue-result");
   await tap("exit");
   await tap("p1");
-  for (const [word, id] of [
-    ["tussen", "between"],
-    ["geld", "money"],
-    ["zag", ""],
-    ["omdat", ""],
-  ]) {
+  for (const word of ["tussen", "geld"]) {
     await p.fill("input[type=search]", word);
     await tap("detail" + deck.findIndex(([w]) => w === word));
     await p.waitForSelector("dialog .memory-cue");
-    const art = p.locator("dialog .memory-art");
-    if (id) {
-      assert.equal(await art.getAttribute("src"), "./symbols/" + id + ".svg");
-      await art.evaluate((img) => (img as HTMLImageElement).decode());
-    } else assert.equal(await art.count(), 0);
-    await snap("picture-" + word);
+    assert.equal(await p.locator("dialog .memory-cue img").count(), 0);
     await tap("close");
   }
   await p.fill("input[type=search]", "koffie");
@@ -142,7 +104,7 @@ try {
   await p.setViewportSize({ width: 320, height: 568 });
   await snap("short-story");
   console.log(
-    "Story, reviewed symbols, hidden cues, word drawings and backup passed",
+    "Story, plain word cards, hidden cues, word drawings and backup passed",
   );
 } finally {
   await b.close();

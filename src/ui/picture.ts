@@ -1,24 +1,12 @@
 import { deck } from "../course.ts";
 import { text } from "../locale.ts";
-import pictures from "../../data/pictures.txt?raw";
 import "./picture.css";
 
-// Only show reviewed, literal matches. Never infer a picture from a translation.
-const cues = new Map<string, string>();
-for (const line of pictures.trim().split("\n")) {
-  const [id, ...words] = line.split(" ");
-  for (const word of words) cues.set(word, id);
-}
 const sketch = (path: string) =>
   `<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${path}" /></svg>`;
 export function picture(i: number, path?: string, editable = false) {
-  const id = cues.get(deck[i][0]);
-  const visual = path
-    ? sketch(path)
-    : id
-      ? `<img class="memory-art" alt="" draggable="false" src="./symbols/${id}.svg">`
-      : "";
-  if (!visual && !editable) return "";
+  if (!path && !editable) return "";
+  const visual = path ? sketch(path) : "";
   return `<div class="memory-cue" data-cue="${i}">${visual}
  ${editable ? `<button class="small" data-a="draw${i}">${path ? text("Edit my drawing", "编辑我的图画") : text("Draw a memory cue", "画一幅记忆图")}</button>` : ""}</div>`;
 }
