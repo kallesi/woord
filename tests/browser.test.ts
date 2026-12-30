@@ -175,7 +175,10 @@ assert.equal(await p.locator(".pair.matched").count(), 8);
 await click("match");
 assert.equal(await p.innerText("#score"), "0 / 4");
 await click("exit");
-assert.deepEqual(await state(), beforeGame);
+const played = await state();
+assert.deepEqual(played.words, beforeGame.words);
+assert.equal(played.activity[matches[0]].match.attempts, 2);
+assert.equal(played.activity[matches[0]].match.correct, 1);
 assert.match(await p.innerText(".garden"), /0 \/ 2,000/);
 await click("garden");
 assert.match(await p.innerText("dialog"), /tulips grow/);
@@ -192,6 +195,11 @@ while (await p.locator(".prompt").count()) {
     if (attempts++ === 0)
       await p.click('.opts button:not([data-a="answer' + id + '"])');
     else await click("answer" + id);
+    if (attempts === 21) {
+      await click("guessed");
+      assert.equal((await state()).activity[id].repeat.correct, 0);
+      await click("guessed");
+    }
     if (attempts === 1) {
       await click("guessed");
       assert.equal((await state()).words[id].guessedWrong, 1);
@@ -205,7 +213,22 @@ while (await p.locator(".prompt").count()) {
   }
   await click("next");
 }
-assert.equal(attempts, 11);
+assert.equal(attempts, 21);
+assert.match(await p.innerText(".finish"), /20 \/ 21/);
+const completed = await state();
+for (const id of Object.keys(completed.words)) {
+  assert.equal(completed.words[id].count, 1);
+  assert.equal(completed.activity[id].intro, 1);
+  assert.deepEqual(completed.activity[id].repeat, {
+    attempts: 1,
+    correct: 1,
+    guesses: 0,
+  });
+}
+assert.equal(
+  Object.values(completed.activity).filter((a: any) => a.retry).length,
+  1,
+);
 assert.match(await p.innerText(".tracker"), /1 more word/);
 assert.match(await p.innerText(".tracker"), /New words studied\s*10 \/ 25/);
 assert.match(await p.innerText(".tracker"), /Words recalled\s*9 \/ 10/);
@@ -319,6 +342,10 @@ await p.evaluate(() => {
   window.played = 0;
 });
 await click("mode1");
+const listeningId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+assert.equal((await state()).activity[listeningId]?.replay, undefined);
+await click("hear" + listeningId);
+assert.equal((await state()).activity[listeningId].replay, 1);
 await p.waitForFunction(() => window.played > 0, null, { timeout: 6000 });
 await p.click(".opts button");
 await click("exit");
@@ -479,6 +506,9 @@ assert.equal(guessed.selection, undefined);
 await click("guessed");
 assert.deepEqual((await state()).words[audioId], timed);
 assert.equal((await state()).words[audioId].listening, true);
+const beforeReplay = (await state()).activity[audioId]?.replay;
+await p.click("#feedback .sound");
+assert.equal((await state()).activity[audioId]?.replay, beforeReplay);
 await click("exit");
 assert.match(await p.innerText("[data-a=listenBand1]"), /1\/1/);
 const mobile = await browser.newPage({ ...devices["Pixel 7"] });

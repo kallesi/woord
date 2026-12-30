@@ -1,6 +1,6 @@
-import { t, text } from "../locale.ts";
+import { zh, t, text } from "../locale.ts";
 import { html, nothing } from "lit";
-import { repeat } from "lit/directives/repeat.js";
+
 import { glyph } from "./icons.ts";
 import { deck, examples, links, traps, family } from "../course.ts";
 import type { Progress } from "../model.ts";
@@ -20,9 +20,11 @@ export const filters = [
   "30-day checks",
 ];
 
+let indexedChinese: boolean | undefined;
+let searchIndex: string[] | undefined;
 export function filterWords(state: Progress, filter: number, query: string) {
-  const known = new Set(state.known),
-    stars = new Set(state.stars),
+  const known = new Set(filter >= 2 && filter <= 6 ? state.known : []),
+    stars = new Set(filter === 1 ? state.stars : []),
     now = Date.now();
   const term = query.trim().toLowerCase();
   const match: ((i: number) => unknown)[] = [
@@ -41,10 +43,16 @@ export function filterWords(state: Progress, filter: number, query: string) {
     (i) => state.words[i]?.check30,
   ];
   const list: number[] = [];
-  deck.forEach(([word, meaning], i) => {
-    if ((word + " " + meaning).toLowerCase().includes(term) && match[filter](i))
-      list.push(i);
-  });
+  if (term && indexedChinese !== zh) {
+    searchIndex = deck.map(([word, meaning]) =>
+      (word + " " + meaning).toLowerCase(),
+    );
+    indexedChinese = zh;
+  }
+  const accept = match[filter];
+  for (let i = 0; i < deck.length; i++) {
+    if ((!term || searchIndex![i].includes(term)) && accept(i)) list.push(i);
+  }
   return list;
 }
 export function bank(filter: number, q: string, onSearch: (q: string) => void) {
@@ -74,29 +82,21 @@ export function rows(
       <b>${list.length} ${text("words", "个词")}</b
       >${list.some((i) => !known.has(i)) ? html`<button data-a="custom" class="small">${t("Practice set")} ${glyph("arrow-right")}</button>` : nothing}
     </div>
-    ${repeat(
-      list.slice(0, limit),
-      (i) => i,
-      (i) => {
-        const [word, meaning] = deck[i],
-          check = state.words[i]?.check30,
-          saved = stars.has(i);
-        return html`<div class="entry">
-          <small>${i + 1}</small
-          ><button
-            data-a="hear${i}"
-            class="sound"
-            aria-label=${t("Hear Dutch")}
-          >
-            ${glyph("volume-2")}
-          </button>
-          <button class="grow detail" data-a="detail${i}">
-            <strong>${word}</strong
-            ><br />${meaning}${check && filters[filter] === "30-day checks" ? html`<br /><span>${t(check.passed ? "Passed" : "Missed")} · ${new Date(check.at).toLocaleDateString()}</span>` : nothing}
-          </button>
-          ${known.has(i) ? html`<button data-a="undo${i}" class="small">${t("Restore")}</button>` : html`<button data-a="star${i}" class=${saved ? "marked" : ""} aria-label=${t(saved ? "Unsave" : "Save word")}>${glyph("bookmark")}</button>`}
-        </div>`;
-      },
-    )}
+    ${list.slice(0, limit).map((i) => {
+      const [word, meaning] = deck[i],
+        check = state.words[i]?.check30,
+        saved = stars.has(i);
+      return html`<div class="entry">
+        <small>${i + 1}</small
+        ><button data-a="hear${i}" class="sound" aria-label=${t("Hear Dutch")}>
+          ${glyph("volume-2")}
+        </button>
+        <button class="grow detail" data-a="detail${i}">
+          <strong>${word}</strong
+          ><br />${meaning}${check && filters[filter] === "30-day checks" ? html`<br /><span>${t(check.passed ? "Passed" : "Missed")} · ${new Date(check.at).toLocaleDateString()}</span>` : nothing}
+        </button>
+        ${known.has(i) ? html`<button data-a="undo${i}" class="small">${t("Restore")}</button>` : html`<button data-a="star${i}" class=${saved ? "marked" : ""} aria-label=${t(saved ? "Unsave" : "Save word")}>${glyph("bookmark")}</button>`}
+      </div>`;
+    })}
     ${list.length > limit ? html`<button data-a="more" class="secondary">${t("Show more")}</button>` : list.length ? nothing : html`<p>${t("No words here yet.")}</p>`}`;
 }

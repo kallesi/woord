@@ -143,7 +143,7 @@ ${
   zh
     ? `<h4>学习计划</h4>
 <details><summary>词汇与 CEFR</summary><p>依据欧洲语言共同参考框架的日常表达、常见场景和观点表达，课程分为 A1、A2 和 B1 三组练习。在进度页查看听力和填空成绩。</p></details>
-<details><summary>评分与复习机制</summary><p>按计划答对五次（含首次）即算掌握。猜对不升级，答错则重置等级，十分钟后复习。即时重试不加分，闪卡自行评分。</p>
+<details><summary>评分与复习机制</summary><p>按计划答对五次（含首次）即算掌握。猜对不升级，答错则重置等级，十分钟后复习。闪卡自行评分。</p><p><b>练习得分。</b> 每个新词有两轮练习。所有答题均计入练习成绩，包括重试、测试和配对。答对得一分，答错或猜测得零分。只有按计划首次答对才能提升掌握等级。仅在听力题作答期间记录手动重播次数。</p>
 <p>超过五个字母后，每个字母增加 5% 的预计学习时间，最高为 1.5 倍。掌握程度由答题结果决定。</p>
 <p>通常间隔 1、3、7、14、30、60 和 120 天复习。累计 20 次间隔至少十分钟的答题后，设备会优先安排容易忘记的词。</p>
 <p>30 天回忆仅计掌握后间隔至少 30 天的最近一次到期拼写成绩。猜测与错误不算通过。</p>
@@ -152,7 +152,8 @@ ${
     : `<h4>Your study plan</h4>
 <details><summary>Vocabulary and the CEFR</summary><p>The <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe’s CEFR scale</a> describes communication skills. Woord uses familiar phrases, routine situations and reasons or opinions to organize A1, A2 and B1 practice. See Skill stats in Progress for your listening and sentence results.</p></details>
 <details><summary>How scoring and reviews work</summary>
-<p><b>Mastery.</b> Five successful scheduled answers, including the first, earn mastery. Correct guesses hold your level. A miss resets it and schedules a review after ten minutes. Immediate retries give no extra credit. You score your own flashcards.</p>
+<p><b>Mastery.</b> Five successful scheduled answers, including the first, earn mastery. Correct guesses hold your level. A miss resets it and schedules a review after ten minutes. You score your own flashcards.</p>
+<p><b>Practice score.</b> Each new word gets a second round. Every answer counts, including retries, placement and matching. A correct answer earns one point. Misses and guesses earn zero. Only the first scheduled attempt can advance mastery. Listening replays are counted only while answering an audio question.</p>
 <p><b>Study effort.</b> Woord budgets 5% more time per letter beyond five, up to 1.5×. For example, <i>water</i> counts as 1× and <i>bedankt</i> as 1.1×. This rule estimates the work of introducing each word. Your answers determine mastery.</p>
 <p><b>Smart reviews.</b> The usual gaps are 1, 3, 7, 14, 30, 60 and 120 days. After 20 answers spaced at least ten minutes from the previous attempt on each word, your device uses your answer history to prioritize words you’re likely to forget.</p>
 <p><b>30-day recall.</b> Each word contributes its latest due typed answer after mastery and a gap of 30 days or more. Marked guesses and misses count as unsuccessful. Prompts can include a first letter or a sentence.</p>

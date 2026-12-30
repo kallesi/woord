@@ -280,18 +280,25 @@ button,
 }
 :root .c0 {
   background: var(--line);
+  fill: var(--line);
 }
 :root .c1 {
   background: #c78d42;
+  fill: #c78d42;
 }
 :root .c2 {
   background: var(--jade);
+  fill: var(--jade);
 }
 :root .c3 {
   background: #8493aa;
+  fill: #8493aa;
 }
-:root .tile i {
-  border-radius: 0;
+:root .tile svg {
+  width: 100%;
+  height: auto;
+  display: block;
+  stroke: none;
 }
 :root .research-intro {
   background: #163645;
@@ -1199,21 +1206,112 @@ button,
   letter-spacing: -0.02em;
 }
 
-/* Only a live answer form needs the keyboard layout. Feedback and word-bank
-   search keep their ordinary page scrolling. */
+/* Only the lesson owns the viewport. Other tabs and open sheets still scroll. */
+html:has(body > main.lesson),
+body:has(> main.lesson) {
+  height: 100dvh;
+  overflow: hidden;
+  overflow: clip;
+  overscroll-behavior: none;
+}
+main.lesson {
+  display: flow-root;
+  touch-action: none;
+  padding-block: calc(env(safe-area-inset-top) + 10px)
+    calc(env(safe-area-inset-bottom) + 14px);
+  transform-origin: top center;
+  scale: var(--lesson-fit, 1);
+}
+.lesson #feedback:empty {
+  display: none;
+}
+.lesson #feedback,
+.lesson .opts button,
+.lesson .finish {
+  overflow-wrap: anywhere;
+}
+.lesson .opts {
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+@media (max-height: 760px) {
+  main.lesson > h2,
+  main.lesson.match > p {
+    margin: 8px 0;
+  }
+  :root main.lesson .box.prompt {
+    padding: 4px 14px 14px;
+    margin-bottom: 9px;
+  }
+  main.lesson .opts {
+    gap: 9px;
+  }
+  main.lesson .opts button.box {
+    min-height: 54px;
+    font-size: 16px;
+    padding: 7px;
+  }
+  main.lesson #feedback:not(:empty) {
+    margin-top: 12px;
+    padding: 10px 14px;
+  }
+  main.lesson #feedback :is(.confidence-row, p) {
+    margin: 6px 0;
+  }
+  main.lesson #feedback .primary {
+    margin-top: 6px;
+  }
+  main.lesson .board {
+    margin: 12px 0;
+  }
+  main.lesson .pair {
+    min-height: 46px;
+    padding: 6px;
+  }
+  main.lesson .finish {
+    padding: 14px;
+  }
+  main.lesson .finish h2 {
+    margin-block: 8px;
+  }
+}
+@media (max-height: 650px) {
+  main.lesson:has(#feedback:not(:empty)) > h2,
+  main.match:has(#again:not(:empty)) .board {
+    display: none;
+  }
+  main.lesson:has(#feedback:not(:empty))
+    .opts
+    button.box:disabled:not(.correct, .wrong) {
+    display: none;
+  }
+  main.lesson:has(#feedback:not(:empty)) .opts button:only-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-height: 480px) {
+  main.lesson:has(#feedback:not(:empty)) #actions,
+  main.lesson.match > p:not(.verdict) {
+    display: none;
+  }
+  main.lesson.match .pair {
+    min-height: 36px;
+    font-size: 15px;
+  }
+  main.lesson.match .board section {
+    gap: 6px;
+  }
+}
+
 .compact-answer main.lesson:has(#actions form) {
   position: fixed;
   inset: var(--answer-top) 0 auto;
-  height: var(--answer-height);
+
   padding: env(safe-area-inset-top, 0px) 5px 12px;
-  overflow-y: auto;
-  overscroll-behavior: contain;
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   align-content: start;
   align-items: center;
   gap: 9px;
-  container-type: size;
 }
 .compact-answer .lesson:has(#actions form) > :is(.row, .prompt, h2) {
   grid-column: 1 / -1;
@@ -1261,16 +1359,14 @@ button,
 .compact-answer .lesson:has(#actions form) #feedback:empty {
   display: none;
 }
-@container (height < 400px) {
-  .lesson > h2 {
-    position: absolute;
-    clip-path: inset(50%);
-    height: 1px;
-    overflow: hidden;
-  }
-  .compact-answer .lesson:has(#actions form) .prompt h1 {
-    font-size: 19px;
-  }
+.short-answer .lesson:has(#actions form) > h2 {
+  position: absolute;
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+}
+.short-answer .lesson:has(#actions form) .prompt h1 {
+  font-size: 19px;
 }
 
 :root .settings-group {

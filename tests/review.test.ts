@@ -1,3 +1,4 @@
+import { activity, practiceAttempt, totals } from "../src/activity.ts";
 import type { Word } from "../src/model.ts";
 import assert from "node:assert/strict";
 import { gradeableAttempt, recordAttempt } from "../src/review.ts";
@@ -94,3 +95,28 @@ assert.equal(revised.words[3].check30?.passed, true);
 delayedAttempt(true);
 assert.equal(revised.words[3].check30?.passed, false);
 assert.equal(revised.model?.n, 2);
+
+const practice = emptyProgress();
+activity(practice, 4).intro = 1;
+activity(practice, 4).replay = 2;
+const redo = practiceAttempt(practice, 4, "retry", true);
+redo(false);
+redo(true);
+assert.equal(totals(practice).correct, 0);
+redo(false);
+practiceAttempt(practice, 4, "repeat", false)(true);
+practiceAttempt(practice, 7, "match", true)(false);
+practiceAttempt(practice, 9, "placement", false)(false);
+const reloadedActivity = parseBackup(makeBackup(practice, 10), 10);
+assert.deepEqual(totals(reloadedActivity, 4), {
+  attempts: 2,
+  correct: 1,
+  guesses: 1,
+  exposures: 1,
+  replays: 2,
+});
+assert.equal(totals(reloadedActivity).attempts, 4);
+assert.deepEqual(reloadedActivity.words, {});
+assert.equal(milestone(reloadedActivity).count, 0);
+activity(reloadedActivity, 4).retry!.correct = 2;
+assert.throws(() => makeBackup(reloadedActivity, 10));

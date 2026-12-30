@@ -19,7 +19,23 @@ export interface Word {
   reached?: boolean;
   last?: number;
 }
+interface Score {
+  attempts: number;
+  correct: number;
+  guesses: number;
+}
+export interface Activity {
+  retry?: Score;
+  repeat?: Score;
+  match?: Score;
+  placement?: Score;
+  intro?: number;
+  flip?: number;
+  lookup?: number;
+  replay?: number;
+}
 export interface Progress {
+  activity?: Record<number, Activity>;
   words: Record<number, Word>;
   stars: number[];
   days: Record<string, number[]>;

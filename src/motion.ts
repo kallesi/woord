@@ -154,7 +154,7 @@ export function draggableSheet(sheet: HTMLDialogElement) {
       if (
         panel
           ? !sheet.contains(target) || target === sheet
-          : !main.contains(target)
+          : main.classList.contains("lesson") || !main.contains(target)
       )
         return;
       const scroller = panel

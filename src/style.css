@@ -642,8 +642,7 @@ input {
   background: white;
   border-radius: 50%;
 }
-.map,
-.tile {
+.map {
   display: grid;
   grid-template-columns: repeat(10, 1fr);
 }
@@ -657,7 +656,6 @@ input {
   border-radius: 3px;
   min-height: 0;
 }
-.tile i,
 .legend i,
 .details i {
   display: inline-block;

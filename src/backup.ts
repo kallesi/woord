@@ -8,7 +8,32 @@ export const emptyProgress = (): Progress => ({
 });
 export function validate(s: Progress, size: number): Progress {
   const valid = (i: number) => Number.isInteger(i) && i >= 0 && i < size;
+  const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
+    (s.activity !== undefined &&
+      (!s.activity ||
+        typeof s.activity !== "object" ||
+        Array.isArray(s.activity) ||
+        !Object.entries(s.activity).every(
+          ([id, a]) =>
+            valid(+id) &&
+            String(+id) === id &&
+            a &&
+            typeof a === "object" &&
+            !Array.isArray(a) &&
+            [a.intro, a.flip, a.lookup, a.replay].every(
+              (n) => n === undefined || count(n),
+            ) &&
+            [a.retry, a.repeat, a.match, a.placement].every(
+              (r) =>
+                r === undefined ||
+                (r &&
+                  count(r.attempts) &&
+                  count(r.correct) &&
+                  count(r.guesses) &&
+                  r.correct + r.guesses <= r.attempts),
+            ),
+        ))) ||
     [s.days, s.words].some(
       (x) => !x || typeof x !== "object" || Array.isArray(x),
     ) ||
@@ -65,7 +90,16 @@ export function validate(s: Progress, size: number): Progress {
     throw Error();
 
   const { plan, words, stars, days, known, model, deviceVoice } = s;
-  return { plan, words, stars, days, known, model, deviceVoice };
+  return {
+    plan,
+    words,
+    stars,
+    days,
+    known,
+    model,
+    deviceVoice,
+    activity: s.activity,
+  };
 }
 export function makeBackup(state: Progress, size: number, deck?: Deck) {
   return JSON.stringify(
@@ -80,6 +114,7 @@ export function makeBackup(state: Progress, size: number, deck?: Deck) {
             [
               ...new Set([
                 ...Object.keys(state.words).map(Number),
+                ...Object.keys(state.activity ?? {}).map(Number),
                 ...state.stars,
                 ...(state.known || []),
               ]),

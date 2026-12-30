@@ -13,7 +13,7 @@ import { bindAnswer } from "./typing.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
-import "./surface.ts";
+import { lockLesson } from "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { question, feedback } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
@@ -49,6 +49,7 @@ import {
   key,
 } from "./course.ts";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
+import { activity, practiceAttempt, totals } from "./activity.ts";
 import { gradeableAttempt } from "./review.ts";
 import { garden } from "./garden.ts";
 import { research } from "./research.ts";
@@ -351,29 +352,45 @@ function home() {
     ${fragment(stats())}`;
 }
 const mastered = (i: number) => rec(i)?.level >= 5;
-const retired = (i: number) => state.known?.includes(i) || false;
+// Known-word edits replace the array, including on restore.
+let lastKnown: number[] | undefined;
+let knownIds = new Set<number>();
+function retired(i: number) {
+  if (lastKnown !== state.known) {
+    lastKnown = state.known;
+    knownIds = new Set(lastKnown);
+  }
+  return knownIds.has(i);
+}
 const available = () => ids.filter((i) => !retired(i));
 const bandIds = (b: number) => ids.slice(b * 100, b * 100 + 100);
 const category = (i: number) =>
   retired(i) ? 3 : mastered(i) ? 2 : rec(i) ? 1 : 0;
 const labels = ["New", "Learning", "Mastered", "Set aside"];
 function stats() {
-  const counts = labels.map(
-    (_, k) => ids.filter((i) => category(i) === k).length,
-  );
+  // Group squares by color so each band needs at most four SVG paths.
+  const counts = labels.map(() => 0);
+  const tiles = Array.from({ length: 20 }, (_, band) => {
+    const paths = labels.map(() => "");
+    for (let n = 0; n < 100; n++) {
+      const group = category(band * 100 + n);
+      counts[group]++;
+      paths[group] += `M${(n % 10) * 5} ${Math.floor(n / 10) * 5}h4v4h-4Z`;
+    }
+    const art = paths
+      .map((d, k) => (d ? `<path class="c${k}" d="${d}"/>` : ""))
+      .join("");
+    return btn(
+      "band" + band,
+      `<svg aria-hidden="true" viewBox="0 0 49 49">${art}</svg>`,
+      "tile",
+      text("Words ", "单词 ") + (100 * band + 1) + "–" + (100 * band + 100),
+    );
+  }).join("");
   const total = counts[2],
     percent = +(total / 20).toFixed(2);
   return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>${t("Words mastered")}</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
- <div class="map">${Array.from({ length: 20 }, (_, b) =>
-   btn(
-     "band" + b,
-     bandIds(b)
-       .map((i) => '<i class="c' + category(i) + '"></i>')
-       .join(""),
-     "tile",
-     text("Words ", "单词 ") + (100 * b + 1) + "–" + (100 * b + 100),
-   ),
- ).join("")}</div>
+ <div class="map">${tiles}</div>
  <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + t(l) + " <b>" + counts[k] + "</b></span>").join("")}</div>
  <small>${t("Each square is one word, grouped by frequency. Tap a block to explore 100 words.")}</small></section>`;
 }
@@ -417,6 +434,9 @@ function placement(b: number) {
     mode: "Vocabulary test",
     badge: milestone(state),
     score: 0,
+    attempts: 0,
+    points: 0,
+    firstTotal: sample.length,
     test: { pool, sample, correct: [], passed: [] },
     total: sample.length * 2,
     done: 0,
@@ -427,7 +447,7 @@ function placement(b: number) {
     ],
   };
   head.hidden = true;
-  main.className = "lesson";
+  lockLesson(main);
   next();
 }
 function finishTest(r: NonNullable<Lesson["test"]>) {
@@ -441,11 +461,11 @@ function finishTest(r: NonNullable<Lesson["test"]>) {
     main,
   );
 }
-function setKnown(list: number[], known: boolean) {
+function setKnown(list: number[], known: boolean, persist = true) {
   const set = new Set(state.known || []);
   for (const i of list) known ? set.add(i) : set.delete(i);
   state.known = [...set];
-  save();
+  if (persist) save();
 }
 function adaptive() {
   const n = state.model?.n || 0;
@@ -467,7 +487,13 @@ function retention() {
  <p>${text("After mastery, type the Dutch word on a due review at least 30 days after your last recorded attempt. Only the latest qualifying result for each word counts. Guesses don’t pass.", "掌握后，间隔至少 30 天，在到期复习时拼写荷兰语单词。每个词仅计最近一次符合条件的成绩，猜测不算通过。")}</p>
  ${checks.length ? btn("checks", t("See checked words") + " " + icon("arrow-right"), "small") : ""}</section>`;
 }
+function exposure(i: number, kind: "intro" | "flip" | "lookup" | "replay") {
+  const record = activity(state, i);
+  record[kind] = (record[kind] ?? 0) + 1;
+  save();
+}
 function progress() {
+  const score = totals(state);
   const p = plan();
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
@@ -478,7 +504,14 @@ function progress() {
       ${[
         [t("Day streak"), streak()],
         [t("Days active"), Object.keys(state.days).length],
-        [t("Answers"), total],
+        [t("Answers"), score.attempts],
+        [
+          text("Practice score", "练习得分"),
+          score.correct + " / " + score.attempts,
+        ],
+        [text("Guesses", "猜测"), score.guesses],
+        [text("Word views", "单词浏览"), score.exposures],
+        [text("Listening replays", "听力重播"), score.replays],
         [
           t("First try accuracy"),
           total
@@ -554,7 +587,7 @@ const navigate = tabNavigation(
     mount(navigation(page, streak()), head);
   },
 );
-const shuffle = (a: number[]) => {
+const shuffle = <T>(a: T[]) => {
   a = [...a];
   for (let i = a.length - 1; i > 0; i--) {
     let j = Math.floor(Math.random() * (i + 1));
@@ -562,7 +595,7 @@ const shuffle = (a: number[]) => {
   }
   return a;
 };
-// Recreational rounds are deliberately separate from recorded review attempts.
+// Matching earns practice points without scheduling a new card.
 const senses = (i: number) =>
   deck[i][1].split(" / ").map((s) => s.replace(/(?: \(.+\)|（.+）)$/, ""));
 function quickMatch() {
@@ -591,7 +624,7 @@ function quickMatch() {
       .join("");
   game = { pairs: 0, misses: 0, total: selected.length };
   head.hidden = true;
-  main.className = "lesson match";
+  lockLesson(main, true);
   mount(
     fragment(`<div class="row">${btn("exit", icon("x"), "", t("End game"))}${meter(0)}<b id="score">0 / ${selected.length}</b></div>
  <h2>${t("Quick match")}</h2><p>${t("Pair each Dutch word with its meaning.")}</p>
@@ -602,8 +635,6 @@ function quickMatch() {
   document
     .querySelectorAll(".pair")
     .forEach((b) => b.setAttribute("aria-pressed", "false"));
-
-  window.scrollTo(0, 0);
 }
 function pickPair(b: HTMLButtonElement) {
   const r = game!,
@@ -625,7 +656,10 @@ function pickPair(b: HTMLButtonElement) {
     );
   }
   const i = +b.dataset.a!.slice(2);
-  if (+first.dataset.a!.slice(2) !== i) {
+  const source = +first.dataset.a!.slice(2);
+  practiceAttempt(state, source, "match", source === i)(false);
+  save();
+  if (source !== i) {
     effect("incorrect");
     r.misses++;
     for (const el of [first, b]) el.classList.add("wrong");
@@ -649,8 +683,6 @@ function pickPair(b: HTMLButtonElement) {
     $("#again").innerHTML =
       btn("match", t("Play again") + " " + icon("rotate-ccw"), "primary") +
       btn("exit", t("Back to lessons"), "small");
-
-    $("#again").scrollIntoView({ block: "nearest" });
   }
 }
 
@@ -697,6 +729,9 @@ function start(mode: string, list: number[]) {
     mode,
     total: list.length,
     score: 0,
+    attempts: 0,
+    points: 0,
+    firstTotal: list.length,
     queue: [],
     done: 0,
   };
@@ -723,8 +758,18 @@ function start(mode: string, list: number[]) {
       })),
     );
   }
+  // Separate new-word repetitions from the guided first pass.
+  const repeats = shuffle(
+    round.queue
+      .filter((item) => item.intro)
+      .map(({ i }) => ({ i, repeat: true })),
+  );
+  if (repeats.length > 1 && repeats[0].i === round.queue.at(-1)?.i)
+    repeats.reverse();
+  round.queue.push(...repeats);
+  round.total += repeats.length;
   head.hidden = true;
-  main.className = "lesson";
+  lockLesson(main);
   next();
 }
 function example(i: number) {
@@ -769,7 +814,6 @@ function choices(i: number) {
 }
 function next() {
   stop();
-  window.scrollTo(0, 0);
   const r = round!;
   r.regrade = undefined;
   r.shownAt = undefined;
@@ -798,7 +842,7 @@ function next() {
         : "";
     mount(
       fragment(
-        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} ${text("of", "/")} ${r.total} ${text("correct on the first try", "首次答对")}</p>${tracker()}${followup}${btn("exit", followup ? t("Finish for now") : t("Done"), followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " " + t("Save a backup"), "small")}</div></section>`,
+        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} ${text("of", "/")} ${r.firstTotal} ${text("correct on the first try", "首次答对")}<br><b>${text("Practice score", "练习得分")} · ${r.points} / ${r.attempts}</b></p>${tracker()}${followup}${btn("exit", followup ? t("Finish for now") : t("Done"), followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " " + t("Save a backup"), "small")}</div></section>`,
       ),
       main,
     );
@@ -812,8 +856,9 @@ function next() {
     question(r, r.item, star(i), () => choices(i)),
     main,
   );
+  if (r.item.intro) exposure(i, "intro");
   preload(i);
-  main.scrollTop = 0;
+
   const input = main.querySelector("input");
   if (input) bindAnswer(input, deck[i][0], answer);
   if (
@@ -855,14 +900,14 @@ function answer(ok: boolean) {
         } else if (test.correct.includes(i)) {
           test.passed = test.passed.filter((id) => id !== i);
           if (accepted) test.passed.push(i);
-          setKnown([i], accepted);
+          setKnown([i], accepted, false);
         }
       }
       return false;
     };
     r.done++;
     $(".unsure")?.remove();
-  } else if (!retry) {
+  } else if (!retry && !item.repeat) {
     const now = Date.now(),
       today = day();
     state.plan ??= { months: defaultMonths, start: now };
@@ -890,13 +935,29 @@ function answer(ok: boolean) {
     grade = (guessed) => {
       const delayed = apply(guessed);
       r.score = score + Number(ok && !guessed);
-      save();
       return delayed;
     };
   }
+  const kind = r.test
+    ? "placement"
+    : retry
+      ? "retry"
+      : item.repeat
+        ? "repeat"
+        : undefined;
+  const practice = kind ? practiceAttempt(state, i, kind, ok) : undefined;
+  const points = r.points;
+  r.attempts++;
   if (!r.test) {
-    if (!ok && !retry) r.queue.splice(3, 0, { ...r.item, retry: true });
-    else r.done++;
+    if (!ok && !retry) {
+      let at = Math.min(3, r.queue.length);
+      while (
+        at < r.queue.length &&
+        (r.queue[at - 1]?.i === i || r.queue[at]?.i === i)
+      )
+        at++;
+      r.queue.splice(at, 0, { ...item, retry: true });
+    } else r.done++;
   }
   $(".lesson .meter div").style.width = (100 * r.done) / r.total + "%";
   $(".lesson > .row > b").textContent = r.done + " / " + r.total;
@@ -907,8 +968,10 @@ function answer(ok: boolean) {
   if (!$(".opts")) $("#actions").innerHTML = "";
   r.regrade = () => {
     const delayed = grade(!!r.guess);
+    practice?.(!!r.guess);
+    r.points = points + Number(ok && !r.guess);
+    save();
     mount(feedback(r, item, ok, delayed, ms), $("#feedback"));
-    $("#feedback button.primary").scrollIntoView({ block: "nearest" });
   };
   r.regrade();
 }
@@ -1210,7 +1273,7 @@ document.onclick = (e) => {
     render(true);
     if (previous !== filter) reveal($("article"), filter - previous);
   }
-  if (a === "guessed" && round?.lock && round.regrade && !round.item?.retry) {
+  if (a === "guessed" && round?.lock && round.regrade) {
     round.guess = !round.guess;
     round.regrade();
     return;
@@ -1220,7 +1283,9 @@ document.onclick = (e) => {
     round.guess = !round.guess;
     b.setAttribute("aria-pressed", String(round.guess));
     b.textContent = round.guess
-      ? t("✓ Guessing · Review sooner")
+      ? round.item?.retry || round.item?.repeat
+        ? text("✓ Guessing · No point", "✓ 猜测 · 不计分")
+        : t("✓ Guessing · Review sooner")
       : t("I’m guessing");
   }
   if (a === "more") {
@@ -1228,6 +1293,8 @@ document.onclick = (e) => {
     results();
   }
   if (a.startsWith("hear")) {
+    if (round?.mode === "Listening" && !round.lock && round.item?.i === n)
+      exposure(n, "replay");
     interruptTiming();
     speak(n);
   }
@@ -1351,6 +1418,7 @@ document.onclick = (e) => {
   }
   if (a === "next") next();
   if (a === "flip") {
+    exposure(round!.item!.i, "flip");
     $("#actions").innerHTML =
       "<h3>" +
       deck[round!.item!.i][1] +
@@ -1408,7 +1476,9 @@ document.onclick = (e) => {
     modal.close();
     start("Daily lesson", list);
   }
-  if (a.startsWith("detail"))
+  if (a.startsWith("detail")) {
+    exposure(n, "lookup");
+    const score = totals(state, n);
     popup(
       deck[n][0],
       '<div class="row"><b>' +
@@ -1416,6 +1486,8 @@ document.onclick = (e) => {
         "</b>" +
         hear(n) +
         "</div>" +
+        `<p class="row">${text("Practice score", "练习得分")}<b>${score.correct} / ${score.attempts}</b></p>
+        <small>${score.guesses} ${text("guesses", "次猜测")} · ${score.exposures} ${text("views", "次浏览")} · ${score.replays} ${text("listening replays", "次听力重播")}</small>` +
         `<details class="estimate-help"><summary>${text("Study effort", "学习用时系数")} · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>${text("Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.", "五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。")}</p></details>` +
         example(n) +
         (family[n]
@@ -1436,6 +1508,7 @@ document.onclick = (e) => {
               .join("")
           : ""),
     );
+  }
   if (a === "effects" || a === "autoplay") {
     const preference = a === "effects" ? effects : autoplay;
     const saved = preference.toggle();

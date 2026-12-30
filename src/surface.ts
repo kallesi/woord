@@ -40,13 +40,43 @@ for (const type of ["gesturestart", "gesturechange", "touchmove", "wheel"]) {
 // iOS pans the visual viewport to the focused field without resizing the page.
 // Keep the typing layout anchored to the part of the screen above the keyboard.
 const viewport = window.visualViewport;
+// Observe the unscaled content, including feedback and font changes. Scaling
+// only affects paint, so it cannot feed back into the measured layout.
+let lesson: HTMLElement | undefined,
+  naturalHeight = 0;
+function fitLesson() {
+  if (!lesson || !naturalHeight) return;
+  if (!lesson.classList.contains("lesson") || !lesson.isConnected) {
+    layout.disconnect();
+    lesson.style.removeProperty("--lesson-fit");
+    lesson = undefined;
+    return;
+  }
+  const available = viewport?.height ?? innerHeight;
+  const factor = Math.min(1, available / naturalHeight);
+  lesson.style.setProperty("--lesson-fit", String(factor));
+}
+const layout = new ResizeObserver(([entry]) => {
+  if (entry.target !== lesson) return;
+  naturalHeight = entry.borderBoxSize?.[0]?.blockSize ?? lesson.offsetHeight;
+  fitLesson();
+});
+export function lockLesson(main: HTMLElement, match = false) {
+  layout.disconnect();
+  naturalHeight = 0;
+  lesson = main;
+  window.scrollTo(0, 0);
+  main.className = match ? "lesson match" : "lesson";
+  layout.observe(main, { box: "border-box" });
+}
 function fitAnswerScreen() {
   const height = viewport?.height ?? window.innerHeight;
   const root = document.documentElement;
   const compact = height <= 620 || window.innerHeight - height > 120;
   root.classList.toggle("compact-answer", compact);
+  root.classList.toggle("short-answer", height < 400);
+  fitLesson();
   if (compact) {
-    root.style.setProperty("--answer-height", height + "px");
     root.style.setProperty("--answer-top", (viewport?.offsetTop ?? 0) + "px");
   }
 }

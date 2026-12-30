@@ -4,6 +4,7 @@ export interface Question {
   intro?: boolean;
   spell?: boolean;
   retry?: boolean;
+  repeat?: boolean;
 }
 export interface Lesson {
   mode: string;
@@ -13,6 +14,9 @@ export interface Lesson {
   badge: ReturnType<typeof milestone>;
   done: number;
   score: number;
+  attempts: number;
+  points: number;
+  firstTotal: number;
   lock?: boolean;
   guess?: boolean;
   shownAt?: number;

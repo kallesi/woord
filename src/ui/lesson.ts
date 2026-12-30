@@ -63,7 +63,8 @@ export function question(
       <section class="box prompt" data-intro=${intro ? "yes" : "no"}>
         <div class="row">
           <small
-            >#${i + 1} · ${((intro || context) && topic[i]) || t(r.mode)}</small
+            >#${i + 1} ·
+            ${((intro || context) && topic[i]) || (retry ? text("Retry", "再试一次") : item.repeat ? text("Second round", "第二轮") : t(r.mode))}</small
           >
           <button
             data-a="star${i}"
@@ -87,7 +88,7 @@ export function question(
             : nothing
         }
       </section>
-      ${!intro && !cards && !r.test && !retry ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
+      ${!intro && !cards && !r.test ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
       <div id="actions">
         ${
           intro
@@ -138,18 +139,17 @@ export function feedback(
       </div>
       ${speaker(i)}
     </div>
-    ${
-      !retry
-        ? html`<div class="confidence-row">
-            <button data-a="guessed" aria-pressed=${!!r.guess}>
-              ${r.guess ? glyph("check") : nothing}${text("I guessed", "我是猜的")}
-            </button>
-            ${ms !== undefined ? html`<small>${glyph("clock")}${(ms / 1000).toFixed(1)}${text(" s", " 秒")}</small>` : nothing}
-          </div>`
-        : nothing
-    }
+    <div class="confidence-row">
+      <button data-a="guessed" aria-pressed=${!!r.guess}>
+        ${r.guess ? glyph("check") : nothing}${text("I guessed", "我是猜的")}
+      </button>
+      <small
+        >${ms !== undefined ? html`${glyph("clock")}${(ms / 1000).toFixed(1)}${text(" s", " 秒")} · ` : nothing}${text("Score", "得分")}
+        ${r.points}/${r.attempts}</small
+      >
+    </div>
     ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
-    ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
+    ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess && (retry || item.repeat) ? html`<p>${text("Correct guess. No practice point.", "猜对了，本题不计分。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button
       data-a="next"
       class="primary"
