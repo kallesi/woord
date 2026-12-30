@@ -45,7 +45,9 @@ After an introduction, learners choose the meaning. At review levels 1, 3, 5, 6 
 
 ### Illustrated vocabulary
 
-The bilingual starter prompts live in `data/pictures.txt`. Further picture associations are grouped by symbol in `data/symbols.txt`. The two WebP sheets in `public/` are original AI-generated comic art prepared for Woord. CSS positions select panels and portraits. The service worker caches both files for offline use.
+The 100 bilingual starter prompts live in `data/pictures.txt` as `word cue|English|中文`. The other 1,900 forms live in `data/symbols.txt` as `cue word word` with optional `|English|中文` prompts. Each form must appear exactly once. Numeric cues 0–11 refer to `memories.webp`, 12–27 to `scenes.webp`, and `cup` to the café comic. The three WebP sheets are AI-generated illustrations for Woord.
+
+Named cues select Lucide or custom pictograms. Join two names with `+` to show a pair. Run `npm run cues` after adding pictograms to regenerate the SVG sprite, then `npm run build && node tests/pictures.test.ts` to check coverage and offline rendering. The service worker caches the sprite and all three sheets.
 
 A personal sketch replaces the built-in cue until cleared. Only numeric pen strokes in a restricted path format are saved, with a 2,048-character limit per word. Backups include sketches keyed by the original word IDs. Drawing does not change a word’s score.
 

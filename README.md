@@ -12,7 +12,7 @@
 
 The opening comic introduces a simple habit. Learn a few frequent words, picture what they mean, then watch a short Dutch video whose actions make the speech easy to follow. Replay it in **Research & method**.
 
-[New-word cards](docs/images/illustration.png) pair all 100 starter words with a picture or symbol and a short memory prompt. The pictures disappear during recall. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
+[New-word cards](docs/images/illustration.png) include a visual cue for every one of the 2,000 Dutch word forms. For [*tussen*](docs/images/tussen.png) (between), the learner sees Noor squeezed between two elephants. For *omdat* (because), one falling domino knocks over the next. Related forms share scenes and pictograms. Selected cues include a short prompt in English or Simplified Chinese. The pictures disappear during recall. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
 
 ## A learner can see where to spend the next ten minutes
 

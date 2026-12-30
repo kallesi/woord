@@ -1,3 +1,398 @@
+12 tussen|Squeeze between two elephants.|挤在两头大象中间。
+13 omdat want vanwege aangezien|Why did it fall? Because the first one tipped.|为什么倒了？因为第一块倒了。
+13 dus daarom daardoor waardoor veroorzaakt|One push, so the next tile falls.|推一下，于是下一块也倒了。
+14 nooit|Cross out every date. Never!|划掉所有日期。永远不会！
+15 vergeet vergeten|Your shopping list floats out of your head.|购物清单从脑袋里飘走了。
+16 toch ondanks hoewel|It’s raining. Have the picnic anyway!|下雨了，还是要野餐！
+17 nog|Still waiting for the bus.|还在等公交车。
+17 zit zitten zat zaten gezeten|Sit on the bench until the bus arrives.|坐在长椅上等车来。
+17 blijven blijf bleef blijft gebleven|Stay put. The bus will come.|留在原地，车会来的。
+17 gewacht geduld
+18 misschien wellicht twijfel waarschijnlijk mogelijk mogelijkheid
+18 welke welk keuze keus kiezen kies gekozen|Which hand holds the coin?|硬币在哪只手里？
+19 uit eruit|Dash out through the door.|冲出门去。
+19 weg weggaan wegwezen vertrek vertrekt vertrekken vertrokken vertrok vandoor verlaat verlaten
+19 vluchten ontsnappen ontsnapt
+20 zwaar zware last|The box weighs as much as an elephant.|箱子重得像头大象。
+20 dragen draag draagt droeg
+20 groot grote groter grotere grootste enorm enorme|The box is bigger than you!|箱子比你还大！
+21 ver verder zover afstand|So far away the houses look like dots.|远得连房子都像小点。
+21 ergens|Somewhere out there is a red roof.|远处某个地方有个红屋顶。
+22 probleem problemen kwestie|A question too big to fit in your head.|一个大得脑袋都装不下的问题。
+22 als tenzij|What if the question mark falls?|要是问号掉下来呢？
+22 zou zouden|What would you do with a giant question mark?|你会拿这个巨大的问号怎么办？
+23 moeilijk moeilijke lastig moeite|Imagine stairs up to your knees.|想象每级台阶都和膝盖一样高。
+23 probeer probeert proberen probeerde geprobeerd poging|Try to climb just one more step.|再试着往上爬一级。
+23 kunnen kunt kon konden|Can you reach the next step?|你能迈上下一阶吗？
+24 voor|This present is for you.|这份礼物是给你的。
+24 geef geven geeft gaf gegeven gaven cadeau
+24 krijg krijgt krijgen kreeg kregen gekregen ontvangen|Catch the gift with both hands.|双手接住礼物。
+25 even|Just a moment. Watch one tick.|等一下，看秒针跳一格。
+25 meteen onmiddellijk direct|Right this second!|就这一秒！
+25 momenteel nou zojuist net pas|The second hand has just moved.|秒针刚动了一下。
+25 hoelang duurt duurde tijdje uren
+26 achter erachter|Look behind you. Who’s there?|回头看看，谁在后面？
+26 was waren geweest|Look back at where you were.|回头看你原来在的地方。
+26 vroeger verleden geleden toen vorig vorige|Look back down the road of time.|沿着时间之路回望过去。
+27 gesprek bespreken sprak gezegd vertelt
+27 terwijl|One friend talks while the other listens.|一个朋友说话，另一个同时在听。
+27 bij naast dichtbij dichterbij|Pull up a chair beside your friend.|把椅子拉到朋友身边。
+27 mee|Come along for coffee.|一起来喝咖啡吧。
+Users ze hen hun men allen allemaal alle iedereen
+UserRound hem iemand degene alleen enige enig
+Venus haar
+MoveRight te toe heen naartoe vooruit
+Pointer die deze
+RotateCw om rond erom
+Magnet aan eraan vast vasthouden hou houdt houd hield houden gehouden
+SkipForward dan na daarna nadat volgende
+Brain weet weten wist wisten ken kent kende kennen kennis verstand
+Hand zo manier manieren|Fold your fingers like this.|手指要这样弯。
+Backpack heeft hebben had hadden hebt gehad bezit eigenaar
+BadgeCheck wel inderdaad jawel jazeker heus absoluut uiteraard tuurlijk natuurlijk
+ListChecks moet moeten moest moesten hoeft hoef hoeven taak opdracht|You must tick every box.|每一格都得打勾。
+ArrowUpFromLine over erover boven erop
+Hammer doen doe doet deed deden gedaan maken maak maakt maakte maakten gemaakt
+Footprints ga gaat ging gingen gegaan loop lopen
+CircleUserRound bent wees wezen
+CheckCheck al|Already done. Two ticks!|已经做完，打了两个勾！
+UsersRound ons onze wij gezin gezelschap groep
+PackageSearch iets ding zoiets spul|Something rattles inside the box.|箱子里有东西在响。
+Sunrise zal zult zullen toekomst straks binnenkort gauw|Tomorrow the sun will rise.|明天太阳会升起。
+LogIn kom komen komt kwam kwamen gekomen aankomen binnenkomen
+Globe alles overal wereld
+BadgeCheck echt echte ware waarheid feit feiten werkelijk eerlijk eigenlijk
+DoorOpen door doorheen via|Walk through the open door.|穿过敞开的门。
+Dice1 eens eenmaal ene
+DoorOpen laten liet lieten gelaten toestemming mogen mocht|Open the door and let them in.|打开门，让他们进来。
+ThumbsUp oké akkoord
+CircleSlash niets niks niemand nergens zonder|An empty circle. Nothing inside.|一个空圈，里面什么也没有。
+ChartNoAxesCombined veel vele zoveel boel meerdere
+Equal gewoon gewone normaal normale gelijk hetzelfde dezelfde
+Sprout worden wordt word werd werden geworden verandert verandering|Watch a seed become a tree.|看种子变成大树。
+HeartPulse leven leeft leef levend levens overleven gezond
+Swords tegen tegenover vijand vijanden
+KeyRound uw jouw jouwe eigen mijne uwe persoonlijk persoonlijke|Only the owner has this key.|只有主人有这把钥匙。
+Circle heel hele helemaal volledig volledige totaal vol volle
+Skull dood dode overleden gestorven sterft sterven stierf lijk
+CircleCheck af afmaken afgelopen voorbij einde eind eindelijk uiteindelijk laatst laatste
+Heart wilde wilden willen wilt wou wens liever favoriete
+Repeat keer keren steeds vaak vaker alweer meestal
+Shuffle andere ander anders verschillende verschil vervangen
+List zoals bijvoorbeeld volgens
+ScanFace zich zichzelf herken|Catch your own reflection.|在镜子里看见自己。
+ChevronsUp erg zeer nogal behoorlijk flink vooral meest meeste zelfs
+Frown spijt excuses pardon excuseer helaas kwalijk
+CircleAlert oh hè he ach wauw
+TrendingUp beter betere voordeel
+Search vinden vindt vind vond vonden gevonden zoeken gezocht uitzoeken
+PersonStanding staat sta staan stond
+SquareArrowDown binnen erin|Drop the arrow inside the square.|让箭头落在方框里。
+Gauge genoeg tenminste slechts amper nauwelijks
+HandGrab neem neemt nam nemen genomen pak pakken pakt gepakt
+Smile leuk leuke aardig aardige aangenaam vriendelijk fijne genoegen bevalt fijn
+Church god jezus christus heilige godsnaam bidden
+Ruler lang lange langer ruim
+MessageCircleQuestionMark bedoel bedoelt bedoelde bedoeld bedoeling betekent betekenen uitleggen
+ArrowDownFromLine onder neer
+Tag naam noem noemen noemt noemde genoemd genaamd heette namen
+Drama lijkt lijken leek alsof rol|Pretend you’re on stage.|假装你在舞台上。
+Infinity ooit|Any point on an endless loop.|无限循环中的任意一点。
+Copy paar beide stel
+Sparkles nieuw nieuwe speciaal speciale bijzonder prachtig prachtige mooiste perfecte
+CalendarDays gebeurd gebeurt gebeurde gebeuren situatie omstandigheden overkomen meegemaakt ervaring
+HandHeart zorgen zorg zorgt help red redden gered steun
+Minimize2 beetje kleine klein kort korte minder weinig enkel enkele
+Orbit gek gekke vreemd vreemde raar rare gestoord belachelijk
+Trophy beste best top super gaaf geweldig geweldige cool
+N1 eerst
+Sun buiten
+HeartHandshake geloof geloven gelooft geloofde vertrouwen vertrouw trouw
+PackageOpen haal halen haalt haalde gehaald ophalen meenemen meegenomen
+ListOrdered elke elk iedere ieder per orde rij regel regels
+Rainbow hoop hopen hoopte hopelijk
+Goal bijna|The ball almost crosses the line.|球差一点就越线了。
+Skull vermoord vermoorden moord moorden vermoordde vermoordt gedood doden doodde
+MessageCircleWarning verdomme verdorie verdomd verdomde shit klote eikel klootzak lul trut sukkel idioot
+Crosshair precies raak raakt raken geraakt raakte
+AlarmClock vroeg eerder voordat
+ArrowLeftRight kant opzij
+Heart voel gevoel voelt voelen voelde gevoelens
+BriefcaseBusiness zaak zaken bedrijf dienst job carrière
+Dices kans geluk toeval toevallig lot wed
+Hourglass oud oude ouwe ouder leeftijd
+MapPin plaats plekken positie
+ArrowDownToLine zet zetten gezet zette plaatsen leg leggen
+ThumbsDown slecht slechte fout erger ergste vreselijk vreselijke verschrikkelijk vervelend rot stom stomme dom domme gemeen
+Package brengen brengt breng bracht gebracht bieden aanbieden aanbod
+ClipboardList plan plannen project programma missie
+Shapes soort vorm vormen type
+Wrench gebruiken gebruik gebruikt gebruikte ermee hiermee daarmee
+Bed ligt lag liggen
+Bird vrij vrije vrijheid
+Flag begin beginnen begon begint begonnen start vanaf sinds basis
+CircleX mis vergissing
+Lightbulb snap begrijpen logisch
+Timer druk bezig haast opschieten
+PieChart deel stukje stuk stukken helft half halve rest ervan daarvan hiervan waarvan
+Link zodat reden redenen verband betreft waarvoor hiervoor
+AudioLines klinkt stem
+Skull moordenaar dader
+Clock tijdens zolang totdat zodra
+Scale schuld schuldig onschuldig verantwoordelijk verantwoordelijkheid
+Sun duidelijk blijkt blijkbaar
+Crosshair schiet schieten schoot geschoten schot neergeschoten
+Unlink los
+Hash nummer aantal
+ArrowDownRight vallen val viel valt gevallen
+Star belangrijk belangrijke belangrijkste belang waard waarde waardeer
+Route langs richting recht vandaan vanuit
+FileCheck bewijs bewijzen verklaring getuige getuigen
+Diamond hard harde harder
+Heart lieverd schatje liefje
+CalendarCheck soms|Only some days get a tick.|只有几天打了勾。
+Folder geval
+Coffee kop
+Gift ervoor daarvoor ter|Wrap a gift for that occasion.|为那个场合包好礼物。
+PackageX verloren kwijt verliezen verloor verliest verlies vermist|Your suitcase vanishes from the belt.|传送带上的行李箱不见了。
+Info informatie
+Anchor kapitein
+MapPin ten|A pin marks the spot.|图钉标出位置。
+Landmark president regering overheid politiek minister burgemeester senator
+LockKeyhole gevangenis cel gevangene gevangenen gevangen
+Dot punt
+MessageCircle meen stellen stelt verzoek voorstellen mening reactie waarover
+17 verwacht verwachten|You expect the bus any second.|你觉得车马上就到。
+Plus erbij extra plus
+DoorOpen gang toegang openen deuren
+Images herinner herinneren herinnert herinneringen geheugen|Open a photo album in your mind.|翻开脑海里的相册。
+CircleAlert serieus ernstig|A warning sign wipes the smile off your face.|看到警示牌，笑容消失了。
+Dices zomaar|Roll the dice for no reason at all.|没什么理由，随手掷个骰子。
+SlidersHorizontal controle
+Check juiste terecht overtuigd beslist
+Handshake beloof beloofd zweer afgesproken deal accepteren toegeven
+Layers grond vloer vlak
+BedDouble seks neuken|The bedroom door swings shut.|卧室的门关上了。
+UserRoundMinus behalve|Everyone gets a ticket except one.|除了一个人，大家都拿到了票。
+Send stuur
+Medal trots eer respect talent
+EqualApproximately ongeveer
+ListFilter sommige bepaalde bepaald zulke
+Feather makkelijk gemakkelijk makkelijker simpel eenvoudig|As easy as lifting a feather.|像拿起一片羽毛一样轻松。
+HandCoins gestolen stelen stal|A hand sneaks coins away.|一只手悄悄把硬币拿走了。
+MessageCircleQuestionMark nietwaar raden
+Magnet trek trekken trekt trok|A magnet pulls on your belt buckle.|磁铁吸住了你的皮带扣。
+Footprints volgen volgt volg gevolgd spoor sporen|Follow a trail of muddy footprints.|跟着泥脚印走。
+Contact bekend
+UsersRound oom tante neef broeder ma zuster
+Bandage slachtoffer slachtoffers lijden
+MessageCircleX onzin liegen liegt loog gelogen leugenaar leugen valse vals|Imagine a big red X over a fib.|想象谎话上画着大红叉。
+Orbit ruimte
+MessagesSquare trouwens|One last thought pops into the conversation.|聊天时突然又想起一件事。
+Sofa bank lui
+Eye let aandacht blik zicht bekeken gekeken
+Backpack rug tas zak zakken|Feel the bag pressed against your back.|感受一下背上贴着的包。
+Languages vertaling taal
+Zap slaan sla slaat slag sloeg klap geslagen geweld
+CircleDashed gaten gat
+Pill drugs pillen
+List lijst
+Baby jonge jong knul
+Scale schelen|Would it tip the scales?|这会让天平倾斜吗？
+Sunrise goedemorgen
+Trophy lukt lukken verslaan
+Tag prijs der des|A label tells you who it belongs to.|看标签就知道是谁的。
+Heart huwelijk echtgenoot vriendje partner date liefde
+Tv tv show
+HeartCrack missen gemist gescheiden verraden
+PenLine schrijven
+Plane vliegtuig
+Route onderweg reis
+Share2 delen
+GraduationCap geleerd professor juffrouw meester
+Sprout bestaan bestaat|A shoot appears. There’s life here!|冒出一株新芽，生命出现了！
+Sailboat boot schepen
+BatteryLow moe zwak
+Link band verbonden betrokken waarmee
+ChevronsUp generaal kolonel luitenant sergeant commandant majoor militaire officier
+Lightbulb raad advies theorie wijs
+Utensils honger diner heerlijk voeren
+DoorOpen gast gasten bezoek bezoeken
+Briefcase bureau cliënt afdeling personeel collega
+Crown macht koningin leiding leider chef manager
+Wine dronken
+Wallet arme|Open a wallet with one coin left.|打开钱包，只剩一枚硬币。
+ListChecks regelen geregeld controleren klus
+Flame hel duivel verbrand
+Signpost teken
+Ban onmogelijk|The road is blocked in every direction.|往哪儿走都被挡住了。
+Compass leiden leidt coach
+CloudOff verdwenen verdwijnen verdween|A cloud disappears into thin air.|一朵云消失在空气中。
+Map gebied streek omgeving
+Stethoscope operatie behandelen behandeld genezen
+ArrowDown diep kelder|Follow the arrow down.|跟着箭头往下走。
+UsersRound club lid publiek bende sommigen
+UtensilsCrossed steek steken mes
+ArrowUpFromLine waarop hoge hoogte
+Users maat maatje kerels
+Search rechercheur inspecteur onderzocht details
+Martini bar
+LocateFixed midden
+Minus lijn
+Megaphone komaan bevel schreeuwen
+DoorClosed sluiten sluit
+Ghost ziel
+BookOpen interessant interesse geïnteresseerd
+HeartCrack zelfmoord
+Goal bereiken bereikt
+Fingerprint verdachte gearresteerd misdaad arresteren vingerafdrukken
+Sunrise zul
+Inbox leeg bak
+Armchair kont reet|Picture the part that touches the seat.|想想坐下时碰到椅子的部位。
+Network systeem
+Telescope ontdekt ontdekken wetenschap
+Move bewegen beweging
+Shirt hangt hangen aandoen
+ScrollText geschiedenis eeuw
+Frown bezorgd nerveus vrees aangedaan jaloers
+UserRoundMinus ontslagen ontslag
+Bomb bom
+ShieldCheck held bescherming verdediging verdedigen
+Footprints benen been
+Brain dachten
+PhoneCall belt
+UserRound nek menselijk menselijke volwassen blanke lichamen
+Swords gevecht aanvallen aangevallen wraak
+Sparkles ongelooflijk wonder schoonheid indruk
+GlassWater drink gedronken
+Gem ring gouden
+Hand bereid gedrag gedragen
+Receipt rekening
+Volleyball gooi gooien vangen
+ListChecks beslissing besluit beslissen besloten
+Cake verjaardag
+ArrowUpDown lift
+ChartNoAxesColumnIncreasing teveel niveau
+Smile knap tevreden gerust
+Repeat beurt gewend|Your turn comes around again.|又轮到你了。
+Flower2 begraven begrafenis graf
+Hammer vernietigen vernietigd breken brak schade verpest
+OctagonX ophouden voorkomen tegenhouden
+HandHeart dankzij vergeef vergeven
+Wind adem
+CornerDownRight hoek
+Crosshair kogel kogels jagen
+PackageOpen waarin
+Zap ineens opeens|A sudden flash splits the sky.|一道闪电突然划破天空。
+Images beeld beelden
+Puzzle passen past oplossen opgelost
+FastForward doorgaan vlug
+House dak woonde huizen
+Sparkles schoon
+ArrowDown eraf
+Code code
+Rainbow homo
+Gavel edelachtbare aanklacht straf
+Construction bouwen gebouwd
+Scale geweten
+EyeOff verbergen verborgen verstopt blind
+TreePalm vakantie
+Workflow proces
+Clapperboard actie
+Trash2 vuile troep rotzooi
+Radio radio
+Percent procent
+CloudFog mist
+TriangleAlert gevaar
+UserRoundCheck overtuigen
+Vote stemmen
+N12 twaalf
+Presentation tonen
+23 trap
+Mic opnemen opgenomen
+Hand huid vinger
+MessageCircleWarning hoer|A hurtful word triggers a warning.|伤人的话触发了警示。
+Shield durf moed
+Flame sexy
+Database gegevens
+BookOpen dikke dik|Picture a book with a thousand pages.|一本厚达千页的书。
+Flower2 ruikt
+Cigarette rook roken
+Bath bad
+PoundSterling pond
+N1000 duizend duizenden
+Tornado gedoe war
+N20 twintig
+ArrowUp springen
+Mountain steen
+Fence grens
+Waves bron
+Cog machine
+Sprout veld natuur
+Mail uitgenodigd
+Tag wiens|Whose name is on the label?|标签上是谁的名字？
+Cat schattig
+Sword zwaard
+DE duitse
+Footprints achtergelaten achterlaten|Leave only your footprints behind.|身后只留下脚印。
+Banknote duur
+UserRoundPlus aannemen
+Sun schijnt
+ArrowLeftRight lenen|The same book travels out and back.|同一本书借出去又还回来。
+AudioLines toon
+CreditCard kaarten
+Clock tegenwoordig gaande
+Cabinet kast
+Stamp officieel
+FileSignature contract
+HeartPulse borst
+UserRoundX ontvoerd
+FlagOff opgeven
+MessageCircle bek
+Pause pauze
+US amerikanen
+Ribbon kanker
+MX mexico
+TreePine kerst
+Magnet invloed
+Bird vogel
+Landmark rome
+ArrowLeft west westen
+VolumeX stilte
+FileText papier
+Weight kilo
+Hand vaarwel
+CloudLightning storm
+HatGlasses hoed
+Ambulance ambulance
+Pizza pizza
+Box eenheid
+Coins cent
+ListOrdered punten
+Warehouse garage
+Vault kluis
+Bed slaapkamer
+Calculator rekenen reken
+CalendarDays zaterdag
+N11 elf
+Beer biertje
+Truck verhuizen
+Waves kust
+Music dans liedje
+Sunrise bleek
+PawPrint dier
+Unlock lossen
+Zap stroom
+MicVocal keel
+Egg eieren
+Globe europa
+Utensils buik
+Bug virus
+Leaf groene
+Trees bomen
+Badge commissaris
+Orbit dol
+Gauge snelheid
 0 hoi hé welkom
 1 mij me mezelf zelf
 2 jou jullie jezelf
@@ -6,211 +401,212 @@
 9 tijden
 10 vannacht nachts
 11 eet gegeten
-👣 lopen loopt liep stap stappen
-👍 prima juist klopt goeie goede akkoord
-❌ fout fouten verkeerde verkeerd
-⏪ terug achteruit terugkomen
-🚫 nooit verboden
-🛑 stop stoppen stopt stopte gestopt
-❓ waarom hoezo vragen vraag vraagt gevraagd
-💭 denk denkt denken dacht gedacht gedachten nadenken gedachte bedacht nagedacht bedenken
-💡 idee ideeën slim begrijpt begrepen snapt oplossing
-👁️ oog zien ziet zie gezien keek kijkt kijk bekijken bekijk zag kijken zagen
-👀 ogen
-👂 luisteren luister luistert gehoord hoor hoort horen hoorde
-👂👂 oren
-🗣️ zeggen zeg zegt zei zeiden praat spreken praten gesproken spreek spreekt gepraat vertellen vertelde vertel verteld roepen roep
-🤫 stil geheim geheime geheimen
-💬 woorden antwoord antwoorden zin bericht sms boodschap
-📖 lezen lees gelezen las verhaal verhalen
-✍️ schrijf schreef geschreven
-📝 test testen les rapport
-🧑‍🎓 school klas leren leer leerde universiteit
-📰 nieuws krant pers
-📄 papieren brief
-📁 dossier
-📷 foto camera
-🎬 film films
-📹 video
-🎵 muziek zingen geluid
-🎭 spelen speel speelt speelde gespeeld
-🎲 spel spelletje
-🎨 kunst kleur tekenen
-🕺 dansen
-🧑‍💼 baas directeur
-💼 werk werken werkt werkte gewerkt baan kantoor
-🖥️ computer
-📡 signaal
-🌐 internet
-📞 telefoon bel bellen belde gebeld telefoontje
-🔑 sleutel sleutels
-🔐 gesloten dicht opgesloten slot
-🪟 raam
-🧱 muur
-🪑 stoel
-🛏️ bed
-🏢 gebouw flat appartement
-🏘️ buurt buren dorp
-🏙️ stad
-⛪ kerk
-🏨 hotel
-🏥 ziekenhuis
-🩺 dokter arts patiënt patiënten medische
-💊 medicijnen
-🤒 ziek ziekte
-🩸 bloed
-🩹 gewond pijn
-🦷 tanden
-🧠 hoofd hersenen kennis
-👄 mond
-👃 neus
-🦶 voet voeten
-🖐️ hand handen vingers
-💪 arm armen kracht krachten sterk sterke sterker
-👤 gezicht persoon mens lichaam
-👥 mensen iedereen volk anderen allebei beiden
-🫂 vrienden vriendin
-👪 familie ouders
-👩 mama mam vrouw meisje meid mevrouw dame
-👨 papa pap pa man jongen meneer heer kerel mijnheer vent
-👨‍👦 zoon vaders
-👩‍👧 dochter moeders
-👭 meisjes vrouwen dames meiden
-👬 mannen jongens broer broers heren
-👶 baby geboren
-🧒 kinderen
-👵 oma
-👴 opa
-🤰 zwanger
-🤴 koning prins
-👸 prinses
-🤝 elkaar ontmoeten ontmoet ontmoette contact afspraak vergadering
-💍 trouwen getrouwd bruiloft
-💕 liefde verliefd relatie lief lieve
-💋 kus kussen
-❤️ hart
-😃 blij gelukkig plezier lol lachen lach fijn genieten geniet
-🤣 grappig grap grapje
-😢 huilen jammer
-😨 bang angst eng paniek
-😠 kwaad boos haat ruzie
-😮 verrassing
-🤔 misschien twijfel wellicht
-😴 slapen slaap slaapt geslapen rusten
-💤 dromen droom
-🌅 ochtend vanochtend vanmorgen
-🌇 vanavond gisteravond goedenavond
-🌙 maan welterusten
-⭐ ster sterren
-☀️ zon
-🌤️ hemel lucht
-💨 wind
-🌊 zee
-🏖️ strand zomer
-🌍 wereld aarde planeet
-🌳 boom bos park tuin
-🌷 bloemen
-🌉 brug
-🏝️ eiland
-🏔️ berg
-🏞️ rivier
-🔥 vuur brand
-🧊 ijs koud
-🌡️ warm
-💡 licht
-🌑 donker
-🤍 wit witte
-⚫ zwart zwarte
-🔴 rood rode
-🔵 blauw blauwe
-🐕 hond honden
-🐈 kat
-🐴 paard paarden
-🐟 vis vissen
-🐾 dieren beest
-👹 monster
-👻 geest
-🪄 magie
-🕊️ vrede vrijheid
-🚗 auto wagen rijden rijdt reed
-✈️ vliegen vlucht reizen
-🚢 schip boord
-🚌 bus
-🚕 taxi
-🚚 truck
-🏍️ motor
-🛣️ straat pad
-✉️ post sturen stuurde gestuurd stuurt
-🗺️ land landen adres locatie plek
-🧭 richting noorden
-🇺🇸 amerika amerikaanse
-🇫🇷 frankrijk parijs
-🇬🇧 londen engeland
-⬆️ boven omhoog hoog hoger
-⬇️ beneden laag
-📍 daar hierheen
-📏 meter kilometer afstand
-⏳ wacht wachten minuten minuut seconden moment momentje later duren
-⏰ wakker opstaan alarm
-📆 dagen week weken maand maanden jaar jaren weekend vrijdag gisteren
-🔁 opnieuw nogmaals
-♾️ altijd eeuwig
-1️⃣ één eentje eerste
-2️⃣ tweede
-3️⃣ drie derde
-4️⃣ vier
-5️⃣ vijf
-6️⃣ zes
-7️⃣ zeven
-8️⃣ acht
-9️⃣ negen
-🔟 tien
-💯 honderd perfect
-💰 rijk miljoen miljoenen verdienen verdient verdiend
-💵 dollar kosten betaald betaalt betaal
-🛒 kopen koop kocht gekocht
-🎁 cadeau geven geef gaf gegeven geeft gaven gratis
-🛍️ verkopen verkoop verkocht klant klanten
-🥛 glas drinken drank drankje
-🍺 bier
-🍷 wijn
-🍾 fles
-🍳 koken keuken ontbijt
-🥪 lunch voedsel
-🥩 vlees
-🍗 kip
-🎂 taart
-🥳 feest feestje gefeliciteerd vieren
-🎉 geweldig fantastisch prachtig mooie mooi uitstekend
-🏆 winnen gewonnen wint succes gelukt
-⚽ bal ballen wedstrijd team
-🎯 doel doelwit
-🏃 rennen snel sneller haast
-🏊 zwemmen
-🏕️ tent kamp
-👕 kleren
-👖 broek
-👗 jurk
-👟 schoenen
-🧥 jas
-📦 spullen dingen doos
-💎 schat goud
-🔍 zoek zoeken zoekt zocht onderzoek onderzoeken detective
-👮 politie agent agenten sheriff
-⚖️ wet advocaat rechter rechtbank jury
-🛡️ veilig veiligheid beschermen beveiliging
-⚠️ gevaar gevaarlijk risico voorzichtig
-🪖 leger soldaat soldaten oorlog
-⚔️ strijd vechten vecht aanval
-💥 ongeluk kapot gebroken
-🔫 wapen wapens pistool geweer
-🧬 dna
-🧪 lab
-🔋 energie
-🆘 helpt geholpen hielp
-🙏 dank bedanken dankbaar alstublieft
-👋 afscheid ziens
-🧘 rustig kalm rust
-🔄 veranderen veranderd draaien draai draait
-✅ klaar zeker volledig compleet
-👑 majesteit
+Footprints loopt liep stap stappen
+ThumbsUp prima juist klopt goeie goede
+X fouten verkeerde verkeerd
+Rewind terug achteruit terugkomen
+Ban verboden
+OctagonX stop stoppen stopt stopte gestopt
+CircleQuestionMark waarom hoezo vragen vraag vraagt gevraagd
+Cloud denk denkt denken dacht gedacht gedachten nadenken gedachte bedacht nagedacht bedenken
+Lightbulb idee ideeën slim begrijpt begrepen snapt oplossing
+Eye oog zien ziet zie gezien keek kijkt kijk bekijken bekijk zag kijken zagen
+ScanEye ogen
+Ear luisteren luister luistert gehoord hoor hoort horen hoorde
+Ear oren
+Speech zeggen zeg zegt zei zeiden praat spreken praten gesproken spreek spreekt gepraat vertellen vertelde vertel verteld roepen roep
+VolumeX stil geheim geheime geheimen
+MessageCircle woorden antwoord antwoorden zin bericht sms boodschap
+BookOpen lezen lees gelezen las verhaal verhalen
+PenLine schrijf schreef geschreven
+NotebookPen test testen les rapport
+GraduationCap school klas leren leer leerde universiteit
+Newspaper nieuws krant pers
+FileText papieren brief
+Folder dossier
+Camera foto camera
+Clapperboard film films
+Video video
+Music muziek zingen geluid
+Drama spelen speel speelt speelde gespeeld
+Dices spel spelletje
+Palette kunst kleur tekenen
+Music dansen
+BriefcaseBusiness baas directeur
+Briefcase werk werken werkt werkte gewerkt baan kantoor
+Monitor computer
+RadioTower signaal
+Globe internet
+Phone telefoon bel bellen belde gebeld telefoontje
+KeyRound sleutel sleutels
+LockKeyhole gesloten dicht opgesloten slot
+PanelsTopLeft raam
+BrickWall muur
+Armchair stoel
+Bed bed
+Building gebouw flat appartement
+HousePlus buurt buren dorp
+Building2 stad
+Church kerk
+Hotel hotel
+Hospital ziekenhuis
+Stethoscope dokter arts patiënt patiënten medische
+Pill medicijnen
+Thermometer ziek ziekte
+Droplet bloed
+Bandage gewond pijn
+Tooth tanden
+Brain hoofd hersenen
+Lips mond
+Nose neus
+Footprints voet voeten
+Hand hand handen vingers
+BicepsFlexed arm armen kracht krachten sterk sterke sterker
+UserRound gezicht persoon mens lichaam
+Users mensen volk anderen allebei beiden
+HeartHandshake vrienden vriendin
+UsersRound familie ouders
+Venus mama mam vrouw meisje meid mevrouw dame
+Mars papa pap pa man jongen meneer heer kerel mijnheer vent
+Users zoon vaders
+UsersRound dochter moeders
+UsersRound meisjes vrouwen dames meiden
+Users mannen jongens broer broers heren
+Baby baby geboren
+Baby kinderen
+Glasses oma
+Glasses opa
+Baby zwanger
+Crown koning prins
+Crown prinses
+Handshake elkaar ontmoeten ontmoet ontmoette contact afspraak vergadering
+Gem trouwen getrouwd bruiloft
+Heart verliefd relatie lief lieve
+Kiss kus kussen
+Heart hart
+Smile blij gelukkig plezier lol lachen lach genieten geniet
+Laugh grappig grap grapje
+Frown huilen jammer
+Frown bang angst eng paniek
+Angry kwaad boos haat ruzie
+PartyPopper verrassing
+Bed slapen slaap slaapt geslapen rusten
+CloudMoon dromen droom
+Sunrise ochtend vanochtend vanmorgen
+Sunset vanavond gisteravond goedenavond
+Moon maan welterusten
+Star ster sterren
+Sun zon
+CloudSun hemel lucht
+Wind wind
+Waves zee
+Umbrella strand zomer
+Globe aarde planeet
+TreeDeciduous boom bos park tuin
+Flower2 bloemen
+Bridge brug
+TreePalm eiland
+Mountain berg
+Waves rivier
+Flame vuur brand
+Snowflake ijs koud
+Thermometer warm
+Lightbulb licht
+Moon donker
+White wit witte
+Black zwart zwarte
+Red rood rode
+Blue blauw blauwe
+Dog hond honden
+Cat kat
+Horse paard paarden
+Fish vis vissen
+PawPrint dieren beest
+Skull monster
+Ghost geest
+WandSparkles magie
+Bird vrede
+Car auto wagen rijden rijdt reed
+Plane vliegen vlucht reizen
+Ship schip boord
+Bus bus
+CarTaxiFront taxi
+Truck truck
+Motorbike motor
+Route straat pad
+Mail post sturen stuurde gestuurd stuurt
+Map land landen adres locatie plek
+Compass noorden
+US amerika amerikaanse
+FR frankrijk parijs
+GB londen engeland
+ArrowUp omhoog hoog hoger
+ArrowDown beneden laag
+MapPin daar hierheen
+Ruler meter kilometer
+Hourglass wacht wachten minuten minuut seconden moment momentje later duren
+AlarmClock wakker opstaan alarm
+CalendarDays dagen week weken maand maanden jaar jaren weekend vrijdag gisteren
+Repeat opnieuw nogmaals
+Infinity altijd eeuwig
+N1 één eentje eerste
+N2 tweede
+N3 drie derde
+N4 vier
+N5 vijf
+N6 zes
+N7 zeven
+N8 acht
+N9 negen
+N10 tien
+N100 honderd
+Coins rijk miljoen miljoenen verdienen verdient verdiend
+Banknote dollar kosten betaald betaalt betaal
+ShoppingCart kopen koop kocht gekocht
+Gift gratis
+ShoppingBag verkopen verkoop verkocht klant klanten
+Milk glas drinken drank drankje
+Beer bier
+Wine wijn
+BottleWine fles
+CookingPot koken keuken ontbijt
+Sandwich lunch voedsel
+Beef vlees
+Drumstick kip
+Cake taart
+PartyPopper feest feestje gefeliciteerd vieren
+Sparkles fantastisch mooie mooi uitstekend
+Trophy winnen gewonnen wint succes gelukt
+Volleyball bal ballen wedstrijd team
+Target doel doelwit
+FastForward rennen snel sneller
+Waves zwemmen
+Tent tent kamp
+Shirt kleren
+Pants broek
+Dress jurk
+Footprints schoenen
+Shirt jas
+Package spullen dingen doos
+Gem schat goud
+Search zoek zoekt zocht onderzoek onderzoeken detective
+Badge politie agent agenten sheriff
+Scale wet advocaat rechter rechtbank jury
+Shield veilig veiligheid beschermen beveiliging
+TriangleAlert gevaarlijk risico voorzichtig
+ShieldAlert leger soldaat soldaten oorlog
+Swords strijd vechten vecht aanval
+Zap ongeluk kapot gebroken
+Crosshair wapen wapens pistool geweer
+Dna dna
+FlaskConical lab
+BatteryFull energie
+LifeBuoy helpt geholpen hielp
+HandHeart dank bedanken dankbaar alstublieft
+Hand afscheid ziens
+Flower2 rustig kalm rust
+RefreshCw veranderen veranderd draaien draai draait
+Check perfect klaar zeker compleet
+Crown majesteit
+Compass+ArrowDown zuiden
+Clock+Frown saai|Watch the clock crawl through a boring class.|课真无聊，时钟走得像蜗牛。

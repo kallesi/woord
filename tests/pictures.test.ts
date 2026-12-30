@@ -12,6 +12,30 @@ const starter = names("dutch-lessons")
   .map((x) => x.split("|")[0]);
 const cues = names("pictures").map((x) => x.split(" ")[0]);
 assert.deepEqual(cues, starter);
+const atlas = readFileSync("src/ui/cues.svg", "utf8");
+const coverage: string[] = [];
+for (const file of ["pictures", "symbols"]) {
+  for (const row of names(file)) {
+    const [key, ...captions] = row.split("|");
+    const fields = key.split(" ");
+    const id = (file === "pictures" ? fields.pop() : fields.shift())!;
+    coverage.push(...fields);
+    assert.ok(
+      fields.length &&
+        (!captions.length ||
+          (captions.length === 2 && captions.every((x) => x.trim()))),
+      row,
+    );
+    if (id === "cup") continue;
+    if (/^\d+$/.test(id)) assert.ok(Number(id) < 28, row);
+    else
+      for (const glyph of id.split("+"))
+        assert.ok(atlas.includes('<symbol id="' + glyph + '"'), row);
+  }
+}
+const deck = JSON.parse(readFileSync("data/deck.json", "utf8")) as string[][];
+assert.equal(coverage.length, 2000);
+assert.deepEqual(coverage.sort(), deck.map(([word]) => word).sort());
 const server = await preview({
   build: { outDir: process.argv[2] ?? "dist" },
   preview: { port: 4342, strictPort: true },
@@ -32,8 +56,11 @@ try {
   const tap = (id: string) => p.tap('[data-a="' + id + '"]');
   await p.goto("http://localhost:4342/");
   await p.waitForSelector(".comic");
-  await p.evaluate(() => navigator.serviceWorker.ready);
-  await p.context().setOffline(true);
+  // Native builds ship their files inside the app and omit the service worker.
+  if (process.argv[2] !== "dist-native") {
+    await p.evaluate(() => navigator.serviceWorker.ready);
+    await p.context().setOffline(true);
+  }
   await p.reload();
   await p.evaluate(() => document.fonts.ready);
   for (let i = 0; i < 3; i++) {
@@ -69,6 +96,24 @@ try {
   await snap("cue-result");
   await tap("exit");
   await tap("p1");
+  for (const [word, visual] of [
+    ["tussen", ".vignette"],
+    ["snelheid", ".motif"],
+    ["of", ".motif"],
+  ]) {
+    await p.fill("input[type=search]", word);
+    await tap("detail" + deck.findIndex(([w]) => w === word));
+    await p.waitForSelector(".memory-cue " + visual);
+    if (visual === ".motif")
+      await p.waitForFunction(() =>
+        [...document.querySelectorAll<SVGUseElement>(".memory-cue use")].every(
+          (el) => el.getBBox().width > 0,
+        ),
+      );
+    else assert.match(await p.innerText(".memory-cue"), /elephants/);
+    await snap("picture-" + word);
+    await tap("close");
+  }
   await p.fill("input[type=search]", "koffie");
   await p.locator(".entry .detail").first().tap();
   await snap("coffee");
@@ -102,7 +147,7 @@ try {
   await p.setViewportSize({ width: 320, height: 568 });
   await snap("short-story");
   console.log(
-    "Offline story, starter coverage, hidden cues, word drawings and backup passed",
+    "Story, full deck coverage, hidden cues, word drawings and backup passed",
   );
 } finally {
   await b.close();

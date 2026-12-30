@@ -2,12 +2,14 @@ import { deck } from "../course.ts";
 import { text } from "../locale.ts";
 import pictures from "../../data/pictures.txt?raw";
 import symbols from "../../data/symbols.txt?raw";
+import atlas from "./cues.svg?url";
 import "./picture.css";
 
 const cues = new Map<string, string[]>();
 for (const line of symbols.trim().split("\n")) {
-  const [symbol, ...words] = line.split(" ");
-  for (const word of words) cues.set(word, [symbol]);
+  const [key, en, zh] = line.split("|");
+  const [symbol, ...words] = key.split(" ");
+  for (const word of words) cues.set(word, [symbol, en, zh]);
 }
 for (const line of pictures.trim().split("\n")) {
   const [key, en, zh] = line.split("|");
@@ -17,10 +19,16 @@ for (const line of pictures.trim().split("\n")) {
 function illustration(symbol: string) {
   if (symbol === "cup") return '<span class="memory-art comic scene-1"></span>';
   if (/^\d+$/.test(symbol)) {
-    const i = +symbol;
-    return `<span class="memory-art portrait" style="background-position:${(i % 3) * 50}% ${(Math.floor(i / 3) * 100) / 3}%"></span>`;
+    const scene = +symbol >= 12;
+    const i = +symbol - (scene ? 12 : 0);
+    const cols = scene ? 4 : 3;
+    return `<span class="memory-art portrait${scene ? " vignette" : ""}" style="background-position:${((i % cols) * 100) / (cols - 1)}% ${(Math.floor(i / cols) * 100) / 3}%"></span>`;
   }
-  return `<span class="memory-art">${symbol}</span>`;
+  const glyphs = symbol
+    .split("+")
+    .map((id) => `<svg viewBox="0 0 24 24"><use href="${atlas}#${id}"/></svg>`)
+    .join("");
+  return `<span class="memory-art motif"><span>${glyphs}</span></span>`;
 }
 const sketch = (path: string) =>
   `<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${path}" /></svg>`;

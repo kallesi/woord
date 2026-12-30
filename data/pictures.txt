@@ -2,99 +2,99 @@ hallo 0|Wave so high you tickle a cloud.|挥手打招呼，手都碰到云了。
 ik 1|Point to yourself. Who is speaking?|指向自己，说话的是谁？
 ben 1|Imagine a spotlight on you. “I am here!”|想象聚光灯照着你。「我在这里！」
 jij 2|A finger points right at you.|一根手指正指着你。
-hoe 🧩|How do the pieces fit together?|拼图要怎么拼起来？
-heet 🏷️|Picture your name on an enormous badge.|想象一枚写着你名字的巨大胸牌。
-goed 👍|A big thumbs-up for a good day.|为美好的一天竖起大拇指。
-ja ✅|Nod and stamp a green tick.|点头，盖上绿色的对勾。
-nee 🙅|Cross your arms in a big X.|双臂交叉，画个大叉。
-bedankt 💐|Hand over a bouquet to say thanks.|送一束花表示感谢。
+hoe Puzzle|How do the pieces fit together?|拼图要怎么拼起来？
+heet Tag|Picture your name on an enormous badge.|想象一枚写着你名字的巨大胸牌。
+goed ThumbsUp|A big thumbs-up for a good day.|为美好的一天竖起大拇指。
+ja Check|Nod and stamp a green tick.|点头，盖上绿色的对勾。
+nee X|Cross your arms in a big X.|双臂交叉，画个大叉。
+bedankt Flower2|Hand over a bouquet to say thanks.|送一束花表示感谢。
 water 3|A wave lifts a sailboat inside your glass.|杯中的浪花托起了帆船。
-graag 😋|Your favourite drink arrives. “Yes, please!”|最爱喝的饮料来了。「好呀，谢谢！」
-een ☕|Picture a single cup on an empty tray.|空托盘上放着一只杯子。
+graag Smile|Your favourite drink arrives. “Yes, please!”|最爱喝的饮料来了。「好呀，谢谢！」
+een Coffee|Picture a single cup on an empty tray.|空托盘上放着一只杯子。
 koffie cup|Sail down a canal in a giant cup of coffee.|坐着巨大的咖啡杯沿运河漂流。
-of ☕↔🍵|Coffee or tea? You can only pick one.|咖啡还是茶？只能选一个。
+of Coffee+Leaf|Coffee or tea? You can only pick one.|咖啡还是茶？只能选一个。
 thee 4|A mint garden grows from your tea.|茶杯里长出一座薄荷花园。
-met ☕🥛|Coffee with a splash of milk.|往咖啡里加一点牛奶。
+met Coffee+Milk|Coffee with a splash of milk.|往咖啡里加一点牛奶。
 melk 5|A tiny cow peeks out of the milk bottle.|小奶牛从牛奶瓶里探出头。
-mag ✋|Raise your hand to ask permission.|举手征求许可。
-alsjeblieft 🤲|Hold out both hands to ask politely.|伸出双手，礼貌地请求。
-waar 🗺️|Where is the red pin on the map?|地图上的红色图钉在哪里？
-is 📍|The station is right here.|车站就在这里。
-het 🔍|Zoom in on the station sign. Het station.|放大车站的标志。Het station。
-station 🚉|Picture a clock above a crowded platform.|想象拥挤的站台上方挂着大钟。
-hier 📍|A pin lands right at your feet.|定位标记落在你的脚下。
-de 🚆|Picture the train you’re waiting for. De trein.|想象你在等的那列火车。De trein。
+mag Hand|Raise your hand to ask permission.|举手征求许可。
+alsjeblieft HandHeart|Hold out both hands to ask politely.|伸出双手，礼貌地请求。
+waar Map|Where is the red pin on the map?|地图上的红色图钉在哪里？
+is MapPin|The station is right here.|车站就在这里。
+het Search|Zoom in on the station sign. Het station.|放大车站的标志。Het station。
+station TrainFront|Picture a clock above a crowded platform.|想象拥挤的站台上方挂着大钟。
+hier MapPin|A pin lands right at your feet.|定位标记落在你的脚下。
+de TramFront|Picture the train you’re waiting for. De trein.|想象你在等的那列火车。De trein。
 trein 6|A yellow train races over the canal.|一列黄色火车飞驰过运河。
-naar ➡️|Follow the arrow to your destination.|跟着箭头去目的地。
-links ⬅️|Turn left at the bridge.|在桥边向左转。
-rechts ➡️|Turn right at the bridge.|在桥边向右转。
-wil 💭|Your wish floats in a thought bubble.|心愿浮现在头顶的气泡里。
-gaan 👣|Footprints lead out of the door.|脚印从门口一路向外。
-we 👫|Imagine the two of us walking together.|想象我们一起散步。
-vandaag 📅|Circle today in bright red.|用红笔圈出今天。
-morgen 🌅|Turn the page to tomorrow’s sunrise.|翻到下一页，迎接明天的日出。
-kan 💪|Lift a giant weight. “I can!”|举起巨大的杠铃。「我能行！」
-niet 🚫|A red slash cancels your plan.|一道红斜线划掉了你的计划。
-maar ☀️🌧️|You planned a picnic, but it rains.|本来想野餐，但是下雨了。
-samen 🤝|Two friends lift one heavy box together.|两个朋友一起抬起一个大箱子。
-wanneer 📆❓|When should we meet? Pick a date.|什么时候见？选个日期。
-sorry 🙇|Bow after stepping on someone’s shoe.|踩到别人的鞋，鞠躬道歉。
-begrijp 💡|The light comes on. “I understand!”|灯亮了。「我明白了！」
+naar ArrowRight|Follow the arrow to your destination.|跟着箭头去目的地。
+links ArrowLeft|Turn left at the bridge.|在桥边向左转。
+rechts ArrowRight|Turn right at the bridge.|在桥边向右转。
+wil Cloud|Your wish floats in a thought bubble.|心愿浮现在头顶的气泡里。
+gaan Footprints|Footprints lead out of the door.|脚印从门口一路向外。
+we Users|Imagine the two of us walking together.|想象我们一起散步。
+vandaag CalendarDays|Circle today in bright red.|用红笔圈出今天。
+morgen Sunrise|Turn the page to tomorrow’s sunrise.|翻到下一页，迎接明天的日出。
+kan BicepsFlexed|Lift a giant weight. “I can!”|举起巨大的杠铃。「我能行！」
+niet Ban|A red slash cancels your plan.|一道红斜线划掉了你的计划。
+maar 16|You planned a picnic, but it rains.|本来想野餐，但是下雨了。
+samen Handshake|Two friends lift one heavy box together.|两个朋友一起抬起一个大箱子。
+wanneer CalendarDays+CircleQuestionMark|When should we meet? Pick a date.|什么时候见？选个日期。
+sorry Frown|Bow after stepping on someone’s shoe.|踩到别人的鞋，鞠躬道歉。
+begrijp Lightbulb|The light comes on. “I understand!”|灯亮了。「我明白了！」
 je 2|Someone turns to speak to you.|有人转身对你说话。
-kun 💪❓|Can you lift this box?|你能抬起这个箱子吗？
-helpen 🫴|Reach out to help someone up.|伸手扶人起来。
-wat ❓|What’s in the mystery box?|神秘盒子里有什么？
-dit 👇|Point to this very spot.|指向这里，就这个位置。
-woord 💬|A single word fills a speech bubble.|一个词填满了对话气泡。
-langzaam 🐌|A snail takes a whole day to cross a leaf.|蜗牛花了一整天才爬过一片叶子。
-engels 🇬🇧|Picture a London bus full of English speakers.|想象伦敦巴士上的人都在说英语。
+kun BicepsFlexed+CircleQuestionMark|Can you lift this box?|你能抬起这个箱子吗？
+helpen HandHelping|Reach out to help someone up.|伸手扶人起来。
+wat CircleQuestionMark|What’s in the mystery box?|神秘盒子里有什么？
+dit ArrowDown|Point to this very spot.|指向这里，就这个位置。
+woord MessageCircle|A single word fills a speech bubble.|一个词填满了对话气泡。
+langzaam Snail|A snail takes a whole day to cross a leaf.|蜗牛花了一整天才爬过一片叶子。
+engels GB|Picture a London bus full of English speakers.|想象伦敦巴士上的人都在说英语。
 huis 7|A house floats on its own tiny island.|一栋房子漂在一座小岛上。
-mijn 🔑|My key opens my house.|我的钥匙打开我家的门。
-deur 🚪|A door swings open into the sky.|一扇门打开，通向天空。
-open 🔓|A padlock springs open.|挂锁弹开了。
-kamer 🛏️|A bed fills the entire room.|一张床占满了整个房间。
-in 📦|A kitten hides inside a box.|小猫躲在盒子里。
-op 📚|Balance a book on your head.|头上顶着一本书。
+mijn KeyRound|My key opens my house.|我的钥匙打开我家的门。
+deur DoorOpen|A door swings open into the sky.|一扇门打开，通向天空。
+open LockOpen|A padlock springs open.|挂锁弹开了。
+kamer Bed|A bed fills the entire room.|一张床占满了整个房间。
+in Package|A kitten hides inside a box.|小猫躲在盒子里。
+op BookOpen|Balance a book on your head.|头上顶着一本书。
 boek 8|A book flaps its pages like wings.|书页像翅膀一样扇动。
-tafel 🍽️|Set the table for dinner.|摆好餐桌，准备吃晚饭。
-thuis 🏠|Kick off your shoes. You’re home.|脱掉鞋子，到家啦。
-winkel 🛍️|Shopping bags tumble out of a shop.|购物袋从商店里滚出来。
-heb 🎒|I have a whole shop in my bag.|我的包里装着一整家商店。
-u 🤝|Greet a customer formally.|礼貌地向顾客问好。
-dat 👉|Point to that bag across the shop.|指向商店另一头的那个包。
-hoeveel 🔢|How many coins are in your hand?|手里有多少枚硬币？
-kost 🏷️|A price tag says what it costs.|价签上写着要花多少钱。
-geld 💰|A bag spills gold coins.|一袋金币撒了出来。
-geen 🪙🚫|An empty pocket. No money.|口袋空空，没有钱。
-betalen 💳|Tap your card to pay.|刷卡付款。
-kaart 💳|A bank card as big as a door.|一张门那么大的银行卡。
-wie 👤❓|Who is behind the curtain?|窗帘后面是谁？
-vriend 🫂|A friend rushes over for a hug.|朋友跑过来拥抱你。
-van 🏷️|A tag shows who the bag belongs to.|标签写着包是谁的。
-hij 👨|He waves from the window.|他在窗边挥手。
-zij 👩|She waves back.|她也挥了挥手。
-moeder 👩‍👧|Picture a mother holding her child.|想象妈妈抱着孩子。
-vader 👨‍👧|A father carries his child on his shoulders.|爸爸让孩子骑在肩上。
-en ➕|Join two names with a plus sign.|用加号把两个名字连起来。
-zus 👭|Two sisters share a scarf.|姐妹俩共用一条围巾。
-kind 🧒|A child jumps in a puddle.|一个孩子跳进水坑。
+tafel Utensils|Set the table for dinner.|摆好餐桌，准备吃晚饭。
+thuis House|Kick off your shoes. You’re home.|脱掉鞋子，到家啦。
+winkel ShoppingBag|Shopping bags tumble out of a shop.|购物袋从商店里滚出来。
+heb Backpack|I have a whole shop in my bag.|我的包里装着一整家商店。
+u Handshake|Greet a customer formally.|礼貌地向顾客问好。
+dat ArrowRight|Point to that bag across the shop.|指向商店另一头的那个包。
+hoeveel Calculator|How many coins are in your hand?|手里有多少枚硬币？
+kost Tag|A price tag says what it costs.|价签上写着要花多少钱。
+geld Coins|A bag spills gold coins.|一袋金币撒了出来。
+geen Coins+Ban|An empty pocket. No money.|口袋空空，没有钱。
+betalen CreditCard|Tap your card to pay.|刷卡付款。
+kaart CreditCard|A bank card as big as a door.|一张门那么大的银行卡。
+wie UserRound+CircleQuestionMark|Who is behind the curtain?|窗帘后面是谁？
+vriend HeartHandshake|A friend rushes over for a hug.|朋友跑过来拥抱你。
+van Tag|A tag shows who the bag belongs to.|标签写着包是谁的。
+hij Mars|He waves from the window.|他在窗边挥手。
+zij Venus|She waves back.|她也挥了挥手。
+moeder UsersRound|Picture a mother holding her child.|想象妈妈抱着孩子。
+vader Users|A father carries his child on his shoulders.|爸爸让孩子骑在肩上。
+en Plus|Join two names with a plus sign.|用加号把两个名字连起来。
+zus UsersRound|Two sisters share a scarf.|姐妹俩共用一条围巾。
+kind Baby|A child jumps in a puddle.|一个孩子跳进水坑。
 tijd 9|Time runs away on two little legs.|时间长出两条小腿跑走了。
-nu ⏱️|Press the stopwatch right now.|现在就按下秒表。
-uur 🕐|Watch the minute hand make one full turn.|看分针走完一圈。
-twee ✌️|Hold up two fingers.|伸出两根手指。
-dag ☀️|Sunlight fills the day.|阳光洒满白昼。
-avond 🌇|The sun sets over the canal.|夕阳落在运河上。
+nu Timer|Press the stopwatch right now.|现在就按下秒表。
+uur Clock1|Watch the minute hand make one full turn.|看分针走完一圈。
+twee N2|Hold up two fingers.|伸出两根手指。
+dag Sun|Sunlight fills the day.|阳光洒满白昼。
+avond Sunset|The sun sets over the canal.|夕阳落在运河上。
 nacht 10|A sleepy moon watches the town at night.|夜里，困倦的月亮守望小镇。
-laat 🏃⏰|Run for the train. You’re late!|跑着赶火车，你迟到了！
-tot ⏳|Wait until the last grain falls.|等到最后一粒沙落下。
-weer 🔁|Play the same scene again.|把同一个场景再放一遍。
-zijn 👥|Two friends are here.|两个朋友都在这里。
-er 💺|There is a seat by the window.|窗边有一个座位。
-toilet 🚻|Look for the restroom sign.|找洗手间的标志。
-restaurant 🍽️|A waiter brings a menu to your table.|服务员把菜单送到桌前。
+laat FastForward+AlarmClock|Run for the train. You’re late!|跑着赶火车，你迟到了！
+tot Hourglass|Wait until the last grain falls.|等到最后一粒沙落下。
+weer Repeat|Play the same scene again.|把同一个场景再放一遍。
+zijn Users|Two friends are here.|两个朋友都在这里。
+er Armchair|There is a seat by the window.|窗边有一个座位。
+toilet Toilet|Look for the restroom sign.|找洗手间的标志。
+restaurant Utensils|A waiter brings a menu to your table.|服务员把菜单送到桌前。
 eten 11|Slurp a noodle as long as a canal.|吸溜一根像运河一样长的面条。
 lekker 11|The steam makes a heart. Delicious!|热气变成爱心，真好吃！
-meer ➕|Ask for one more scoop.|再要一勺。
-ook 🙋|Raise your hand. “Me too!”|举手说「我也要！」
-nodig 🪫|A flat battery needs a charger.|没电的电池需要充电器。
-hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。
+meer Plus|Ask for one more scoop.|再要一勺。
+ook Hand|Raise your hand. “Me too!”|举手说「我也要！」
+nodig BatteryLow|A flat battery needs a charger.|没电的电池需要充电器。
+hulp LifeBuoy|A lifebuoy arrives just in time.|救生圈及时送到。
