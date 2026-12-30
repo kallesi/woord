@@ -148,7 +148,402 @@ ontslag|Hij nam ontslag omdat hij meer tijd voor zijn gezin wilde.|He resigned b
 verzoek|Op verzoek van de klant hebben we de afspraak verzet.|At the customer’s request we moved the appointment.
 vergissing|Ik heb per vergissing het verkeerde bestand gestuurd.|I sent the wrong file by mistake.
 geïnteresseerd|Ze is vooral geïnteresseerd in de geschiedenis van de stad.|She is especially interested in the history of the city.
-doorgaan|Dankzij de extra hulp kon het concert toch doorgaan.|Thanks to the extra help the concert could go ahead after all.`.split(/\r?\n/)){if(e===`#A2`||e===`#B1`){re=e===`#A2`?`A2`:`B1`;continue}let[t,n,r]=e.split(`|`),i=h.get(t),a=n.replace(RegExp(`\\b`+t+`\\b`,`i`),`___`);if(i===void 0||y[i]||a===n||!r)throw Error(`Invalid sentence: `+e);ne[re].push(i),_[i]=re+` · In context`,g[i]=[n,r],y[i]=a}var ie=f.map(([,e])=>e),ae=new Map(Object.values(g).map(([e,t])=>[e,t])),oe=v.map(e=>e.title),se=[`初次见面`,`在咖啡馆`,`问路出行`,`相约见面`,`寻求帮助`,`在家里`,`购物`,`身边的人`,`谈论时间`,`外出用餐`];function ce(){f.forEach((e,t)=>e[1]=d?s[e[0]]:ie[t]);for(let e of Object.values(g))e[1]=d?c[e[0]]:ae.get(e[0]);v.forEach((e,t)=>{e.title=d?se[t]:oe[t];for(let t of e.ids)_[t]=e.title});for(let e of[`A2`,`B1`])for(let t of ne[e])_[t]=e+(d?` · 语境填空`:` · In context`);for(let[e,t,n]of ee)for(let r of e.split(` `))x[r]=d?n:t;for(let[e,t,n]of te)S[e]=d?n:t}ce();var le=new Map;for(let e of`0 hoi hé welkom
+doorgaan|Dankzij de extra hulp kon het concert toch doorgaan.|Thanks to the extra help the concert could go ahead after all.`.split(/\r?\n/)){if(e===`#A2`||e===`#B1`){re=e===`#A2`?`A2`:`B1`;continue}let[t,n,r]=e.split(`|`),i=h.get(t),a=n.replace(RegExp(`\\b`+t+`\\b`,`i`),`___`);if(i===void 0||y[i]||a===n||!r)throw Error(`Invalid sentence: `+e);ne[re].push(i),_[i]=re+` · In context`,g[i]=[n,r],y[i]=a}var ie=f.map(([,e])=>e),ae=new Map(Object.values(g).map(([e,t])=>[e,t])),oe=v.map(e=>e.title),se=[`初次见面`,`在咖啡馆`,`问路出行`,`相约见面`,`寻求帮助`,`在家里`,`购物`,`身边的人`,`谈论时间`,`外出用餐`];function ce(){f.forEach((e,t)=>e[1]=d?s[e[0]]:ie[t]);for(let e of Object.values(g))e[1]=d?c[e[0]]:ae.get(e[0]);v.forEach((e,t)=>{e.title=d?se[t]:oe[t];for(let t of e.ids)_[t]=e.title});for(let e of[`A2`,`B1`])for(let t of ne[e])_[t]=e+(d?` · 语境填空`:` · In context`);for(let[e,t,n]of ee)for(let r of e.split(` `))x[r]=d?n:t;for(let[e,t,n]of te)S[e]=d?n:t}ce();var le=new URL(`cues-Bo6RX0Wu.svg`,import.meta.url).href,ue=new Map;for(let e of`12 tussen|Squeeze between two elephants.|挤在两头大象中间。
+13 omdat want vanwege aangezien|Why did it fall? Because the first one tipped.|为什么倒了？因为第一块倒了。
+13 dus daarom daardoor waardoor veroorzaakt|One push, so the next tile falls.|推一下，于是下一块也倒了。
+14 nooit|Cross out every date. Never!|划掉所有日期。永远不会！
+15 vergeet vergeten|Your shopping list floats out of your head.|购物清单从脑袋里飘走了。
+16 toch ondanks hoewel|It’s raining. Have the picnic anyway!|下雨了，还是要野餐！
+17 nog|Still waiting for the bus.|还在等公交车。
+17 zit zitten zat zaten gezeten|Sit on the bench until the bus arrives.|坐在长椅上等车来。
+17 blijven blijf bleef blijft gebleven|Stay put. The bus will come.|留在原地，车会来的。
+17 gewacht geduld
+18 misschien wellicht twijfel waarschijnlijk mogelijk mogelijkheid
+18 welke welk keuze keus kiezen kies gekozen|Which hand holds the coin?|硬币在哪只手里？
+19 uit eruit|Dash out through the door.|冲出门去。
+19 weg weggaan wegwezen vertrek vertrekt vertrekken vertrokken vertrok vandoor verlaat verlaten
+19 vluchten ontsnappen ontsnapt
+20 zwaar zware last|The box weighs as much as an elephant.|箱子重得像头大象。
+20 dragen draag draagt droeg
+20 groot grote groter grotere grootste enorm enorme|The box is bigger than you!|箱子比你还大！
+21 ver verder zover afstand|So far away the houses look like dots.|远得连房子都像小点。
+21 ergens|Somewhere out there is a red roof.|远处某个地方有个红屋顶。
+22 probleem problemen kwestie|A question too big to fit in your head.|一个大得脑袋都装不下的问题。
+22 als tenzij|What if the question mark falls?|要是问号掉下来呢？
+22 zou zouden|What would you do with a giant question mark?|你会拿这个巨大的问号怎么办？
+23 moeilijk moeilijke lastig moeite|Imagine stairs up to your knees.|想象每级台阶都和膝盖一样高。
+23 probeer probeert proberen probeerde geprobeerd poging|Try to climb just one more step.|再试着往上爬一级。
+23 kunnen kunt kon konden|Can you reach the next step?|你能迈上下一阶吗？
+24 voor|This present is for you.|这份礼物是给你的。
+24 geef geven geeft gaf gegeven gaven cadeau
+24 krijg krijgt krijgen kreeg kregen gekregen ontvangen|Catch the gift with both hands.|双手接住礼物。
+25 even|Just a moment. Watch one tick.|等一下，看秒针跳一格。
+25 meteen onmiddellijk direct|Right this second!|就这一秒！
+25 momenteel nou zojuist net pas|The second hand has just moved.|秒针刚动了一下。
+25 hoelang duurt duurde tijdje uren
+26 achter erachter|Look behind you. Who’s there?|回头看看，谁在后面？
+26 was waren geweest|Look back at where you were.|回头看你原来在的地方。
+26 vroeger verleden geleden toen vorig vorige|Look back down the road of time.|沿着时间之路回望过去。
+27 gesprek bespreken sprak gezegd vertelt
+27 terwijl|One friend talks while the other listens.|一个朋友说话，另一个同时在听。
+27 bij naast dichtbij dichterbij|Pull up a chair beside your friend.|把椅子拉到朋友身边。
+27 mee|Come along for coffee.|一起来喝咖啡吧。
+Users ze hen hun men allen allemaal alle iedereen
+UserRound hem iemand degene alleen enige enig
+Venus haar
+MoveRight te toe heen naartoe vooruit
+Pointer die deze
+RotateCw om rond erom
+Magnet aan eraan vast vasthouden hou houdt houd hield houden gehouden
+SkipForward dan na daarna nadat volgende
+Brain weet weten wist wisten ken kent kende kennen kennis verstand
+Hand zo manier manieren|Fold your fingers like this.|手指要这样弯。
+Backpack heeft hebben had hadden hebt gehad bezit eigenaar
+BadgeCheck wel inderdaad jawel jazeker heus absoluut uiteraard tuurlijk natuurlijk
+ListChecks moet moeten moest moesten hoeft hoef hoeven taak opdracht|You must tick every box.|每一格都得打勾。
+ArrowUpFromLine over erover boven erop
+Hammer doen doe doet deed deden gedaan maken maak maakt maakte maakten gemaakt
+Footprints ga gaat ging gingen gegaan loop lopen
+CircleUserRound bent wees wezen
+CheckCheck al|Already done. Two ticks!|已经做完，打了两个勾！
+UsersRound ons onze wij gezin gezelschap groep
+PackageSearch iets ding zoiets spul|Something rattles inside the box.|箱子里有东西在响。
+Sunrise zal zult zullen toekomst straks binnenkort gauw|Tomorrow the sun will rise.|明天太阳会升起。
+LogIn kom komen komt kwam kwamen gekomen aankomen binnenkomen
+Globe alles overal wereld
+BadgeCheck echt echte ware waarheid feit feiten werkelijk eerlijk eigenlijk
+DoorOpen door doorheen via|Walk through the open door.|穿过敞开的门。
+Dice1 eens eenmaal ene
+DoorOpen laten liet lieten gelaten toestemming mogen mocht|Open the door and let them in.|打开门，让他们进来。
+ThumbsUp oké akkoord
+CircleSlash niets niks niemand nergens zonder|An empty circle. Nothing inside.|一个空圈，里面什么也没有。
+ChartNoAxesCombined veel vele zoveel boel meerdere
+Equal gewoon gewone normaal normale gelijk hetzelfde dezelfde
+Sprout worden wordt word werd werden geworden verandert verandering|Watch a seed become a tree.|看种子变成大树。
+HeartPulse leven leeft leef levend levens overleven gezond
+Swords tegen tegenover vijand vijanden
+KeyRound uw jouw jouwe eigen mijne uwe persoonlijk persoonlijke|Only the owner has this key.|只有主人有这把钥匙。
+Circle heel hele helemaal volledig volledige totaal vol volle
+Skull dood dode overleden gestorven sterft sterven stierf lijk
+CircleCheck af afmaken afgelopen voorbij einde eind eindelijk uiteindelijk laatst laatste
+Heart wilde wilden willen wilt wou wens liever favoriete
+Repeat keer keren steeds vaak vaker alweer meestal
+Shuffle andere ander anders verschillende verschil vervangen
+List zoals bijvoorbeeld volgens
+ScanFace zich zichzelf herken|Catch your own reflection.|在镜子里看见自己。
+ChevronsUp erg zeer nogal behoorlijk flink vooral meest meeste zelfs
+Frown spijt excuses pardon excuseer helaas kwalijk
+CircleAlert oh hè he ach wauw
+TrendingUp beter betere voordeel
+Search vinden vindt vind vond vonden gevonden zoeken gezocht uitzoeken
+PersonStanding staat sta staan stond
+SquareArrowDown binnen erin|Drop the arrow inside the square.|让箭头落在方框里。
+Gauge genoeg tenminste slechts amper nauwelijks
+HandGrab neem neemt nam nemen genomen pak pakken pakt gepakt
+Smile leuk leuke aardig aardige aangenaam vriendelijk fijne genoegen bevalt fijn
+Church god jezus christus heilige godsnaam bidden
+Ruler lang lange langer ruim
+MessageCircleQuestionMark bedoel bedoelt bedoelde bedoeld bedoeling betekent betekenen uitleggen
+ArrowDownFromLine onder neer
+Tag naam noem noemen noemt noemde genoemd genaamd heette namen
+Drama lijkt lijken leek alsof rol|Pretend you’re on stage.|假装你在舞台上。
+Infinity ooit|Any point on an endless loop.|无限循环中的任意一点。
+Copy paar beide stel
+Sparkles nieuw nieuwe speciaal speciale bijzonder prachtig prachtige mooiste perfecte
+CalendarDays gebeurd gebeurt gebeurde gebeuren situatie omstandigheden overkomen meegemaakt ervaring
+HandHeart zorgen zorg zorgt help red redden gered steun
+Minimize2 beetje kleine klein kort korte minder weinig enkel enkele
+Orbit gek gekke vreemd vreemde raar rare gestoord belachelijk
+Trophy beste best top super gaaf geweldig geweldige cool
+N1 eerst
+Sun buiten
+HeartHandshake geloof geloven gelooft geloofde vertrouwen vertrouw trouw
+PackageOpen haal halen haalt haalde gehaald ophalen meenemen meegenomen
+ListOrdered elke elk iedere ieder per orde rij regel regels
+Rainbow hoop hopen hoopte hopelijk
+Goal bijna|The ball almost crosses the line.|球差一点就越线了。
+Skull vermoord vermoorden moord moorden vermoordde vermoordt gedood doden doodde
+MessageCircleWarning verdomme verdorie verdomd verdomde shit klote eikel klootzak lul trut sukkel idioot
+Crosshair precies raak raakt raken geraakt raakte
+AlarmClock vroeg eerder voordat
+ArrowLeftRight kant opzij
+Heart voel gevoel voelt voelen voelde gevoelens
+BriefcaseBusiness zaak zaken bedrijf dienst job carrière
+Dices kans geluk toeval toevallig lot wed
+Hourglass oud oude ouwe ouder leeftijd
+MapPin plaats plekken positie
+ArrowDownToLine zet zetten gezet zette plaatsen leg leggen
+ThumbsDown slecht slechte fout erger ergste vreselijk vreselijke verschrikkelijk vervelend rot stom stomme dom domme gemeen
+Package brengen brengt breng bracht gebracht bieden aanbieden aanbod
+ClipboardList plan plannen project programma missie
+Shapes soort vorm vormen type
+Wrench gebruiken gebruik gebruikt gebruikte ermee hiermee daarmee
+Bed ligt lag liggen
+Bird vrij vrije vrijheid
+Flag begin beginnen begon begint begonnen start vanaf sinds basis
+CircleX mis vergissing
+Lightbulb snap begrijpen logisch
+Timer druk bezig haast opschieten
+PieChart deel stukje stuk stukken helft half halve rest ervan daarvan hiervan waarvan
+Link zodat reden redenen verband betreft waarvoor hiervoor
+AudioLines klinkt stem
+Skull moordenaar dader
+Clock tijdens zolang totdat zodra
+Scale schuld schuldig onschuldig verantwoordelijk verantwoordelijkheid
+Sun duidelijk blijkt blijkbaar
+Crosshair schiet schieten schoot geschoten schot neergeschoten
+Unlink los
+Hash nummer aantal
+ArrowDownRight vallen val viel valt gevallen
+Star belangrijk belangrijke belangrijkste belang waard waarde waardeer
+Route langs richting recht vandaan vanuit
+FileCheck bewijs bewijzen verklaring getuige getuigen
+Diamond hard harde harder
+Heart lieverd schatje liefje
+CalendarCheck soms|Only some days get a tick.|只有几天打了勾。
+Folder geval
+Coffee kop
+Gift ervoor daarvoor ter|Wrap a gift for that occasion.|为那个场合包好礼物。
+PackageX verloren kwijt verliezen verloor verliest verlies vermist|Your suitcase vanishes from the belt.|传送带上的行李箱不见了。
+Info informatie
+Anchor kapitein
+MapPin ten|A pin marks the spot.|图钉标出位置。
+Landmark president regering overheid politiek minister burgemeester senator
+LockKeyhole gevangenis cel gevangene gevangenen gevangen
+Dot punt
+MessageCircle meen stellen stelt verzoek voorstellen mening reactie waarover
+17 verwacht verwachten|You expect the bus any second.|你觉得车马上就到。
+Plus erbij extra plus
+DoorOpen gang toegang openen deuren
+Images herinner herinneren herinnert herinneringen geheugen|Open a photo album in your mind.|翻开脑海里的相册。
+CircleAlert serieus ernstig|A warning sign wipes the smile off your face.|看到警示牌，笑容消失了。
+Dices zomaar|Roll the dice for no reason at all.|没什么理由，随手掷个骰子。
+SlidersHorizontal controle
+Check juiste terecht overtuigd beslist
+Handshake beloof beloofd zweer afgesproken deal accepteren toegeven
+Layers grond vloer vlak
+BedDouble seks neuken|The bedroom door swings shut.|卧室的门关上了。
+UserRoundMinus behalve|Everyone gets a ticket except one.|除了一个人，大家都拿到了票。
+Send stuur
+Medal trots eer respect talent
+EqualApproximately ongeveer
+ListFilter sommige bepaalde bepaald zulke
+Feather makkelijk gemakkelijk makkelijker simpel eenvoudig|As easy as lifting a feather.|像拿起一片羽毛一样轻松。
+HandCoins gestolen stelen stal|A hand sneaks coins away.|一只手悄悄把硬币拿走了。
+MessageCircleQuestionMark nietwaar raden
+Magnet trek trekken trekt trok|A magnet pulls on your belt buckle.|磁铁吸住了你的皮带扣。
+Footprints volgen volgt volg gevolgd spoor sporen|Follow a trail of muddy footprints.|跟着泥脚印走。
+Contact bekend
+UsersRound oom tante neef broeder ma zuster
+Bandage slachtoffer slachtoffers lijden
+MessageCircleX onzin liegen liegt loog gelogen leugenaar leugen valse vals|Imagine a big red X over a fib.|想象谎话上画着大红叉。
+Orbit ruimte
+MessagesSquare trouwens|One last thought pops into the conversation.|聊天时突然又想起一件事。
+Sofa bank lui
+Eye let aandacht blik zicht bekeken gekeken
+Backpack rug tas zak zakken|Feel the bag pressed against your back.|感受一下背上贴着的包。
+Languages vertaling taal
+Zap slaan sla slaat slag sloeg klap geslagen geweld
+CircleDashed gaten gat
+Pill drugs pillen
+List lijst
+Baby jonge jong knul
+Scale schelen|Would it tip the scales?|这会让天平倾斜吗？
+Sunrise goedemorgen
+Trophy lukt lukken verslaan
+Tag prijs der des|A label tells you who it belongs to.|看标签就知道是谁的。
+Heart huwelijk echtgenoot vriendje partner date liefde
+Tv tv show
+HeartCrack missen gemist gescheiden verraden
+PenLine schrijven
+Plane vliegtuig
+Route onderweg reis
+Share2 delen
+GraduationCap geleerd professor juffrouw meester
+Sprout bestaan bestaat|A shoot appears. There’s life here!|冒出一株新芽，生命出现了！
+Sailboat boot schepen
+BatteryLow moe zwak
+Link band verbonden betrokken waarmee
+ChevronsUp generaal kolonel luitenant sergeant commandant majoor militaire officier
+Lightbulb raad advies theorie wijs
+Utensils honger diner heerlijk voeren
+DoorOpen gast gasten bezoek bezoeken
+Briefcase bureau cliënt afdeling personeel collega
+Crown macht koningin leiding leider chef manager
+Wine dronken
+Wallet arme|Open a wallet with one coin left.|打开钱包，只剩一枚硬币。
+ListChecks regelen geregeld controleren klus
+Flame hel duivel verbrand
+Signpost teken
+Ban onmogelijk|The road is blocked in every direction.|往哪儿走都被挡住了。
+Compass leiden leidt coach
+CloudOff verdwenen verdwijnen verdween|A cloud disappears into thin air.|一朵云消失在空气中。
+Map gebied streek omgeving
+Stethoscope operatie behandelen behandeld genezen
+ArrowDown diep kelder|Follow the arrow down.|跟着箭头往下走。
+UsersRound club lid publiek bende sommigen
+UtensilsCrossed steek steken mes
+ArrowUpFromLine waarop hoge hoogte
+Users maat maatje kerels
+Search rechercheur inspecteur onderzocht details
+Martini bar
+LocateFixed midden
+Minus lijn
+Megaphone komaan bevel schreeuwen
+DoorClosed sluiten sluit
+Ghost ziel
+BookOpen interessant interesse geïnteresseerd
+HeartCrack zelfmoord
+Goal bereiken bereikt
+Fingerprint verdachte gearresteerd misdaad arresteren vingerafdrukken
+Sunrise zul
+Inbox leeg bak
+Armchair kont reet|Picture the part that touches the seat.|想想坐下时碰到椅子的部位。
+Network systeem
+Telescope ontdekt ontdekken wetenschap
+Move bewegen beweging
+Shirt hangt hangen aandoen
+ScrollText geschiedenis eeuw
+Frown bezorgd nerveus vrees aangedaan jaloers
+UserRoundMinus ontslagen ontslag
+Bomb bom
+ShieldCheck held bescherming verdediging verdedigen
+Footprints benen been
+Brain dachten
+PhoneCall belt
+UserRound nek menselijk menselijke volwassen blanke lichamen
+Swords gevecht aanvallen aangevallen wraak
+Sparkles ongelooflijk wonder schoonheid indruk
+GlassWater drink gedronken
+Gem ring gouden
+Hand bereid gedrag gedragen
+Receipt rekening
+Volleyball gooi gooien vangen
+ListChecks beslissing besluit beslissen besloten
+Cake verjaardag
+ArrowUpDown lift
+ChartNoAxesColumnIncreasing teveel niveau
+Smile knap tevreden gerust
+Repeat beurt gewend|Your turn comes around again.|又轮到你了。
+Flower2 begraven begrafenis graf
+Hammer vernietigen vernietigd breken brak schade verpest
+OctagonX ophouden voorkomen tegenhouden
+HandHeart dankzij vergeef vergeven
+Wind adem
+CornerDownRight hoek
+Crosshair kogel kogels jagen
+PackageOpen waarin
+Zap ineens opeens|A sudden flash splits the sky.|一道闪电突然划破天空。
+Images beeld beelden
+Puzzle passen past oplossen opgelost
+FastForward doorgaan vlug
+House dak woonde huizen
+Sparkles schoon
+ArrowDown eraf
+Code code
+Rainbow homo
+Gavel edelachtbare aanklacht straf
+Construction bouwen gebouwd
+Scale geweten
+EyeOff verbergen verborgen verstopt blind
+TreePalm vakantie
+Workflow proces
+Clapperboard actie
+Trash2 vuile troep rotzooi
+Radio radio
+Percent procent
+CloudFog mist
+TriangleAlert gevaar
+UserRoundCheck overtuigen
+Vote stemmen
+N12 twaalf
+Presentation tonen
+23 trap
+Mic opnemen opgenomen
+Hand huid vinger
+MessageCircleWarning hoer|A hurtful word triggers a warning.|伤人的话触发了警示。
+Shield durf moed
+Flame sexy
+Database gegevens
+BookOpen dikke dik|Picture a book with a thousand pages.|一本厚达千页的书。
+Flower2 ruikt
+Cigarette rook roken
+Bath bad
+PoundSterling pond
+N1000 duizend duizenden
+Tornado gedoe war
+N20 twintig
+ArrowUp springen
+Mountain steen
+Fence grens
+Waves bron
+Cog machine
+Sprout veld natuur
+Mail uitgenodigd
+Tag wiens|Whose name is on the label?|标签上是谁的名字？
+Cat schattig
+Sword zwaard
+DE duitse
+Footprints achtergelaten achterlaten|Leave only your footprints behind.|身后只留下脚印。
+Banknote duur
+UserRoundPlus aannemen
+Sun schijnt
+ArrowLeftRight lenen|The same book travels out and back.|同一本书借出去又还回来。
+AudioLines toon
+CreditCard kaarten
+Clock tegenwoordig gaande
+Cabinet kast
+Stamp officieel
+FileSignature contract
+HeartPulse borst
+UserRoundX ontvoerd
+FlagOff opgeven
+MessageCircle bek
+Pause pauze
+US amerikanen
+Ribbon kanker
+MX mexico
+TreePine kerst
+Magnet invloed
+Bird vogel
+Landmark rome
+ArrowLeft west westen
+VolumeX stilte
+FileText papier
+Weight kilo
+Hand vaarwel
+CloudLightning storm
+HatGlasses hoed
+Ambulance ambulance
+Pizza pizza
+Box eenheid
+Coins cent
+ListOrdered punten
+Warehouse garage
+Vault kluis
+Bed slaapkamer
+Calculator rekenen reken
+CalendarDays zaterdag
+N11 elf
+Beer biertje
+Truck verhuizen
+Waves kust
+Music dans liedje
+Sunrise bleek
+PawPrint dier
+Unlock lossen
+Zap stroom
+MicVocal keel
+Egg eieren
+Globe europa
+Utensils buik
+Bug virus
+Leaf groene
+Trees bomen
+Badge commissaris
+Orbit dol
+Gauge snelheid
+0 hoi hé welkom
 1 mij me mezelf zelf
 2 jou jullie jezelf
 7 wonen woont woon
@@ -156,326 +551,327 @@ doorgaan|Dankzij de extra hulp kon het concert toch doorgaan.|Thanks to the extr
 9 tijden
 10 vannacht nachts
 11 eet gegeten
-👣 lopen loopt liep stap stappen
-👍 prima juist klopt goeie goede akkoord
-❌ fout fouten verkeerde verkeerd
-⏪ terug achteruit terugkomen
-🚫 nooit verboden
-🛑 stop stoppen stopt stopte gestopt
-❓ waarom hoezo vragen vraag vraagt gevraagd
-💭 denk denkt denken dacht gedacht gedachten nadenken gedachte bedacht nagedacht bedenken
-💡 idee ideeën slim begrijpt begrepen snapt oplossing
-👁️ oog zien ziet zie gezien keek kijkt kijk bekijken bekijk zag kijken zagen
-👀 ogen
-👂 luisteren luister luistert gehoord hoor hoort horen hoorde
-👂👂 oren
-🗣️ zeggen zeg zegt zei zeiden praat spreken praten gesproken spreek spreekt gepraat vertellen vertelde vertel verteld roepen roep
-🤫 stil geheim geheime geheimen
-💬 woorden antwoord antwoorden zin bericht sms boodschap
-📖 lezen lees gelezen las verhaal verhalen
-✍️ schrijf schreef geschreven
-📝 test testen les rapport
-🧑‍🎓 school klas leren leer leerde universiteit
-📰 nieuws krant pers
-📄 papieren brief
-📁 dossier
-📷 foto camera
-🎬 film films
-📹 video
-🎵 muziek zingen geluid
-🎭 spelen speel speelt speelde gespeeld
-🎲 spel spelletje
-🎨 kunst kleur tekenen
-🕺 dansen
-🧑‍💼 baas directeur
-💼 werk werken werkt werkte gewerkt baan kantoor
-🖥️ computer
-📡 signaal
-🌐 internet
-📞 telefoon bel bellen belde gebeld telefoontje
-🔑 sleutel sleutels
-🔐 gesloten dicht opgesloten slot
-🪟 raam
-🧱 muur
-🪑 stoel
-🛏️ bed
-🏢 gebouw flat appartement
-🏘️ buurt buren dorp
-🏙️ stad
-⛪ kerk
-🏨 hotel
-🏥 ziekenhuis
-🩺 dokter arts patiënt patiënten medische
-💊 medicijnen
-🤒 ziek ziekte
-🩸 bloed
-🩹 gewond pijn
-🦷 tanden
-🧠 hoofd hersenen kennis
-👄 mond
-👃 neus
-🦶 voet voeten
-🖐️ hand handen vingers
-💪 arm armen kracht krachten sterk sterke sterker
-👤 gezicht persoon mens lichaam
-👥 mensen iedereen volk anderen allebei beiden
-🫂 vrienden vriendin
-👪 familie ouders
-👩 mama mam vrouw meisje meid mevrouw dame
-👨 papa pap pa man jongen meneer heer kerel mijnheer vent
-👨‍👦 zoon vaders
-👩‍👧 dochter moeders
-👭 meisjes vrouwen dames meiden
-👬 mannen jongens broer broers heren
-👶 baby geboren
-🧒 kinderen
-👵 oma
-👴 opa
-🤰 zwanger
-🤴 koning prins
-👸 prinses
-🤝 elkaar ontmoeten ontmoet ontmoette contact afspraak vergadering
-💍 trouwen getrouwd bruiloft
-💕 liefde verliefd relatie lief lieve
-💋 kus kussen
-❤️ hart
-😃 blij gelukkig plezier lol lachen lach fijn genieten geniet
-🤣 grappig grap grapje
-😢 huilen jammer
-😨 bang angst eng paniek
-😠 kwaad boos haat ruzie
-😮 verrassing
-🤔 misschien twijfel wellicht
-😴 slapen slaap slaapt geslapen rusten
-💤 dromen droom
-🌅 ochtend vanochtend vanmorgen
-🌇 vanavond gisteravond goedenavond
-🌙 maan welterusten
-⭐ ster sterren
-☀️ zon
-🌤️ hemel lucht
-💨 wind
-🌊 zee
-🏖️ strand zomer
-🌍 wereld aarde planeet
-🌳 boom bos park tuin
-🌷 bloemen
-🌉 brug
-🏝️ eiland
-🏔️ berg
-🏞️ rivier
-🔥 vuur brand
-🧊 ijs koud
-🌡️ warm
-💡 licht
-🌑 donker
-🤍 wit witte
-⚫ zwart zwarte
-🔴 rood rode
-🔵 blauw blauwe
-🐕 hond honden
-🐈 kat
-🐴 paard paarden
-🐟 vis vissen
-🐾 dieren beest
-👹 monster
-👻 geest
-🪄 magie
-🕊️ vrede vrijheid
-🚗 auto wagen rijden rijdt reed
-✈️ vliegen vlucht reizen
-🚢 schip boord
-🚌 bus
-🚕 taxi
-🚚 truck
-🏍️ motor
-🛣️ straat pad
-✉️ post sturen stuurde gestuurd stuurt
-🗺️ land landen adres locatie plek
-🧭 richting noorden
-🇺🇸 amerika amerikaanse
-🇫🇷 frankrijk parijs
-🇬🇧 londen engeland
-⬆️ boven omhoog hoog hoger
-⬇️ beneden laag
-📍 daar hierheen
-📏 meter kilometer afstand
-⏳ wacht wachten minuten minuut seconden moment momentje later duren
-⏰ wakker opstaan alarm
-📆 dagen week weken maand maanden jaar jaren weekend vrijdag gisteren
-🔁 opnieuw nogmaals
-♾️ altijd eeuwig
-1️⃣ één eentje eerste
-2️⃣ tweede
-3️⃣ drie derde
-4️⃣ vier
-5️⃣ vijf
-6️⃣ zes
-7️⃣ zeven
-8️⃣ acht
-9️⃣ negen
-🔟 tien
-💯 honderd perfect
-💰 rijk miljoen miljoenen verdienen verdient verdiend
-💵 dollar kosten betaald betaalt betaal
-🛒 kopen koop kocht gekocht
-🎁 cadeau geven geef gaf gegeven geeft gaven gratis
-🛍️ verkopen verkoop verkocht klant klanten
-🥛 glas drinken drank drankje
-🍺 bier
-🍷 wijn
-🍾 fles
-🍳 koken keuken ontbijt
-🥪 lunch voedsel
-🥩 vlees
-🍗 kip
-🎂 taart
-🥳 feest feestje gefeliciteerd vieren
-🎉 geweldig fantastisch prachtig mooie mooi uitstekend
-🏆 winnen gewonnen wint succes gelukt
-⚽ bal ballen wedstrijd team
-🎯 doel doelwit
-🏃 rennen snel sneller haast
-🏊 zwemmen
-🏕️ tent kamp
-👕 kleren
-👖 broek
-👗 jurk
-👟 schoenen
-🧥 jas
-📦 spullen dingen doos
-💎 schat goud
-🔍 zoek zoeken zoekt zocht onderzoek onderzoeken detective
-👮 politie agent agenten sheriff
-⚖️ wet advocaat rechter rechtbank jury
-🛡️ veilig veiligheid beschermen beveiliging
-⚠️ gevaar gevaarlijk risico voorzichtig
-🪖 leger soldaat soldaten oorlog
-⚔️ strijd vechten vecht aanval
-💥 ongeluk kapot gebroken
-🔫 wapen wapens pistool geweer
-🧬 dna
-🧪 lab
-🔋 energie
-🆘 helpt geholpen hielp
-🙏 dank bedanken dankbaar alstublieft
-👋 afscheid ziens
-🧘 rustig kalm rust
-🔄 veranderen veranderd draaien draai draait
-✅ klaar zeker volledig compleet
-👑 majesteit`.split(`
-`)){let[t,...n]=e.split(` `);for(let e of n)le.set(e,[t])}for(let e of`hallo 0|Wave so high you tickle a cloud.|挥手打招呼，手都碰到云了。
+Footprints loopt liep stap stappen
+ThumbsUp prima juist klopt goeie goede
+X fouten verkeerde verkeerd
+Rewind terug achteruit terugkomen
+Ban verboden
+OctagonX stop stoppen stopt stopte gestopt
+CircleQuestionMark waarom hoezo vragen vraag vraagt gevraagd
+Cloud denk denkt denken dacht gedacht gedachten nadenken gedachte bedacht nagedacht bedenken
+Lightbulb idee ideeën slim begrijpt begrepen snapt oplossing
+Eye oog zien ziet zie gezien keek kijkt kijk bekijken bekijk zag kijken zagen
+ScanEye ogen
+Ear luisteren luister luistert gehoord hoor hoort horen hoorde
+Ear oren
+Speech zeggen zeg zegt zei zeiden praat spreken praten gesproken spreek spreekt gepraat vertellen vertelde vertel verteld roepen roep
+VolumeX stil geheim geheime geheimen
+MessageCircle woorden antwoord antwoorden zin bericht sms boodschap
+BookOpen lezen lees gelezen las verhaal verhalen
+PenLine schrijf schreef geschreven
+NotebookPen test testen les rapport
+GraduationCap school klas leren leer leerde universiteit
+Newspaper nieuws krant pers
+FileText papieren brief
+Folder dossier
+Camera foto camera
+Clapperboard film films
+Video video
+Music muziek zingen geluid
+Drama spelen speel speelt speelde gespeeld
+Dices spel spelletje
+Palette kunst kleur tekenen
+Music dansen
+BriefcaseBusiness baas directeur
+Briefcase werk werken werkt werkte gewerkt baan kantoor
+Monitor computer
+RadioTower signaal
+Globe internet
+Phone telefoon bel bellen belde gebeld telefoontje
+KeyRound sleutel sleutels
+LockKeyhole gesloten dicht opgesloten slot
+PanelsTopLeft raam
+BrickWall muur
+Armchair stoel
+Bed bed
+Building gebouw flat appartement
+HousePlus buurt buren dorp
+Building2 stad
+Church kerk
+Hotel hotel
+Hospital ziekenhuis
+Stethoscope dokter arts patiënt patiënten medische
+Pill medicijnen
+Thermometer ziek ziekte
+Droplet bloed
+Bandage gewond pijn
+Tooth tanden
+Brain hoofd hersenen
+Lips mond
+Nose neus
+Footprints voet voeten
+Hand hand handen vingers
+BicepsFlexed arm armen kracht krachten sterk sterke sterker
+UserRound gezicht persoon mens lichaam
+Users mensen volk anderen allebei beiden
+HeartHandshake vrienden vriendin
+UsersRound familie ouders
+Venus mama mam vrouw meisje meid mevrouw dame
+Mars papa pap pa man jongen meneer heer kerel mijnheer vent
+Users zoon vaders
+UsersRound dochter moeders
+UsersRound meisjes vrouwen dames meiden
+Users mannen jongens broer broers heren
+Baby baby geboren
+Baby kinderen
+Glasses oma
+Glasses opa
+Baby zwanger
+Crown koning prins
+Crown prinses
+Handshake elkaar ontmoeten ontmoet ontmoette contact afspraak vergadering
+Gem trouwen getrouwd bruiloft
+Heart verliefd relatie lief lieve
+Kiss kus kussen
+Heart hart
+Smile blij gelukkig plezier lol lachen lach genieten geniet
+Laugh grappig grap grapje
+Frown huilen jammer
+Frown bang angst eng paniek
+Angry kwaad boos haat ruzie
+PartyPopper verrassing
+Bed slapen slaap slaapt geslapen rusten
+CloudMoon dromen droom
+Sunrise ochtend vanochtend vanmorgen
+Sunset vanavond gisteravond goedenavond
+Moon maan welterusten
+Star ster sterren
+Sun zon
+CloudSun hemel lucht
+Wind wind
+Waves zee
+Umbrella strand zomer
+Globe aarde planeet
+TreeDeciduous boom bos park tuin
+Flower2 bloemen
+Bridge brug
+TreePalm eiland
+Mountain berg
+Waves rivier
+Flame vuur brand
+Snowflake ijs koud
+Thermometer warm
+Lightbulb licht
+Moon donker
+White wit witte
+Black zwart zwarte
+Red rood rode
+Blue blauw blauwe
+Dog hond honden
+Cat kat
+Horse paard paarden
+Fish vis vissen
+PawPrint dieren beest
+Skull monster
+Ghost geest
+WandSparkles magie
+Bird vrede
+Car auto wagen rijden rijdt reed
+Plane vliegen vlucht reizen
+Ship schip boord
+Bus bus
+CarTaxiFront taxi
+Truck truck
+Motorbike motor
+Route straat pad
+Mail post sturen stuurde gestuurd stuurt
+Map land landen adres locatie plek
+Compass noorden
+US amerika amerikaanse
+FR frankrijk parijs
+GB londen engeland
+ArrowUp omhoog hoog hoger
+ArrowDown beneden laag
+MapPin daar hierheen
+Ruler meter kilometer
+Hourglass wacht wachten minuten minuut seconden moment momentje later duren
+AlarmClock wakker opstaan alarm
+CalendarDays dagen week weken maand maanden jaar jaren weekend vrijdag gisteren
+Repeat opnieuw nogmaals
+Infinity altijd eeuwig
+N1 één eentje eerste
+N2 tweede
+N3 drie derde
+N4 vier
+N5 vijf
+N6 zes
+N7 zeven
+N8 acht
+N9 negen
+N10 tien
+N100 honderd
+Coins rijk miljoen miljoenen verdienen verdient verdiend
+Banknote dollar kosten betaald betaalt betaal
+ShoppingCart kopen koop kocht gekocht
+Gift gratis
+ShoppingBag verkopen verkoop verkocht klant klanten
+Milk glas drinken drank drankje
+Beer bier
+Wine wijn
+BottleWine fles
+CookingPot koken keuken ontbijt
+Sandwich lunch voedsel
+Beef vlees
+Drumstick kip
+Cake taart
+PartyPopper feest feestje gefeliciteerd vieren
+Sparkles fantastisch mooie mooi uitstekend
+Trophy winnen gewonnen wint succes gelukt
+Volleyball bal ballen wedstrijd team
+Target doel doelwit
+FastForward rennen snel sneller
+Waves zwemmen
+Tent tent kamp
+Shirt kleren
+Pants broek
+Dress jurk
+Footprints schoenen
+Shirt jas
+Package spullen dingen doos
+Gem schat goud
+Search zoek zoekt zocht onderzoek onderzoeken detective
+Badge politie agent agenten sheriff
+Scale wet advocaat rechter rechtbank jury
+Shield veilig veiligheid beschermen beveiliging
+TriangleAlert gevaarlijk risico voorzichtig
+ShieldAlert leger soldaat soldaten oorlog
+Swords strijd vechten vecht aanval
+Zap ongeluk kapot gebroken
+Crosshair wapen wapens pistool geweer
+Dna dna
+FlaskConical lab
+BatteryFull energie
+LifeBuoy helpt geholpen hielp
+HandHeart dank bedanken dankbaar alstublieft
+Hand afscheid ziens
+Flower2 rustig kalm rust
+RefreshCw veranderen veranderd draaien draai draait
+Check perfect klaar zeker compleet
+Crown majesteit
+Compass+ArrowDown zuiden
+Clock+Frown saai|Watch the clock crawl through a boring class.|课真无聊，时钟走得像蜗牛。`.split(`
+`)){let[t,n,r]=e.split(`|`),[i,...a]=t.split(` `);for(let e of a)ue.set(e,[i,n,r])}for(let e of`hallo 0|Wave so high you tickle a cloud.|挥手打招呼，手都碰到云了。
 ik 1|Point to yourself. Who is speaking?|指向自己，说话的是谁？
 ben 1|Imagine a spotlight on you. “I am here!”|想象聚光灯照着你。「我在这里！」
 jij 2|A finger points right at you.|一根手指正指着你。
-hoe 🧩|How do the pieces fit together?|拼图要怎么拼起来？
-heet 🏷️|Picture your name on an enormous badge.|想象一枚写着你名字的巨大胸牌。
-goed 👍|A big thumbs-up for a good day.|为美好的一天竖起大拇指。
-ja ✅|Nod and stamp a green tick.|点头，盖上绿色的对勾。
-nee 🙅|Cross your arms in a big X.|双臂交叉，画个大叉。
-bedankt 💐|Hand over a bouquet to say thanks.|送一束花表示感谢。
+hoe Puzzle|How do the pieces fit together?|拼图要怎么拼起来？
+heet Tag|Picture your name on an enormous badge.|想象一枚写着你名字的巨大胸牌。
+goed ThumbsUp|A big thumbs-up for a good day.|为美好的一天竖起大拇指。
+ja Check|Nod and stamp a green tick.|点头，盖上绿色的对勾。
+nee X|Cross your arms in a big X.|双臂交叉，画个大叉。
+bedankt Flower2|Hand over a bouquet to say thanks.|送一束花表示感谢。
 water 3|A wave lifts a sailboat inside your glass.|杯中的浪花托起了帆船。
-graag 😋|Your favourite drink arrives. “Yes, please!”|最爱喝的饮料来了。「好呀，谢谢！」
-een ☕|Picture a single cup on an empty tray.|空托盘上放着一只杯子。
+graag Smile|Your favourite drink arrives. “Yes, please!”|最爱喝的饮料来了。「好呀，谢谢！」
+een Coffee|Picture a single cup on an empty tray.|空托盘上放着一只杯子。
 koffie cup|Sail down a canal in a giant cup of coffee.|坐着巨大的咖啡杯沿运河漂流。
-of ☕↔🍵|Coffee or tea? You can only pick one.|咖啡还是茶？只能选一个。
+of Coffee+Leaf|Coffee or tea? You can only pick one.|咖啡还是茶？只能选一个。
 thee 4|A mint garden grows from your tea.|茶杯里长出一座薄荷花园。
-met ☕🥛|Coffee with a splash of milk.|往咖啡里加一点牛奶。
+met Coffee+Milk|Coffee with a splash of milk.|往咖啡里加一点牛奶。
 melk 5|A tiny cow peeks out of the milk bottle.|小奶牛从牛奶瓶里探出头。
-mag ✋|Raise your hand to ask permission.|举手征求许可。
-alsjeblieft 🤲|Hold out both hands to ask politely.|伸出双手，礼貌地请求。
-waar 🗺️|Where is the red pin on the map?|地图上的红色图钉在哪里？
-is 📍|The station is right here.|车站就在这里。
-het 🔍|Zoom in on the station sign. Het station.|放大车站的标志。Het station。
-station 🚉|Picture a clock above a crowded platform.|想象拥挤的站台上方挂着大钟。
-hier 📍|A pin lands right at your feet.|定位标记落在你的脚下。
-de 🚆|Picture the train you’re waiting for. De trein.|想象你在等的那列火车。De trein。
+mag Hand|Raise your hand to ask permission.|举手征求许可。
+alsjeblieft HandHeart|Hold out both hands to ask politely.|伸出双手，礼貌地请求。
+waar Map|Where is the red pin on the map?|地图上的红色图钉在哪里？
+is MapPin|The station is right here.|车站就在这里。
+het Search|Zoom in on the station sign. Het station.|放大车站的标志。Het station。
+station TrainFront|Picture a clock above a crowded platform.|想象拥挤的站台上方挂着大钟。
+hier MapPin|A pin lands right at your feet.|定位标记落在你的脚下。
+de TramFront|Picture the train you’re waiting for. De trein.|想象你在等的那列火车。De trein。
 trein 6|A yellow train races over the canal.|一列黄色火车飞驰过运河。
-naar ➡️|Follow the arrow to your destination.|跟着箭头去目的地。
-links ⬅️|Turn left at the bridge.|在桥边向左转。
-rechts ➡️|Turn right at the bridge.|在桥边向右转。
-wil 💭|Your wish floats in a thought bubble.|心愿浮现在头顶的气泡里。
-gaan 👣|Footprints lead out of the door.|脚印从门口一路向外。
-we 👫|Imagine the two of us walking together.|想象我们一起散步。
-vandaag 📅|Circle today in bright red.|用红笔圈出今天。
-morgen 🌅|Turn the page to tomorrow’s sunrise.|翻到下一页，迎接明天的日出。
-kan 💪|Lift a giant weight. “I can!”|举起巨大的杠铃。「我能行！」
-niet 🚫|A red slash cancels your plan.|一道红斜线划掉了你的计划。
-maar ☀️🌧️|You planned a picnic, but it rains.|本来想野餐，但是下雨了。
-samen 🤝|Two friends lift one heavy box together.|两个朋友一起抬起一个大箱子。
-wanneer 📆❓|When should we meet? Pick a date.|什么时候见？选个日期。
-sorry 🙇|Bow after stepping on someone’s shoe.|踩到别人的鞋，鞠躬道歉。
-begrijp 💡|The light comes on. “I understand!”|灯亮了。「我明白了！」
+naar ArrowRight|Follow the arrow to your destination.|跟着箭头去目的地。
+links ArrowLeft|Turn left at the bridge.|在桥边向左转。
+rechts ArrowRight|Turn right at the bridge.|在桥边向右转。
+wil Cloud|Your wish floats in a thought bubble.|心愿浮现在头顶的气泡里。
+gaan Footprints|Footprints lead out of the door.|脚印从门口一路向外。
+we Users|Imagine the two of us walking together.|想象我们一起散步。
+vandaag CalendarDays|Circle today in bright red.|用红笔圈出今天。
+morgen Sunrise|Turn the page to tomorrow’s sunrise.|翻到下一页，迎接明天的日出。
+kan BicepsFlexed|Lift a giant weight. “I can!”|举起巨大的杠铃。「我能行！」
+niet Ban|A red slash cancels your plan.|一道红斜线划掉了你的计划。
+maar 16|You planned a picnic, but it rains.|本来想野餐，但是下雨了。
+samen Handshake|Two friends lift one heavy box together.|两个朋友一起抬起一个大箱子。
+wanneer CalendarDays+CircleQuestionMark|When should we meet? Pick a date.|什么时候见？选个日期。
+sorry Frown|Bow after stepping on someone’s shoe.|踩到别人的鞋，鞠躬道歉。
+begrijp Lightbulb|The light comes on. “I understand!”|灯亮了。「我明白了！」
 je 2|Someone turns to speak to you.|有人转身对你说话。
-kun 💪❓|Can you lift this box?|你能抬起这个箱子吗？
-helpen 🫴|Reach out to help someone up.|伸手扶人起来。
-wat ❓|What’s in the mystery box?|神秘盒子里有什么？
-dit 👇|Point to this very spot.|指向这里，就这个位置。
-woord 💬|A single word fills a speech bubble.|一个词填满了对话气泡。
-langzaam 🐌|A snail takes a whole day to cross a leaf.|蜗牛花了一整天才爬过一片叶子。
-engels 🇬🇧|Picture a London bus full of English speakers.|想象伦敦巴士上的人都在说英语。
+kun BicepsFlexed+CircleQuestionMark|Can you lift this box?|你能抬起这个箱子吗？
+helpen HandHelping|Reach out to help someone up.|伸手扶人起来。
+wat CircleQuestionMark|What’s in the mystery box?|神秘盒子里有什么？
+dit ArrowDown|Point to this very spot.|指向这里，就这个位置。
+woord MessageCircle|A single word fills a speech bubble.|一个词填满了对话气泡。
+langzaam Snail|A snail takes a whole day to cross a leaf.|蜗牛花了一整天才爬过一片叶子。
+engels GB|Picture a London bus full of English speakers.|想象伦敦巴士上的人都在说英语。
 huis 7|A house floats on its own tiny island.|一栋房子漂在一座小岛上。
-mijn 🔑|My key opens my house.|我的钥匙打开我家的门。
-deur 🚪|A door swings open into the sky.|一扇门打开，通向天空。
-open 🔓|A padlock springs open.|挂锁弹开了。
-kamer 🛏️|A bed fills the entire room.|一张床占满了整个房间。
-in 📦|A kitten hides inside a box.|小猫躲在盒子里。
-op 📚|Balance a book on your head.|头上顶着一本书。
+mijn KeyRound|My key opens my house.|我的钥匙打开我家的门。
+deur DoorOpen|A door swings open into the sky.|一扇门打开，通向天空。
+open LockOpen|A padlock springs open.|挂锁弹开了。
+kamer Bed|A bed fills the entire room.|一张床占满了整个房间。
+in Package|A kitten hides inside a box.|小猫躲在盒子里。
+op BookOpen|Balance a book on your head.|头上顶着一本书。
 boek 8|A book flaps its pages like wings.|书页像翅膀一样扇动。
-tafel 🍽️|Set the table for dinner.|摆好餐桌，准备吃晚饭。
-thuis 🏠|Kick off your shoes. You’re home.|脱掉鞋子，到家啦。
-winkel 🛍️|Shopping bags tumble out of a shop.|购物袋从商店里滚出来。
-heb 🎒|I have a whole shop in my bag.|我的包里装着一整家商店。
-u 🤝|Greet a customer formally.|礼貌地向顾客问好。
-dat 👉|Point to that bag across the shop.|指向商店另一头的那个包。
-hoeveel 🔢|How many coins are in your hand?|手里有多少枚硬币？
-kost 🏷️|A price tag says what it costs.|价签上写着要花多少钱。
-geld 💰|A bag spills gold coins.|一袋金币撒了出来。
-geen 🪙🚫|An empty pocket. No money.|口袋空空，没有钱。
-betalen 💳|Tap your card to pay.|刷卡付款。
-kaart 💳|A bank card as big as a door.|一张门那么大的银行卡。
-wie 👤❓|Who is behind the curtain?|窗帘后面是谁？
-vriend 🫂|A friend rushes over for a hug.|朋友跑过来拥抱你。
-van 🏷️|A tag shows who the bag belongs to.|标签写着包是谁的。
-hij 👨|He waves from the window.|他在窗边挥手。
-zij 👩|She waves back.|她也挥了挥手。
-moeder 👩‍👧|Picture a mother holding her child.|想象妈妈抱着孩子。
-vader 👨‍👧|A father carries his child on his shoulders.|爸爸让孩子骑在肩上。
-en ➕|Join two names with a plus sign.|用加号把两个名字连起来。
-zus 👭|Two sisters share a scarf.|姐妹俩共用一条围巾。
-kind 🧒|A child jumps in a puddle.|一个孩子跳进水坑。
+tafel Utensils|Set the table for dinner.|摆好餐桌，准备吃晚饭。
+thuis House|Kick off your shoes. You’re home.|脱掉鞋子，到家啦。
+winkel ShoppingBag|Shopping bags tumble out of a shop.|购物袋从商店里滚出来。
+heb Backpack|I have a whole shop in my bag.|我的包里装着一整家商店。
+u Handshake|Greet a customer formally.|礼貌地向顾客问好。
+dat ArrowRight|Point to that bag across the shop.|指向商店另一头的那个包。
+hoeveel Calculator|How many coins are in your hand?|手里有多少枚硬币？
+kost Tag|A price tag says what it costs.|价签上写着要花多少钱。
+geld Coins|A bag spills gold coins.|一袋金币撒了出来。
+geen Coins+Ban|An empty pocket. No money.|口袋空空，没有钱。
+betalen CreditCard|Tap your card to pay.|刷卡付款。
+kaart CreditCard|A bank card as big as a door.|一张门那么大的银行卡。
+wie UserRound+CircleQuestionMark|Who is behind the curtain?|窗帘后面是谁？
+vriend HeartHandshake|A friend rushes over for a hug.|朋友跑过来拥抱你。
+van Tag|A tag shows who the bag belongs to.|标签写着包是谁的。
+hij Mars|He waves from the window.|他在窗边挥手。
+zij Venus|She waves back.|她也挥了挥手。
+moeder UsersRound|Picture a mother holding her child.|想象妈妈抱着孩子。
+vader Users|A father carries his child on his shoulders.|爸爸让孩子骑在肩上。
+en Plus|Join two names with a plus sign.|用加号把两个名字连起来。
+zus UsersRound|Two sisters share a scarf.|姐妹俩共用一条围巾。
+kind Baby|A child jumps in a puddle.|一个孩子跳进水坑。
 tijd 9|Time runs away on two little legs.|时间长出两条小腿跑走了。
-nu ⏱️|Press the stopwatch right now.|现在就按下秒表。
-uur 🕐|Watch the minute hand make one full turn.|看分针走完一圈。
-twee ✌️|Hold up two fingers.|伸出两根手指。
-dag ☀️|Sunlight fills the day.|阳光洒满白昼。
-avond 🌇|The sun sets over the canal.|夕阳落在运河上。
+nu Timer|Press the stopwatch right now.|现在就按下秒表。
+uur Clock1|Watch the minute hand make one full turn.|看分针走完一圈。
+twee N2|Hold up two fingers.|伸出两根手指。
+dag Sun|Sunlight fills the day.|阳光洒满白昼。
+avond Sunset|The sun sets over the canal.|夕阳落在运河上。
 nacht 10|A sleepy moon watches the town at night.|夜里，困倦的月亮守望小镇。
-laat 🏃⏰|Run for the train. You’re late!|跑着赶火车，你迟到了！
-tot ⏳|Wait until the last grain falls.|等到最后一粒沙落下。
-weer 🔁|Play the same scene again.|把同一个场景再放一遍。
-zijn 👥|Two friends are here.|两个朋友都在这里。
-er 💺|There is a seat by the window.|窗边有一个座位。
-toilet 🚻|Look for the restroom sign.|找洗手间的标志。
-restaurant 🍽️|A waiter brings a menu to your table.|服务员把菜单送到桌前。
+laat FastForward+AlarmClock|Run for the train. You’re late!|跑着赶火车，你迟到了！
+tot Hourglass|Wait until the last grain falls.|等到最后一粒沙落下。
+weer Repeat|Play the same scene again.|把同一个场景再放一遍。
+zijn Users|Two friends are here.|两个朋友都在这里。
+er Armchair|There is a seat by the window.|窗边有一个座位。
+toilet Toilet|Look for the restroom sign.|找洗手间的标志。
+restaurant Utensils|A waiter brings a menu to your table.|服务员把菜单送到桌前。
 eten 11|Slurp a noodle as long as a canal.|吸溜一根像运河一样长的面条。
 lekker 11|The steam makes a heart. Delicious!|热气变成爱心，真好吃！
-meer ➕|Ask for one more scoop.|再要一勺。
-ook 🙋|Raise your hand. “Me too!”|举手说「我也要！」
-nodig 🪫|A flat battery needs a charger.|没电的电池需要充电器。
-hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
-`)){let[t,n,r]=e.split(`|`),[i,a]=t.split(` `);le.set(i,[a,n,r])}var ue=e=>`<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${e}" /></svg>`;function de(e,t,n=!1){let[r,i,a]=le.get(f[e][0])??[],o=t?ue(t):r?function(e){if(e===`cup`)return`<span class="memory-art comic scene-1"></span>`;if(/^\d+$/.test(e)){let t=+e;return`<span class="memory-art portrait" style="background-position:${t%3*50}% ${Math.floor(t/3)*100/3}%"></span>`}return`<span class="memory-art">${e}</span>`}(r):``,s=!t&&i?m(i,a):``;return!o&&!n?``:`<div class="memory-cue" data-cue="${e}">${o?`<div class="cue-body"><span aria-hidden="true">${o}</span>${s?`<span>${s}</span>`:``}</div>`:``}
- ${n?`<button class="small" data-a="draw${e}">${t?m(`Edit my drawing`,`编辑我的图画`):m(`Draw a memory cue`,`画一幅记忆图`)}</button>`:``}</div>`}var et=globalThis,tt=et.ShadowRoot&&(et.ShadyCSS===void 0||et.ShadyCSS.nativeShadow)&&`adoptedStyleSheets`in Document.prototype&&`replace`in CSSStyleSheet.prototype,nt=Symbol(),rt=new WeakMap,it=class{constructor(e,t,n){if(this._$cssResult$=!0,n!==nt)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(tt&&e===void 0){let n=t!==void 0&&t.length===1;n&&(e=rt.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),n&&rt.set(t,e))}return e}toString(){return this.cssText}},at=e=>new it(typeof e==`string`?e:e+``,void 0,nt),ot=(e,t)=>{if(tt)e.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let n of t){let t=document.createElement(`style`),r=et.litNonce;r!==void 0&&t.setAttribute(`nonce`,r),t.textContent=n.cssText,e.appendChild(t)}},st=tt?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t=``;for(let n of e.cssRules)t+=n.cssText;return at(t)})(e):e,{is:ct,defineProperty:lt,getOwnPropertyDescriptor:ut,getOwnPropertyNames:dt,getOwnPropertySymbols:en,getPrototypeOf:tn}=Object,nn=globalThis,rn=nn.trustedTypes,an=rn?rn.emptyScript:``,on=nn.reactiveElementPolyfillSupport,sn=(e,t)=>e,cn={toAttribute(e,t){switch(t){case Boolean:e=e?an:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=e!==null;break;case Number:n=e===null?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch{n=null}}return n}},ln=(e,t)=>!ct(e,t),un={attribute:!0,type:String,converter:cn,reflect:!1,useDefault:!1,hasChanged:ln};Symbol.metadata??=Symbol(`metadata`),nn.litPropertyMetadata??=new WeakMap;var dn=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=un){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let n=Symbol(),r=this.getPropertyDescriptor(e,n,t);r!==void 0&&lt(this.prototype,e,r)}}static getPropertyDescriptor(e,t,n){let{get:r,set:i}=ut(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){let a=r?.call(this);i?.call(this,t),this.requestUpdate(e,a,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??un}static _$Ei(){if(this.hasOwnProperty(sn(`elementProperties`)))return;let e=tn(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(sn(`finalized`)))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(sn(`properties`))){let e=this.properties,t=[...dt(e),...en(e)];for(let n of t)this.createProperty(n,e[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let n=new Set(e.flat(1/0).reverse());for(let e of n)t.unshift(st(e))}else e!==void 0&&t.push(st(e));return t}static _$Eu(e,t){let n=t.attribute;return!1===n?void 0:typeof n==`string`?n:typeof e==`string`?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return ot(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){let n=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,n);if(r!==void 0&&!0===n.reflect){let i=(n.converter?.toAttribute===void 0?cn:n.converter).toAttribute(t,n.type);this._$Em=e,i==null?this.removeAttribute(r):this.setAttribute(r,i),this._$Em=null}}_$AK(e,t){let n=this.constructor,r=n._$Eh.get(e);if(r!==void 0&&this._$Em!==r){let e=n.getPropertyOptions(r),i=typeof e.converter==`function`?{fromAttribute:e.converter}:e.converter?.fromAttribute===void 0?cn:e.converter;this._$Em=r;let a=i.fromAttribute(t,e.type);this[r]=a??this._$Ej?.get(r)??a,this._$Em=null}}requestUpdate(e,t,n,r=!1,i){if(e!==void 0){let a=this.constructor;if(!1===r&&(i=this[e]),n??=a.getPropertyOptions(e),!((n.hasChanged??ln)(i,t)||n.useDefault&&n.reflect&&i===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:r,wrapped:i},a){n&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==i||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let e=this.constructor.elementProperties;if(e.size>0)for(let[t,n]of e){let{wrapped:e}=n,r=this[t];!0!==e||this._$AL.has(t)||r===void 0||this.C(t,void 0,n,r)}}let e=!1,t=this._$AL;try{(e=this.shouldUpdate(t))?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};dn.elementStyles=[],dn.shadowRootOptions={mode:`open`},dn[sn(`elementProperties`)]=new Map,dn[sn(`finalized`)]=new Map,on?.({ReactiveElement:dn}),(nn.reactiveElementVersions??=[]).push(`2.1.2`);var er=globalThis,tr=e=>e,nr=er.trustedTypes,rr=nr?nr.createPolicy(`lit-html`,{createHTML:e=>e}):void 0,ir=`$lit$`,w=`lit$${Math.random().toFixed(9).slice(2)}$`,ar=`?`+w,or=`<${ar}>`,sr=document,cr=()=>sr.createComment(``),lr=e=>e===null||typeof e!=`object`&&typeof e!=`function`,ur=Array.isArray,dr=e=>ur(e)||typeof e?.[Symbol.iterator]==`function`,ei=`[ 	
-\f\r]`,ti=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ni=/-->/g,ri=/>/g,ii=RegExp(`>|${ei}(?:([^\\s"'>=/]+)(${ei}*=${ei}*(?:[^ 	
-\f\r"'\`<>=]|("|')|))|$)`,`g`),ai=/'/g,oi=/"/g,si=/^(?:script|style|textarea|title)$/i,ci=e=>(t,...n)=>({_$litType$:e,strings:t,values:n}),T=ci(1),li=ci(2),ui=Symbol.for(`lit-noChange`),E=Symbol.for(`lit-nothing`),di=new WeakMap,ea=sr.createTreeWalker(sr,129);function ta(e,t){if(!ur(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid template strings array`);return rr===void 0?t:rr.createHTML(t)}var na=(e,t)=>{let n=e.length-1,r=[],i,a=t===2?`<svg>`:t===3?`<math>`:``,o=ti;for(let t=0;t<n;t++){let n=e[t],s,c,l=-1,u=0;for(;u<n.length&&(o.lastIndex=u,(c=o.exec(n))!==null);)u=o.lastIndex,o===ti?c[1]===`!--`?o=ni:c[1]===void 0?c[2]===void 0?c[3]!==void 0&&(o=ii):(si.test(c[2])&&(i=RegExp(`</`+c[2],`g`)),o=ii):o=ri:o===ii?c[0]===`>`?(o=i??ti,l=-1):c[1]===void 0?l=-2:(l=o.lastIndex-c[2].length,s=c[1],o=c[3]===void 0?ii:c[3]===`"`?oi:ai):o===oi||o===ai?o=ii:o===ni||o===ri?o=ti:(o=ii,i=void 0);let d=o===ii&&e[t+1].startsWith(`/>`)?` `:``;a+=o===ti?n+or:l>=0?(r.push(s),n.slice(0,l)+ir+n.slice(l)+w+d):n+w+(l===-2?t:d)}return[ta(e,a+(e[n]||`<?>`)+(t===2?`</svg>`:t===3?`</math>`:``)),r]},ra=class e{constructor({strings:t,_$litType$:n},r){let i;this.parts=[];let a=0,o=0,s=t.length-1,c=this.parts,[l,u]=na(t,n);if(this.el=e.createElement(l,r),ea.currentNode=this.el.content,n===2||n===3){let e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;(i=ea.nextNode())!==null&&c.length<s;){if(i.nodeType===1){if(i.hasAttributes())for(let e of i.getAttributeNames())if(e.endsWith(ir)){let t=u[o++],n=i.getAttribute(e).split(w),r=/([.?@])?(.*)/.exec(t);c.push({type:1,index:a,name:r[2],strings:n,ctor:r[1]===`.`?ca:r[1]===`?`?la:r[1]===`@`?ua:sa}),i.removeAttribute(e)}else e.startsWith(w)&&(c.push({type:6,index:a}),i.removeAttribute(e));if(si.test(i.tagName)){let e=i.textContent.split(w),t=e.length-1;if(t>0){i.textContent=nr?nr.emptyScript:``;for(let n=0;n<t;n++)i.append(e[n],cr()),ea.nextNode(),c.push({type:2,index:++a});i.append(e[t],cr())}}}else if(i.nodeType===8){if(i.data===ar)c.push({type:2,index:a});else{let e=-1;for(;(e=i.data.indexOf(w,e+1))!==-1;)c.push({type:7,index:a}),e+=w.length-1}}a++}}static createElement(e,t){let n=sr.createElement(`template`);return n.innerHTML=e,n}};function ia(e,t,n=e,r){if(t===ui)return t;let i=r===void 0?n._$Cl:n._$Co?.[r],a=lr(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(e))._$AT(e,n,r),r===void 0?n._$Cl=i:(n._$Co??=[])[r]=i),i!==void 0&&(t=ia(e,i._$AS(e,t.values),i,r)),t}var aa=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:n}=this._$AD,r=(e?.creationScope??sr).importNode(t,!0);ea.currentNode=r;let i=ea.nextNode(),a=0,o=0,s=n[0];for(;s!==void 0;){if(a===s.index){let t;s.type===2?t=new oa(i,i.nextSibling,this,e):s.type===1?t=new s.ctor(i,s.name,s.strings,this,e):s.type===6&&(t=new da(i,this,e)),this._$AV.push(t),s=n[++o]}a!==s?.index&&(i=ea.nextNode(),a++)}return ea.currentNode=sr,r}p(e){let t=0;for(let n of this._$AV)n!==void 0&&(n.strings===void 0?n._$AI(e[t]):(n._$AI(e,n,t),t+=n.strings.length-2)),t++}},oa=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,r){this.type=2,this._$AH=E,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=ia(this,e,t),lr(e)?e===E||e==null||e===``?(this._$AH!==E&&this._$AR(),this._$AH=E):e!==this._$AH&&e!==ui&&this._(e):e._$litType$===void 0?e.nodeType===void 0?dr(e)?this.k(e):this._(e):this.T(e):this.$(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==E&&lr(this._$AH)?this._$AA.nextSibling.data=e:this.T(sr.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:n}=e,r=typeof n==`number`?this._$AC(e):(n.el===void 0&&(n.el=ra.createElement(ta(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===r)this._$AH.p(t);else{let e=new aa(r,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=di.get(e.strings);return t===void 0&&di.set(e.strings,t=new ra(e)),t}k(t){ur(this._$AH)||(this._$AH=[],this._$AR());let n=this._$AH,r,i=0;for(let a of t)i===n.length?n.push(r=new e(this.O(cr()),this.O(cr()),this,this.options)):r=n[i],r._$AI(a),i++;i<n.length&&(this._$AR(r&&r._$AB.nextSibling,i),n.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let t=tr(e).nextSibling;tr(e).remove(),e=t}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},sa=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,r,i){this.type=1,this._$AH=E,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=i,n.length>2||n[0]!==``||n[1]!==``?(this._$AH=Array(n.length-1).fill(new String),this.strings=n):this._$AH=E}_$AI(e,t=this,n,r){let i=this.strings,a=!1;if(i===void 0)e=ia(this,e,t,0),(a=!lr(e)||e!==this._$AH&&e!==ui)&&(this._$AH=e);else{let r=e,o,s;for(e=i[0],o=0;o<i.length-1;o++)(s=ia(this,r[n+o],t,o))===ui&&(s=this._$AH[o]),a||=!lr(s)||s!==this._$AH[o],s===E?e=E:e!==E&&(e+=(s??``)+i[o+1]),this._$AH[o]=s}a&&!r&&this.j(e)}j(e){e===E?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??``)}},ca=class extends sa{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===E?void 0:e}},la=class extends sa{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==E)}},ua=class extends sa{constructor(e,t,n,r,i){super(e,t,n,r,i),this.type=5}_$AI(e,t=this){if((e=ia(this,e,t,0)??E)===ui)return;let n=this._$AH,r=e===E&&n!==E||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,i=e!==E&&(n===E||r);r&&this.element.removeEventListener(this.name,this,n),i&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH==`function`?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},da=class{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){ia(this,e)}},eo={M:ir,P:w,A:ar,C:1,L:na,R:aa,D:dr,V:ia,I:oa,H:sa,N:la,U:ua,B:ca,F:da};(0,er.litHtmlPolyfillSupport)?.(ra,oa),(er.litHtmlVersions??=[]).push(`3.3.3`);var D=(e,t,n)=>{let r=n?.renderBefore??t,i=r._$litPart$;if(i===void 0){let e=n?.renderBefore??null;r._$litPart$=i=new oa(t.insertBefore(cr(),e),e,void 0,n??{})}return i._$AI(e),i},to=globalThis,no=class extends dn{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=D(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return ui}};no._$litElement$=!0,no.finalized=!0,to.litElementHydrateSupport?.({LitElement:no}),(0,to.litElementPolyfillSupport)?.({LitElement:no}),(to.litElementVersions??=[]).push(`4.2.2`);var ro={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},io=e=>(...t)=>({_$litDirective$:e,values:t}),ao=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,n){this._$Ct=e,this._$AM=t,this._$Ci=n}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}},{I:oo}=eo,so={},co=(e,t=so)=>e._$AH=t,lo=io(class extends ao{constructor(){super(...arguments),this.key=E}render(e,t){return this.key=e,t}update(e,[t,n]){return t!==this.key&&(co(e),this.key=t),n}}),uo={xmlns:`http://www.w3.org/2000/svg`,width:24,height:24,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,"stroke-width":2,"stroke-linecap":`round`,"stroke-linejoin":`round`},es=([e,t,n])=>{let r=document.createElementNS(`http://www.w3.org/2000/svg`,e);return Object.keys(t).forEach(e=>{t[e]!=null&&r.setAttribute(e,String(t[e]))}),n?.length&&n.forEach(e=>{let t=es(e);r.appendChild(t)}),r},ts=(e,t={})=>es([`svg`,{...uo,...t},e]),ns=[[`path`,{d:`M5 12h14`}],[`path`,{d:`m12 5 7 7-7 7`}]],rs=[[`path`,{d:`M7 7h10v10`}],[`path`,{d:`M7 17 17 7`}]],is=[[`path`,{d:`M10.268 21a2 2 0 0 0 3.464 0`}],[`path`,{d:`M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326`}]],as=[[`path`,{d:`M12 5v16`}],[`path`,{d:`M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z`}]],os=[[`path`,{d:`M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z`}]],ss=[[`path`,{d:`M5 21v-6`}],[`path`,{d:`M12 21V3`}],[`path`,{d:`M19 21V9`}]],cs=[[`path`,{d:`M20 6 9 17l-5-5`}]],ls=[[`path`,{d:`m9 18 6-6-6-6`}]],us=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`path`,{d:`M12 6v6l4 2`}]],ds=[[`path`,{d:`M12 15V3`}],[`path`,{d:`M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4`}],[`path`,{d:`m7 10 5 5 5-5`}]],ec=[[`path`,{d:`M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z`}],[`path`,{d:`M22 10v6`}],[`path`,{d:`M6 12.5V16a6 3 0 0 0 12 0v-3.5`}]],tc=[[`path`,{d:`M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3`}]],nc=[[`path`,{d:`M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8`}],[`path`,{d:`M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z`}]],rc=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`path`,{d:`M12 16v-4`}],[`path`,{d:`M12 8h.01`}]],ic=[[`path`,{d:`M10 8h.01`}],[`path`,{d:`M12 12h.01`}],[`path`,{d:`M14 8h.01`}],[`path`,{d:`M16 12h.01`}],[`path`,{d:`M18 8h.01`}],[`path`,{d:`M6 8h.01`}],[`path`,{d:`M7 16h10`}],[`path`,{d:`M8 12h.01`}],[`rect`,{width:`20`,height:`16`,x:`2`,y:`4`,rx:`2`}]],ac=[[`path`,{d:`m5 8 6 6`}],[`path`,{d:`m4 14 6-6 2-3`}],[`path`,{d:`M2 5h12`}],[`path`,{d:`M7 2h1`}],[`path`,{d:`m22 22-5-10-5 10`}],[`path`,{d:`M14 18h6`}]],oc=[[`path`,{d:`M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z`}],[`path`,{d:`M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12`}],[`path`,{d:`M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17`}]],sc=[[`path`,{d:`M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401`}]],cc=[[`path`,{d:`M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z`}],[`path`,{d:`m15 5 4 4`}]],lc=[[`path`,{d:`M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8`}],[`path`,{d:`M3 3v5h5`}]],uc=[[`path`,{d:`m21 21-4.34-4.34`}],[`circle`,{cx:`11`,cy:`11`,r:`8`}]],dc=[[`path`,{d:`M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915`}],[`circle`,{cx:`12`,cy:`12`,r:`3`}]],el=[[`rect`,{x:`6`,y:`2`,width:`12`,height:`20`,rx:`2`,ry:`2`}],[`path`,{d:`M12 18h.01`}]],tl=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`circle`,{cx:`12`,cy:`12`,r:`6`}],[`circle`,{cx:`12`,cy:`12`,r:`2`}]],nl=[[`path`,{d:`M12 3v12`}],[`path`,{d:`m17 8-5-5-5 5`}],[`path`,{d:`M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4`}]],rl=[[`path`,{d:`M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z`}],[`path`,{d:`M16 9a5 5 0 0 1 0 6`}],[`path`,{d:`M19.364 18.364a9 9 0 0 0 0-12.728`}]],il=[[`path`,{d:`M18 6 6 18`}],[`path`,{d:`m6 6 12 12`}]],al=class extends ao{constructor(e){if(super(e),this.it=E,e.type!==ro.CHILD)throw Error(this.constructor.directiveName+`() can only be used in child bindings`)}render(e){if(e===E||e==null)return this._t=void 0,this.it=e;if(e===ui)return e;if(typeof e!=`string`)throw Error(this.constructor.directiveName+`() called with a non-string value`);if(e===this.it)return this._t;this.it=e;let t=[e];return t.raw=t,this._t={_$litType$:this.constructor.resultType,strings:t,values:[]}}};al.directiveName=`unsafeHTML`,al.resultType=1;var O=io(al),ol={bell:is,"graduation-cap":ec,languages:ac,moon:sc,pencil:cc,house:nc,"book-open":as,"chart-no-axes-column":ss,settings:dc,"arrow-right":ns,"rotate-ccw":lc,layers:oc,"chevron-right":ls,check:cs,"volume-2":rl,x:il,search:uc,download:ds,upload:nl,info:rc,smartphone:el,target:tl,"arrow-up-right":rs,clock:us,headphones:tc,keyboard:ic,bookmark:os},sl=new Map;function k(e){return sl.has(e)||sl.set(e,ts(ol[e],{class:`lucide lucide-`+e,"aria-hidden":`true`}).outerHTML),sl.get(e)}var A=e=>O(k(e)),cl=[`A1`,`A2`,`B1`],ll=[`Everyday expressions`,`Routine situations`,`Reasons and opinions`],ul=.8;function dl(e,t){let n=0,r=0;for(let i of e){let e=i?.[t];e!==void 0&&(n++,e&&r++)}return{total:n,right:r,percent:n?Math.round(100*r/n):null,strong:n>=10&&r>=.8*n}}var eu=e=>e.total?e.percent+`% · `+e.right+`/`+e.total:o(`No attempts`);function tu(e,t,n){return T`<button data-a=${t} class="skill">
-    <span>${o(e)} ${A(`chevron-right`)}</span
+meer Plus|Ask for one more scoop.|再要一勺。
+ook Hand|Raise your hand. “Me too!”|举手说「我也要！」
+nodig BatteryLow|A flat battery needs a charger.|没电的电池需要充电器。
+hulp LifeBuoy|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
+`)){let[t,n,r]=e.split(`|`),[i,a]=t.split(` `);ue.set(i,[a,n,r])}var de=e=>`<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${e}" /></svg>`;function et(e,t,n=!1){let[r,i,a]=ue.get(f[e][0])??[],o=t?de(t):r?function(e){if(e===`cup`)return`<span class="memory-art comic scene-1"></span>`;if(/^\d+$/.test(e)){let t=+e>=12,n=e-(t?12:0),r=t?4:3;return`<span class="memory-art portrait${t?` vignette`:``}" style="background-position:${n%r*100/(r-1)}% ${Math.floor(n/r)*100/3}%"></span>`}return`<span class="memory-art motif"><span>${e.split(`+`).map(e=>`<svg viewBox="0 0 24 24"><use href="${le}#${e}"/></svg>`).join(``)}</span></span>`}(r):``,s=!t&&i?m(i,a):``;return!o&&!n?``:`<div class="memory-cue" data-cue="${e}">${o?`<div class="cue-body"><span aria-hidden="true">${o}</span>${s?`<span>${s}</span>`:``}</div>`:``}
+ ${n?`<button class="small" data-a="draw${e}">${t?m(`Edit my drawing`,`编辑我的图画`):m(`Draw a memory cue`,`画一幅记忆图`)}</button>`:``}</div>`}var tt=globalThis,nt=tt.ShadowRoot&&(tt.ShadyCSS===void 0||tt.ShadyCSS.nativeShadow)&&`adoptedStyleSheets`in Document.prototype&&`replace`in CSSStyleSheet.prototype,rt=Symbol(),it=new WeakMap,at=class{constructor(e,t,n){if(this._$cssResult$=!0,n!==rt)throw Error("CSSResult is not constructable. Use `unsafeCSS` or `css` instead.");this.cssText=e,this.t=t}get styleSheet(){let e=this.o,t=this.t;if(nt&&e===void 0){let n=t!==void 0&&t.length===1;n&&(e=it.get(t)),e===void 0&&((this.o=e=new CSSStyleSheet).replaceSync(this.cssText),n&&it.set(t,e))}return e}toString(){return this.cssText}},ot=e=>new at(typeof e==`string`?e:e+``,void 0,rt),st=(e,t)=>{if(nt)e.adoptedStyleSheets=t.map(e=>e instanceof CSSStyleSheet?e:e.styleSheet);else for(let n of t){let t=document.createElement(`style`),r=tt.litNonce;r!==void 0&&t.setAttribute(`nonce`,r),t.textContent=n.cssText,e.appendChild(t)}},ct=nt?e=>e:e=>e instanceof CSSStyleSheet?(e=>{let t=``;for(let n of e.cssRules)t+=n.cssText;return ot(t)})(e):e,{is:lt,defineProperty:ut,getOwnPropertyDescriptor:dt,getOwnPropertyNames:en,getOwnPropertySymbols:tn,getPrototypeOf:nn}=Object,rn=globalThis,an=rn.trustedTypes,on=an?an.emptyScript:``,sn=rn.reactiveElementPolyfillSupport,cn=(e,t)=>e,ln={toAttribute(e,t){switch(t){case Boolean:e=e?on:null;break;case Object:case Array:e=e==null?e:JSON.stringify(e)}return e},fromAttribute(e,t){let n=e;switch(t){case Boolean:n=e!==null;break;case Number:n=e===null?null:Number(e);break;case Object:case Array:try{n=JSON.parse(e)}catch{n=null}}return n}},un=(e,t)=>!lt(e,t),dn={attribute:!0,type:String,converter:ln,reflect:!1,useDefault:!1,hasChanged:un};Symbol.metadata??=Symbol(`metadata`),rn.litPropertyMetadata??=new WeakMap;var er=class extends HTMLElement{static addInitializer(e){this._$Ei(),(this.l??=[]).push(e)}static get observedAttributes(){return this.finalize(),this._$Eh&&[...this._$Eh.keys()]}static createProperty(e,t=dn){if(t.state&&(t.attribute=!1),this._$Ei(),this.prototype.hasOwnProperty(e)&&((t=Object.create(t)).wrapped=!0),this.elementProperties.set(e,t),!t.noAccessor){let n=Symbol(),r=this.getPropertyDescriptor(e,n,t);r!==void 0&&ut(this.prototype,e,r)}}static getPropertyDescriptor(e,t,n){let{get:r,set:i}=dt(this.prototype,e)??{get(){return this[t]},set(e){this[t]=e}};return{get:r,set(t){let a=r?.call(this);i?.call(this,t),this.requestUpdate(e,a,n)},configurable:!0,enumerable:!0}}static getPropertyOptions(e){return this.elementProperties.get(e)??dn}static _$Ei(){if(this.hasOwnProperty(cn(`elementProperties`)))return;let e=nn(this);e.finalize(),e.l!==void 0&&(this.l=[...e.l]),this.elementProperties=new Map(e.elementProperties)}static finalize(){if(this.hasOwnProperty(cn(`finalized`)))return;if(this.finalized=!0,this._$Ei(),this.hasOwnProperty(cn(`properties`))){let e=this.properties,t=[...en(e),...tn(e)];for(let n of t)this.createProperty(n,e[n])}let e=this[Symbol.metadata];if(e!==null){let t=litPropertyMetadata.get(e);if(t!==void 0)for(let[e,n]of t)this.elementProperties.set(e,n)}this._$Eh=new Map;for(let[e,t]of this.elementProperties){let n=this._$Eu(e,t);n!==void 0&&this._$Eh.set(n,e)}this.elementStyles=this.finalizeStyles(this.styles)}static finalizeStyles(e){let t=[];if(Array.isArray(e)){let n=new Set(e.flat(1/0).reverse());for(let e of n)t.unshift(ct(e))}else e!==void 0&&t.push(ct(e));return t}static _$Eu(e,t){let n=t.attribute;return!1===n?void 0:typeof n==`string`?n:typeof e==`string`?e.toLowerCase():void 0}constructor(){super(),this._$Ep=void 0,this.isUpdatePending=!1,this.hasUpdated=!1,this._$Em=null,this._$Ev()}_$Ev(){this._$ES=new Promise(e=>this.enableUpdating=e),this._$AL=new Map,this._$E_(),this.requestUpdate(),this.constructor.l?.forEach(e=>e(this))}addController(e){(this._$EO??=new Set).add(e),this.renderRoot!==void 0&&this.isConnected&&e.hostConnected?.()}removeController(e){this._$EO?.delete(e)}_$E_(){let e=new Map,t=this.constructor.elementProperties;for(let n of t.keys())this.hasOwnProperty(n)&&(e.set(n,this[n]),delete this[n]);e.size>0&&(this._$Ep=e)}createRenderRoot(){let e=this.shadowRoot??this.attachShadow(this.constructor.shadowRootOptions);return st(e,this.constructor.elementStyles),e}connectedCallback(){this.renderRoot??=this.createRenderRoot(),this.enableUpdating(!0),this._$EO?.forEach(e=>e.hostConnected?.())}enableUpdating(e){}disconnectedCallback(){this._$EO?.forEach(e=>e.hostDisconnected?.())}attributeChangedCallback(e,t,n){this._$AK(e,n)}_$ET(e,t){let n=this.constructor.elementProperties.get(e),r=this.constructor._$Eu(e,n);if(r!==void 0&&!0===n.reflect){let i=(n.converter?.toAttribute===void 0?ln:n.converter).toAttribute(t,n.type);this._$Em=e,i==null?this.removeAttribute(r):this.setAttribute(r,i),this._$Em=null}}_$AK(e,t){let n=this.constructor,r=n._$Eh.get(e);if(r!==void 0&&this._$Em!==r){let e=n.getPropertyOptions(r),i=typeof e.converter==`function`?{fromAttribute:e.converter}:e.converter?.fromAttribute===void 0?ln:e.converter;this._$Em=r;let a=i.fromAttribute(t,e.type);this[r]=a??this._$Ej?.get(r)??a,this._$Em=null}}requestUpdate(e,t,n,r=!1,i){if(e!==void 0){let a=this.constructor;if(!1===r&&(i=this[e]),n??=a.getPropertyOptions(e),!((n.hasChanged??un)(i,t)||n.useDefault&&n.reflect&&i===this._$Ej?.get(e)&&!this.hasAttribute(a._$Eu(e,n))))return;this.C(e,t,n)}!1===this.isUpdatePending&&(this._$ES=this._$EP())}C(e,t,{useDefault:n,reflect:r,wrapped:i},a){n&&!(this._$Ej??=new Map).has(e)&&(this._$Ej.set(e,a??t??this[e]),!0!==i||a!==void 0)||(this._$AL.has(e)||(this.hasUpdated||n||(t=void 0),this._$AL.set(e,t)),!0===r&&this._$Em!==e&&(this._$Eq??=new Set).add(e))}async _$EP(){this.isUpdatePending=!0;try{await this._$ES}catch(e){Promise.reject(e)}let e=this.scheduleUpdate();return e!=null&&await e,!this.isUpdatePending}scheduleUpdate(){return this.performUpdate()}performUpdate(){if(!this.isUpdatePending)return;if(!this.hasUpdated){if(this.renderRoot??=this.createRenderRoot(),this._$Ep){for(let[e,t]of this._$Ep)this[e]=t;this._$Ep=void 0}let e=this.constructor.elementProperties;if(e.size>0)for(let[t,n]of e){let{wrapped:e}=n,r=this[t];!0!==e||this._$AL.has(t)||r===void 0||this.C(t,void 0,n,r)}}let e=!1,t=this._$AL;try{(e=this.shouldUpdate(t))?(this.willUpdate(t),this._$EO?.forEach(e=>e.hostUpdate?.()),this.update(t)):this._$EM()}catch(t){throw e=!1,this._$EM(),t}e&&this._$AE(t)}willUpdate(e){}_$AE(e){this._$EO?.forEach(e=>e.hostUpdated?.()),this.hasUpdated||(this.hasUpdated=!0,this.firstUpdated(e)),this.updated(e)}_$EM(){this._$AL=new Map,this.isUpdatePending=!1}get updateComplete(){return this.getUpdateComplete()}getUpdateComplete(){return this._$ES}shouldUpdate(e){return!0}update(e){this._$Eq&&=this._$Eq.forEach(e=>this._$ET(e,this[e])),this._$EM()}updated(e){}firstUpdated(e){}};er.elementStyles=[],er.shadowRootOptions={mode:`open`},er[cn(`elementProperties`)]=new Map,er[cn(`finalized`)]=new Map,sn?.({ReactiveElement:er}),(rn.reactiveElementVersions??=[]).push(`2.1.2`);var tr=globalThis,nr=e=>e,rr=tr.trustedTypes,ir=rr?rr.createPolicy(`lit-html`,{createHTML:e=>e}):void 0,ar=`$lit$`,w=`lit$${Math.random().toFixed(9).slice(2)}$`,or=`?`+w,sr=`<${or}>`,cr=document,lr=()=>cr.createComment(``),ur=e=>e===null||typeof e!=`object`&&typeof e!=`function`,dr=Array.isArray,ei=e=>dr(e)||typeof e?.[Symbol.iterator]==`function`,ti=`[ 	
+\f\r]`,ni=/<(?:(!--|\/[^a-zA-Z])|(\/?[a-zA-Z][^>\s]*)|(\/?$))/g,ri=/-->/g,ii=/>/g,ai=RegExp(`>|${ti}(?:([^\\s"'>=/]+)(${ti}*=${ti}*(?:[^ 	
+\f\r"'\`<>=]|("|')|))|$)`,`g`),oi=/'/g,si=/"/g,ci=/^(?:script|style|textarea|title)$/i,li=e=>(t,...n)=>({_$litType$:e,strings:t,values:n}),T=li(1),ui=li(2),E=Symbol.for(`lit-noChange`),D=Symbol.for(`lit-nothing`),di=new WeakMap,ea=cr.createTreeWalker(cr,129);function ta(e,t){if(!dr(e)||!e.hasOwnProperty(`raw`))throw Error(`invalid template strings array`);return ir===void 0?t:ir.createHTML(t)}var na=(e,t)=>{let n=e.length-1,r=[],i,a=t===2?`<svg>`:t===3?`<math>`:``,o=ni;for(let t=0;t<n;t++){let n=e[t],s,c,l=-1,u=0;for(;u<n.length&&(o.lastIndex=u,(c=o.exec(n))!==null);)u=o.lastIndex,o===ni?c[1]===`!--`?o=ri:c[1]===void 0?c[2]===void 0?c[3]!==void 0&&(o=ai):(ci.test(c[2])&&(i=RegExp(`</`+c[2],`g`)),o=ai):o=ii:o===ai?c[0]===`>`?(o=i??ni,l=-1):c[1]===void 0?l=-2:(l=o.lastIndex-c[2].length,s=c[1],o=c[3]===void 0?ai:c[3]===`"`?si:oi):o===si||o===oi?o=ai:o===ri||o===ii?o=ni:(o=ai,i=void 0);let d=o===ai&&e[t+1].startsWith(`/>`)?` `:``;a+=o===ni?n+sr:l>=0?(r.push(s),n.slice(0,l)+ar+n.slice(l)+w+d):n+w+(l===-2?t:d)}return[ta(e,a+(e[n]||`<?>`)+(t===2?`</svg>`:t===3?`</math>`:``)),r]},ra=class e{constructor({strings:t,_$litType$:n},r){let i;this.parts=[];let a=0,o=0,s=t.length-1,c=this.parts,[l,u]=na(t,n);if(this.el=e.createElement(l,r),ea.currentNode=this.el.content,n===2||n===3){let e=this.el.content.firstChild;e.replaceWith(...e.childNodes)}for(;(i=ea.nextNode())!==null&&c.length<s;){if(i.nodeType===1){if(i.hasAttributes())for(let e of i.getAttributeNames())if(e.endsWith(ar)){let t=u[o++],n=i.getAttribute(e).split(w),r=/([.?@])?(.*)/.exec(t);c.push({type:1,index:a,name:r[2],strings:n,ctor:r[1]===`.`?ca:r[1]===`?`?la:r[1]===`@`?ua:sa}),i.removeAttribute(e)}else e.startsWith(w)&&(c.push({type:6,index:a}),i.removeAttribute(e));if(ci.test(i.tagName)){let e=i.textContent.split(w),t=e.length-1;if(t>0){i.textContent=rr?rr.emptyScript:``;for(let n=0;n<t;n++)i.append(e[n],lr()),ea.nextNode(),c.push({type:2,index:++a});i.append(e[t],lr())}}}else if(i.nodeType===8){if(i.data===or)c.push({type:2,index:a});else{let e=-1;for(;(e=i.data.indexOf(w,e+1))!==-1;)c.push({type:7,index:a}),e+=w.length-1}}a++}}static createElement(e,t){let n=cr.createElement(`template`);return n.innerHTML=e,n}};function ia(e,t,n=e,r){if(t===E)return t;let i=r===void 0?n._$Cl:n._$Co?.[r],a=ur(t)?void 0:t._$litDirective$;return i?.constructor!==a&&(i?._$AO?.(!1),a===void 0?i=void 0:(i=new a(e))._$AT(e,n,r),r===void 0?n._$Cl=i:(n._$Co??=[])[r]=i),i!==void 0&&(t=ia(e,i._$AS(e,t.values),i,r)),t}var aa=class{constructor(e,t){this._$AV=[],this._$AN=void 0,this._$AD=e,this._$AM=t}get parentNode(){return this._$AM.parentNode}get _$AU(){return this._$AM._$AU}u(e){let{el:{content:t},parts:n}=this._$AD,r=(e?.creationScope??cr).importNode(t,!0);ea.currentNode=r;let i=ea.nextNode(),a=0,o=0,s=n[0];for(;s!==void 0;){if(a===s.index){let t;s.type===2?t=new oa(i,i.nextSibling,this,e):s.type===1?t=new s.ctor(i,s.name,s.strings,this,e):s.type===6&&(t=new da(i,this,e)),this._$AV.push(t),s=n[++o]}a!==s?.index&&(i=ea.nextNode(),a++)}return ea.currentNode=cr,r}p(e){let t=0;for(let n of this._$AV)n!==void 0&&(n.strings===void 0?n._$AI(e[t]):(n._$AI(e,n,t),t+=n.strings.length-2)),t++}},oa=class e{get _$AU(){return this._$AM?._$AU??this._$Cv}constructor(e,t,n,r){this.type=2,this._$AH=D,this._$AN=void 0,this._$AA=e,this._$AB=t,this._$AM=n,this.options=r,this._$Cv=r?.isConnected??!0}get parentNode(){let e=this._$AA.parentNode,t=this._$AM;return t!==void 0&&e?.nodeType===11&&(e=t.parentNode),e}get startNode(){return this._$AA}get endNode(){return this._$AB}_$AI(e,t=this){e=ia(this,e,t),ur(e)?e===D||e==null||e===``?(this._$AH!==D&&this._$AR(),this._$AH=D):e!==this._$AH&&e!==E&&this._(e):e._$litType$===void 0?e.nodeType===void 0?ei(e)?this.k(e):this._(e):this.T(e):this.$(e)}O(e){return this._$AA.parentNode.insertBefore(e,this._$AB)}T(e){this._$AH!==e&&(this._$AR(),this._$AH=this.O(e))}_(e){this._$AH!==D&&ur(this._$AH)?this._$AA.nextSibling.data=e:this.T(cr.createTextNode(e)),this._$AH=e}$(e){let{values:t,_$litType$:n}=e,r=typeof n==`number`?this._$AC(e):(n.el===void 0&&(n.el=ra.createElement(ta(n.h,n.h[0]),this.options)),n);if(this._$AH?._$AD===r)this._$AH.p(t);else{let e=new aa(r,this),n=e.u(this.options);e.p(t),this.T(n),this._$AH=e}}_$AC(e){let t=di.get(e.strings);return t===void 0&&di.set(e.strings,t=new ra(e)),t}k(t){dr(this._$AH)||(this._$AH=[],this._$AR());let n=this._$AH,r,i=0;for(let a of t)i===n.length?n.push(r=new e(this.O(lr()),this.O(lr()),this,this.options)):r=n[i],r._$AI(a),i++;i<n.length&&(this._$AR(r&&r._$AB.nextSibling,i),n.length=i)}_$AR(e=this._$AA.nextSibling,t){for(this._$AP?.(!1,!0,t);e!==this._$AB;){let t=nr(e).nextSibling;nr(e).remove(),e=t}}setConnected(e){this._$AM===void 0&&(this._$Cv=e,this._$AP?.(e))}},sa=class{get tagName(){return this.element.tagName}get _$AU(){return this._$AM._$AU}constructor(e,t,n,r,i){this.type=1,this._$AH=D,this._$AN=void 0,this.element=e,this.name=t,this._$AM=r,this.options=i,n.length>2||n[0]!==``||n[1]!==``?(this._$AH=Array(n.length-1).fill(new String),this.strings=n):this._$AH=D}_$AI(e,t=this,n,r){let i=this.strings,a=!1;if(i===void 0)e=ia(this,e,t,0),(a=!ur(e)||e!==this._$AH&&e!==E)&&(this._$AH=e);else{let r=e,o,s;for(e=i[0],o=0;o<i.length-1;o++)(s=ia(this,r[n+o],t,o))===E&&(s=this._$AH[o]),a||=!ur(s)||s!==this._$AH[o],s===D?e=D:e!==D&&(e+=(s??``)+i[o+1]),this._$AH[o]=s}a&&!r&&this.j(e)}j(e){e===D?this.element.removeAttribute(this.name):this.element.setAttribute(this.name,e??``)}},ca=class extends sa{constructor(){super(...arguments),this.type=3}j(e){this.element[this.name]=e===D?void 0:e}},la=class extends sa{constructor(){super(...arguments),this.type=4}j(e){this.element.toggleAttribute(this.name,!!e&&e!==D)}},ua=class extends sa{constructor(e,t,n,r,i){super(e,t,n,r,i),this.type=5}_$AI(e,t=this){if((e=ia(this,e,t,0)??D)===E)return;let n=this._$AH,r=e===D&&n!==D||e.capture!==n.capture||e.once!==n.once||e.passive!==n.passive,i=e!==D&&(n===D||r);r&&this.element.removeEventListener(this.name,this,n),i&&this.element.addEventListener(this.name,this,e),this._$AH=e}handleEvent(e){typeof this._$AH==`function`?this._$AH.call(this.options?.host??this.element,e):this._$AH.handleEvent(e)}},da=class{constructor(e,t,n){this.element=e,this.type=6,this._$AN=void 0,this._$AM=t,this.options=n}get _$AU(){return this._$AM._$AU}_$AI(e){ia(this,e)}},eo={M:ar,P:w,A:or,C:1,L:na,R:aa,D:ei,V:ia,I:oa,H:sa,N:la,U:ua,B:ca,F:da};(0,tr.litHtmlPolyfillSupport)?.(ra,oa),(tr.litHtmlVersions??=[]).push(`3.3.3`);var O=(e,t,n)=>{let r=n?.renderBefore??t,i=r._$litPart$;if(i===void 0){let e=n?.renderBefore??null;r._$litPart$=i=new oa(t.insertBefore(lr(),e),e,void 0,n??{})}return i._$AI(e),i},to=globalThis,no=class extends er{constructor(){super(...arguments),this.renderOptions={host:this},this._$Do=void 0}createRenderRoot(){let e=super.createRenderRoot();return this.renderOptions.renderBefore??=e.firstChild,e}update(e){let t=this.render();this.hasUpdated||(this.renderOptions.isConnected=this.isConnected),super.update(e),this._$Do=O(t,this.renderRoot,this.renderOptions)}connectedCallback(){super.connectedCallback(),this._$Do?.setConnected(!0)}disconnectedCallback(){super.disconnectedCallback(),this._$Do?.setConnected(!1)}render(){return E}};no._$litElement$=!0,no.finalized=!0,to.litElementHydrateSupport?.({LitElement:no}),(0,to.litElementPolyfillSupport)?.({LitElement:no}),(to.litElementVersions??=[]).push(`4.2.2`);var ro={ATTRIBUTE:1,CHILD:2,PROPERTY:3,BOOLEAN_ATTRIBUTE:4,EVENT:5,ELEMENT:6},io=e=>(...t)=>({_$litDirective$:e,values:t}),ao=class{constructor(e){}get _$AU(){return this._$AM._$AU}_$AT(e,t,n){this._$Ct=e,this._$AM=t,this._$Ci=n}_$AS(e,t){return this.update(e,t)}update(e,t){return this.render(...t)}},{I:oo}=eo,so={},co=(e,t=so)=>e._$AH=t,lo=io(class extends ao{constructor(){super(...arguments),this.key=D}render(e,t){return this.key=e,t}update(e,[t,n]){return t!==this.key&&(co(e),this.key=t),n}}),uo={xmlns:`http://www.w3.org/2000/svg`,width:24,height:24,viewBox:`0 0 24 24`,fill:`none`,stroke:`currentColor`,"stroke-width":2,"stroke-linecap":`round`,"stroke-linejoin":`round`},es=([e,t,n])=>{let r=document.createElementNS(`http://www.w3.org/2000/svg`,e);return Object.keys(t).forEach(e=>{t[e]!=null&&r.setAttribute(e,String(t[e]))}),n?.length&&n.forEach(e=>{let t=es(e);r.appendChild(t)}),r},ts=(e,t={})=>es([`svg`,{...uo,...t},e]),ns=[[`path`,{d:`M5 12h14`}],[`path`,{d:`m12 5 7 7-7 7`}]],rs=[[`path`,{d:`M7 7h10v10`}],[`path`,{d:`M7 17 17 7`}]],is=[[`path`,{d:`M10.268 21a2 2 0 0 0 3.464 0`}],[`path`,{d:`M3.262 15.326A1 1 0 0 0 4 17h16a1 1 0 0 0 .74-1.673C19.41 13.956 18 12.499 18 8A6 6 0 0 0 6 8c0 4.499-1.411 5.956-2.738 7.326`}]],as=[[`path`,{d:`M12 5v16`}],[`path`,{d:`M20.001 19A2 2 0 0 0 22 17V5a2 2 0 0 0-1.999-2L16 3.002A5 5 0 0 0 12 5a5 5 0 0 0-4-2H4a2 2 0 0 0-2 2v12a2 2 0 0 0 1.999 2H8a5 5 0 0 1 4 2 5 5 0 0 1 4-2z`}]],os=[[`path`,{d:`M17 3a2 2 0 0 1 2 2v15a1 1 0 0 1-1.496.868l-4.512-2.578a2 2 0 0 0-1.984 0l-4.512 2.578A1 1 0 0 1 5 20V5a2 2 0 0 1 2-2z`}]],ss=[[`path`,{d:`M5 21v-6`}],[`path`,{d:`M12 21V3`}],[`path`,{d:`M19 21V9`}]],cs=[[`path`,{d:`M20 6 9 17l-5-5`}]],ls=[[`path`,{d:`m9 18 6-6-6-6`}]],us=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`path`,{d:`M12 6v6l4 2`}]],ds=[[`path`,{d:`M12 15V3`}],[`path`,{d:`M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4`}],[`path`,{d:`m7 10 5 5 5-5`}]],ec=[[`path`,{d:`M21.42 10.922a1 1 0 0 0-.019-1.838L12.83 5.18a2 2 0 0 0-1.66 0L2.6 9.08a1 1 0 0 0 0 1.832l8.57 3.908a2 2 0 0 0 1.66 0z`}],[`path`,{d:`M22 10v6`}],[`path`,{d:`M6 12.5V16a6 3 0 0 0 12 0v-3.5`}]],tc=[[`path`,{d:`M3 14h3a2 2 0 0 1 2 2v3a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-7a9 9 0 0 1 18 0v7a2 2 0 0 1-2 2h-1a2 2 0 0 1-2-2v-3a2 2 0 0 1 2-2h3`}]],nc=[[`path`,{d:`M15 21v-8a1 1 0 0 0-1-1h-4a1 1 0 0 0-1 1v8`}],[`path`,{d:`M3 10a2 2 0 0 1 .709-1.528l7-6a2 2 0 0 1 2.582 0l7 6A2 2 0 0 1 21 10v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z`}]],rc=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`path`,{d:`M12 16v-4`}],[`path`,{d:`M12 8h.01`}]],ic=[[`path`,{d:`M10 8h.01`}],[`path`,{d:`M12 12h.01`}],[`path`,{d:`M14 8h.01`}],[`path`,{d:`M16 12h.01`}],[`path`,{d:`M18 8h.01`}],[`path`,{d:`M6 8h.01`}],[`path`,{d:`M7 16h10`}],[`path`,{d:`M8 12h.01`}],[`rect`,{width:`20`,height:`16`,x:`2`,y:`4`,rx:`2`}]],ac=[[`path`,{d:`m5 8 6 6`}],[`path`,{d:`m4 14 6-6 2-3`}],[`path`,{d:`M2 5h12`}],[`path`,{d:`M7 2h1`}],[`path`,{d:`m22 22-5-10-5 10`}],[`path`,{d:`M14 18h6`}]],oc=[[`path`,{d:`M12.83 2.18a2 2 0 0 0-1.66 0L2.6 6.08a1 1 0 0 0 0 1.83l8.58 3.91a2 2 0 0 0 1.66 0l8.58-3.9a1 1 0 0 0 0-1.83z`}],[`path`,{d:`M2 12a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 12`}],[`path`,{d:`M2 17a1 1 0 0 0 .58.91l8.6 3.91a2 2 0 0 0 1.65 0l8.58-3.9A1 1 0 0 0 22 17`}]],sc=[[`path`,{d:`M20.985 12.486a9 9 0 1 1-9.473-9.472c.405-.022.617.46.402.803a6 6 0 0 0 8.268 8.268c.344-.215.825-.004.803.401`}]],cc=[[`path`,{d:`M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z`}],[`path`,{d:`m15 5 4 4`}]],lc=[[`path`,{d:`M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8`}],[`path`,{d:`M3 3v5h5`}]],uc=[[`path`,{d:`m21 21-4.34-4.34`}],[`circle`,{cx:`11`,cy:`11`,r:`8`}]],dc=[[`path`,{d:`M9.671 4.136a2.34 2.34 0 0 1 4.659 0 2.34 2.34 0 0 0 3.319 1.915 2.34 2.34 0 0 1 2.33 4.033 2.34 2.34 0 0 0 0 3.831 2.34 2.34 0 0 1-2.33 4.033 2.34 2.34 0 0 0-3.319 1.915 2.34 2.34 0 0 1-4.659 0 2.34 2.34 0 0 0-3.32-1.915 2.34 2.34 0 0 1-2.33-4.033 2.34 2.34 0 0 0 0-3.831A2.34 2.34 0 0 1 6.35 6.051a2.34 2.34 0 0 0 3.319-1.915`}],[`circle`,{cx:`12`,cy:`12`,r:`3`}]],el=[[`rect`,{x:`6`,y:`2`,width:`12`,height:`20`,rx:`2`,ry:`2`}],[`path`,{d:`M12 18h.01`}]],tl=[[`circle`,{cx:`12`,cy:`12`,r:`10`}],[`circle`,{cx:`12`,cy:`12`,r:`6`}],[`circle`,{cx:`12`,cy:`12`,r:`2`}]],nl=[[`path`,{d:`M12 3v12`}],[`path`,{d:`m17 8-5-5-5 5`}],[`path`,{d:`M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4`}]],rl=[[`path`,{d:`M11 4.702a.705.705 0 0 0-1.203-.498L6.413 7.587A1.4 1.4 0 0 1 5.416 8H3a1 1 0 0 0-1 1v6a1 1 0 0 0 1 1h2.416a1.4 1.4 0 0 1 .997.413l3.383 3.384A.705.705 0 0 0 11 19.298z`}],[`path`,{d:`M16 9a5 5 0 0 1 0 6`}],[`path`,{d:`M19.364 18.364a9 9 0 0 0 0-12.728`}]],il=[[`path`,{d:`M18 6 6 18`}],[`path`,{d:`m6 6 12 12`}]],al=class extends ao{constructor(e){if(super(e),this.it=D,e.type!==ro.CHILD)throw Error(this.constructor.directiveName+`() can only be used in child bindings`)}render(e){if(e===D||e==null)return this._t=void 0,this.it=e;if(e===E)return e;if(typeof e!=`string`)throw Error(this.constructor.directiveName+`() called with a non-string value`);if(e===this.it)return this._t;this.it=e;let t=[e];return t.raw=t,this._t={_$litType$:this.constructor.resultType,strings:t,values:[]}}};al.directiveName=`unsafeHTML`,al.resultType=1;var k=io(al),ol={bell:is,"graduation-cap":ec,languages:ac,moon:sc,pencil:cc,house:nc,"book-open":as,"chart-no-axes-column":ss,settings:dc,"arrow-right":ns,"rotate-ccw":lc,layers:oc,"chevron-right":ls,check:cs,"volume-2":rl,x:il,search:uc,download:ds,upload:nl,info:rc,smartphone:el,target:tl,"arrow-up-right":rs,clock:us,headphones:tc,keyboard:ic,bookmark:os},sl=new Map;function A(e){return sl.has(e)||sl.set(e,ts(ol[e],{class:`lucide lucide-`+e,"aria-hidden":`true`}).outerHTML),sl.get(e)}var j=e=>k(A(e)),cl=[`A1`,`A2`,`B1`],ll=[`Everyday expressions`,`Routine situations`,`Reasons and opinions`],ul=.8;function dl(e,t){let n=0,r=0;for(let i of e){let e=i?.[t];e!==void 0&&(n++,e&&r++)}return{total:n,right:r,percent:n?Math.round(100*r/n):null,strong:n>=10&&r>=.8*n}}var eu=e=>e.total?e.percent+`% · `+e.right+`/`+e.total:o(`No attempts`);function tu(e,t,n){return T`<button data-a=${t} class="skill">
+    <span>${o(e)} ${j(`chevron-right`)}</span
     ><b>${n.total?eu(n):o(`Start`)}</b
     ><span class="meter"><span style="width:${n.percent??0}%"></span></span>
   </button>`}function nu(e){let t=function(e,t){let n=cl.map((n,r)=>{let i=t[n].map(t=>e.words[t]),a=dl(i,`listening`),o=dl(i,`context`);return{band:n,label:ll[r],listening:a,context:o,ready:a.strong&&o.strong}}),r=Object.values(e.words);return{rows:n,level:n.slice().reverse().find(e=>e.ready)?.band,typing:dl(r,`typing`),listening:dl(r,`listening`),context:dl(r,`context`)}}(e,ne);return T`<section class="box panel skills">
     <div class="row">
       <h3>${o(`Skill stats`)}</h3>
       <button data-a="criteria" class="small">
-        ${o(`How it works`)} ${A(`info`)}
+        ${o(`How it works`)} ${j(`info`)}
       </button>
     </div>
     <div class="level-summary">
@@ -487,7 +883,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
       </div>
     </div>
     ${t.rows.map(({band:e,label:t,listening:n,context:r,ready:i},a)=>T`<div class="band-scores">
-          <h4>${e} · ${o(t)} ${i?A(`check`):``}</h4>
+          <h4>${e} · ${o(t)} ${i?j(`check`):``}</h4>
           ${tu(`Listening`,`listenBand`+a,n)}${tu(`In context`,`gapBand`+a,r)}
         </div>`)}
     <div class="all-scores">
@@ -503,12 +899,12 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
       </p>
     </div>
     <small>${o(`Latest first attempts · One result per word and skill`)}</small>
-  </section>`}{let e=e=>e instanceof HTMLElement&&(e.matches(`input, textarea`)||e.isContentEditable);for(let t of[`copy`,`selectstart`])document.addEventListener(t,t=>{e(t.target)||t.preventDefault()});document.addEventListener(`keydown`,t=>{(t.ctrlKey||t.metaKey)&&t.key.toLowerCase()===`a`&&!e(t.target)&&t.preventDefault()})}for(let e of[`gesturestart`,`gesturechange`,`touchmove`,`wheel`])document.addEventListener(e,t=>{e===`touchmove`&&`touches`in t&&t.touches.length<2||t instanceof WheelEvent&&!t.ctrlKey||t.cancelable&&t.preventDefault()},{passive:!1,capture:!0});var ru=window.visualViewport,j,iu=0;function au(){if(!j||!iu)return;if(!j.classList.contains(`lesson`)||!j.isConnected){ou.disconnect(),j.style.removeProperty(`--lesson-fit`),j=void 0;return}let e=ru?.height??innerHeight,t=Math.min(1,e/iu);j.style.setProperty(`--lesson-fit`,String(t))}var ou=new ResizeObserver(([e])=>{e.target===j&&(iu=e.borderBoxSize?.[0]?.blockSize??j.offsetHeight,au())});function su(e,t=!1){ou.disconnect(),iu=0,j=e,window.scrollTo(0,0),e.className=t?`lesson match`:`lesson`,ou.observe(e,{box:`border-box`})}function cu(){let e=ru?.height??window.innerHeight,t=document.documentElement,n=e<=620||window.innerHeight-e>120;t.classList.toggle(`compact-answer`,n),t.classList.toggle(`short-answer`,e<400),au(),n&&t.style.setProperty(`--answer-top`,(ru?.offsetTop??0)+`px`)}ru?.addEventListener(`resize`,cu),ru?.addEventListener(`scroll`,cu),window.addEventListener(`resize`,cu),window.addEventListener(`pageshow`,cu),cu();function lu(e,t,n){let r=e.length-1-t,i=Math.max(1,n),a=e[t]/i,o=0;for(;o<Math.min(60,r)&&e[t]-e[t+o]<a;)o++;return Math.min(60,Math.max(o,r-60*(i-1)))}var uu=e=>T`<button data-a="hear${e}" class="sound" aria-label=${o(`Hear Dutch`)}>
-    ${A(`volume-2`)}
-  </button>`;function du(e){let t=f[e][0],n=g[e],r=S[t]||x[t];return T`${n?T`<p lang="nl">${n[0]}<br /><small lang=${i()}>${n[1]}</small></p>`:E}
-  ${r?T`<p class="note"><b>${S[t]?o(`False friend`):o(`English link`)}</b> · ${r}</p>`:E}`}function ed(e,t,n,r,a){let{i:s,intro:c,spell:l,retry:u}=t,[d,h]=f[s],v=e.mode===`Listening`,b=l&&!e.test&&y[s],x=b||e.mode===`Typing`||l,S=e.mode===`Flashcards`,C=c?o(`New word`):S?o(`Recall the meaning`):b?o(`Fill in the missing word`):x?m(`Type in `+p,`请用荷兰语拼写`):o(v?`What did you hear?`:`Choose the meaning`);return lo(t,T`<div class="row">
+  </section>`}{let e=e=>e instanceof HTMLElement&&(e.matches(`input, textarea`)||e.isContentEditable);for(let t of[`copy`,`selectstart`])document.addEventListener(t,t=>{e(t.target)||t.preventDefault()});document.addEventListener(`keydown`,t=>{(t.ctrlKey||t.metaKey)&&t.key.toLowerCase()===`a`&&!e(t.target)&&t.preventDefault()})}for(let e of[`gesturestart`,`gesturechange`,`touchmove`,`wheel`])document.addEventListener(e,t=>{e===`touchmove`&&`touches`in t&&t.touches.length<2||t instanceof WheelEvent&&!t.ctrlKey||t.cancelable&&t.preventDefault()},{passive:!1,capture:!0});var ru=window.visualViewport,M,iu=0;function au(){if(!M||!iu)return;if(!M.classList.contains(`lesson`)||!M.isConnected){ou.disconnect(),M.style.removeProperty(`--lesson-fit`),M=void 0;return}let e=ru?.height??innerHeight,t=Math.min(1,e/iu);M.style.setProperty(`--lesson-fit`,String(t))}var ou=new ResizeObserver(([e])=>{e.target===M&&(iu=e.borderBoxSize?.[0]?.blockSize??M.offsetHeight,au())});function su(e,t=!1){ou.disconnect(),iu=0,M=e,window.scrollTo(0,0),e.className=t?`lesson match`:`lesson`,ou.observe(e,{box:`border-box`})}function cu(){let e=ru?.height??window.innerHeight,t=document.documentElement,n=e<=620||window.innerHeight-e>120;t.classList.toggle(`compact-answer`,n),t.classList.toggle(`short-answer`,e<400),au(),n&&t.style.setProperty(`--answer-top`,(ru?.offsetTop??0)+`px`)}ru?.addEventListener(`resize`,cu),ru?.addEventListener(`scroll`,cu),window.addEventListener(`resize`,cu),window.addEventListener(`pageshow`,cu),cu();function lu(e,t,n){let r=e.length-1-t,i=Math.max(1,n),a=e[t]/i,o=0;for(;o<Math.min(60,r)&&e[t]-e[t+o]<a;)o++;return Math.min(60,Math.max(o,r-60*(i-1)))}var uu=e=>T`<button data-a="hear${e}" class="sound" aria-label=${o(`Hear Dutch`)}>
+    ${j(`volume-2`)}
+  </button>`;function du(e){let t=f[e][0],n=g[e],r=S[t]||x[t];return T`${n?T`<p lang="nl">${n[0]}<br /><small lang=${i()}>${n[1]}</small></p>`:D}
+  ${r?T`<p class="note"><b>${S[t]?o(`False friend`):o(`English link`)}</b> · ${r}</p>`:D}`}function ed(e,t,n,r,a){let{i:s,intro:c,spell:l,retry:u}=t,[d,h]=f[s],v=e.mode===`Listening`,b=l&&!e.test&&y[s],x=b||e.mode===`Typing`||l,S=e.mode===`Flashcards`,C=c?o(`New word`):S?o(`Recall the meaning`):b?o(`Fill in the missing word`):x?m(`Type in `+p,`请用荷兰语拼写`):o(v?`What did you hear?`:`Choose the meaning`);return lo(t,T`<div class="row">
         <button data-a="exit" aria-label=${o(`End session`)}>
-          ${A(`x`)}
+          ${j(`x`)}
         </button>
         <div class="meter">
           <div style="width:${100*e.done/e.total}%"></div>
@@ -522,13 +918,13 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
             >#${s+1} ·
             ${(c||b)&&_[s]||(u?m(`Retry`,`再试一次`):t.repeat?m(`Second round`,`第二轮`):o(e.mode))}</small
           >
-          ${c?T`<button class="draw-link" data-a="draw${s}" aria-label=${m(`Draw a memory cue`,`画一幅记忆图`)}>${A(`pencil`)}</button>`:E}
+          ${c?T`<button class="draw-link" data-a="draw${s}" aria-label=${m(`Draw a memory cue`,`画一幅记忆图`)}>${j(`pencil`)}</button>`:D}
           <button
             data-a="star${s}"
             class=${n?`marked`:``}
             aria-label=${o(n?`Unsave`:`Save word`)}
           >
-            ${A(`bookmark`)}
+            ${j(`bookmark`)}
           </button>
         </div>
         <h1
@@ -536,16 +932,16 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
           class=${b?`sentence`:``}
         >
           ${v?``:b?y[s]:x?h:d}
-          ${x?E:uu(s)}
+          ${x?D:uu(s)}
         </h1>
-        ${b?T`<p>${g[s][1]}</p>`:E}${c?T`<h3>${h}</h3>
-                ${O(de(s,a)||`<button class="small" data-a="draw${s}">${m(`Draw a memory cue`,`画一幅记忆图`)}</button>`)}
-                ${du(s)}`:E}
+        ${b?T`<p>${g[s][1]}</p>`:D}${c?T`<h3>${h}</h3>
+                ${k(et(s,a)||`<button class="small" data-a="draw${s}">${m(`Draw a memory cue`,`画一幅记忆图`)}</button>`)}
+                ${du(s)}`:D}
       </section>
-      ${!c&&!S&&!e.test?T`<button data-a="guess" class="guess" aria-pressed="false">${o(`I’m guessing`)}</button>`:E}
+      ${!c&&!S&&!e.test?T`<button data-a="guess" class="guess" aria-pressed="false">${o(`I’m guessing`)}</button>`:D}
       <div id="actions">
         ${c?T`<button data-a="next" class="primary">
-                ${o(`Continue`)} ${A(`arrow-right`)}
+                ${o(`Continue`)} ${j(`arrow-right`)}
               </button>`:S?T`<button data-a="flip" class="primary">
                   ${o(`Show meaning`)}
                 </button>`:x?T`<form novalidate>
@@ -563,7 +959,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
                   </form>`:T`<div class="opts">
                     ${r().map(e=>T`<button data-a="answer${e}" class="box">${f[e][1]}</button>`)}
                   </div>`}
-        ${e.test||x?T`<button data-a="miss" class="small unsure">${o(`I don’t know`)}</button>`:E}
+        ${e.test||x?T`<button data-a="miss" class="small unsure">${o(`I don’t know`)}</button>`:D}
       </div>
       <div id="feedback"></div>`)}var td=[10/1440,1,3,7,14,30,60,120],nd=[36,24,12,6,3,2],rd=[`Relaxed`,`Easy`,`Steady`,`Focused`,`Intensive`,`Sprint`],id=e=>d?e>=12?e/12+` 年`:e+` 个月`:e>=12?e/12+` year`+(e===12?``:`s`):e+` months`,ad=e=>e.toLocaleDateString(i(),{day:`numeric`,month:`short`,year:`numeric`}),od=e=>Date.UTC(e.getFullYear(),e.getMonth(),e.getDate())/864e5;function sd(e,t=new Date){let n=new Date(t.getFullYear(),t.getMonth()+e+1,0,12);return n.setDate(Math.min(t.getDate(),n.getDate())),n}var cd=td.slice(1,5).reduce((e,t)=>e+t,0);function ld(e,t,n,r=e.plan?.months??6,i=new Date,a){let o=sd(r,e.plan?.months===r?new Date(e.plan.start):i),s=od(o)-od(i),c=new Set(e.known),l=new Set(e.days[n]),u=0,d=0,f=0,p=0,m=0,h=0,g=0,_=[];for(let r=0;r<t;r++){let t=e.words[r];t&&(p++,t.first===n?f++:l.has(r)&&g++),c.has(r)||(t&&(h+=Math.min(5,t.level)),t?.level>=5&&m++,t?.level>=5||d++,t?t.first!==n&&t.due<=i.getTime()&&!l.has(r)&&_.push(r):u++)}let v=new Set([...l].filter(t=>e.words[t]?.first===n)),y=[];for(let r of a?.order??Array.from({length:t},(e,t)=>t))e.words[r]?.first===n?v.add(r):!e.words[r]&&!c.has(r)&&y.push(r);let b=function(e){let t=[...e,0];for(let n=e.length-1;n>=0;n--)t[n]+=t[n+1];return t}([...v,...y].map(e=>a?.weights[e]??20)),x=s-cd+1,S=lu(b,0,x),C=Math.min(u,Math.max(0,S-f)),ee=C+_.length,te=(m+d)*5;return{steps:h,stepGoal:te,learning:d-u,months:r,end:o,days:s,remaining:d,unseen:u,reviews:_,quota:S,effortLeft:b,weights:a?.weights,upcoming:y,fresh:C,behind:u+f>60*Math.max(1,x)||s<cd&&u>0||s<0&&d>0,studied:p,mastered:m,learned:f,reviewed:g,pending:ee,extra:Math.max(0,f-S),completed:Math.min(f,S),total:S+g+_.length}}function ud(e,t,n=new Date){let r=od(n),i=e=>new Date(n.getFullYear(),n.getMonth(),n.getDate()+e,12),a=e.plan?.months===t.months?new Date(e.plan.start):n,o=Math.max(0,r-od(a)),s=new Set(e.known),c=new Map;function l(e,t){t&&c.set(e,(c.get(e)||0)+t)}let u=new Set;for(let[t,n]of Object.entries(e.days)){if(!n.length)continue;let[e,i,a]=t.split(`-`).map(Number),o=r-Date.UTC(e,i-1,a)/864e5;o>0&&u.add(o)}let d=Math.min(14,Math.max(0,...u)),f=new Set,p=0,m=0;for(let e=1;e<=d;e++){let t=i(-e);f.add([t.getFullYear(),t.getMonth()+1,t.getDate()].join(`-`)),u.has(e)&&m++;for(let t=0;t<d&&!u.has((e-1-t+d)%d+1);t++)p++}let h=0,g=0;for(let[n,r]of Object.entries(e.words))r.first&&f.has(r.first)&&(h+=t.weights?.[+n]??20,g++);let _=d>=3&&m>0&&(!t.unseen||h>0),v=_?p/d:0;for(let[t,n]of Object.entries(e.words)){if(s.has(+t)||n.level>=5)continue;let e=new Date(n.due);l((Number.isFinite(+e)?Math.max(0,od(e)-r):0)+Math.round(v*(5-n.level))+td.slice((n.level??0)+1,5).reduce((e,t)=>e+t,0),1)}let y=t.unseen,b=0;if(_&&y){let e=Math.max(0,h-d*(t.effortLeft[0]-t.effortLeft[t.learned])),n=t.effortLeft[t.learned];for(let r=1;r<=y;r++){let i=n-t.effortLeft[t.learned+r],a=Math.max(0,Math.ceil((i*d-e)/h));l(a+cd+Math.round(4*v),1),b=a+1}}else for(;y>0;){let e=b===0?t.fresh:lu(t.effortLeft,t.learned+t.unseen-y,t.days-cd+1-b);l(b+cd,e),y-=e,b++}let x=t.mastered+t.remaining,S=[1,10,25,50,100,250,500,1e3,1500].find(e=>e>t.mastered&&e<x),C,ee=0,te=t.mastered;for(let[e,t]of[...c].sort((e,t)=>e[0]-t[0]))te+=t,S!==void 0&&!C&&te>=S&&(C=i(e)),ee=e;return{active:x,days:ee,estimated:t.remaining?i(ee):null,nextMark:S,nextDate:C,lastNew:t.unseen?i(b-1):null,dayNumber:o+1,started:!!e.plan,history:_&&!!t.remaining,span:d,daily:d?g/d:0,sessions:m,difference:ee-t.days,delay:t.remaining?Math.max(0,ee-t.days):0}}var dd=[10,25,50,75,100,...Array.from({length:19},(e,t)=>(t+2)*100)];function ef(e){let t=dd.filter(t=>t<=e),n=t.at(-1)??0,r=dd[t.length];return{count:e,last:n,next:r,percent:r?100*e/r:100}}function tf(e){let t=Object.values(e.words),n=t.map(e=>e.right-(e.guessedRight||0));return{...ef(n.filter(e=>e>0).length),studied:ef(t.length),recalls:n.reduce((e,t)=>e+t,0)}}var nf=e=>e.toLocaleDateString(i(),{weekday:`long`,year:`numeric`,month:`short`,day:`numeric`});function rf(e){if(!e.stepGoal)return{markup:``,label:o(`All words set aside`)};let t=100*e.steps/e.stepGoal,n=e.steps?100*(5*e.mastered)/e.steps:0,r=Number(t.toFixed(2))+`%`,i=e.mastered.toLocaleString(`en-US`)+` / `+(e.stepGoal/5).toLocaleString(`en-US`)+m(` mastered`,` 已掌握`),a=e.learning.toLocaleString(`en-US`)+m(` in progress`,` 学习中`),s=m(`Mastery progress`,`掌握进度`)+` `+r+` · `+i+` · `+a;return{markup:`<span class="step-meter">
     <span class="mastery-line" aria-hidden="true"><span class="${e.steps?`earned`:``}" style="width:${t}%;--gold:${n}%"></span></span>
@@ -576,18 +972,18 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
     <span class="forecast-copy">
       <span class="forecast-head"
         ><span>${s}</span
-        >${n.estimated?T`<span class="countdown">${A(`clock`)}${i}</span>`:E}</span
+        >${n.estimated?T`<span class="countdown">${j(`clock`)}${i}</span>`:D}</span
       >
       <strong>${r}</strong>
-      ${O(a.markup)} </span
-    >${A(`chevron-right`)}
-  </button>`}var of=[li`<g transform="rotate(-17 23 25)"><rect x="7" y="6" width="31" height="37" rx="7" fill="#42baa6"/><path d="M14 15h13m-13 6h7"/></g>
-  <g transform="rotate(12 36 33)"><rect x="21" y="15" width="31" height="36" rx="7" fill="#fffdf3"/><path d="M29 33l5 5 10-12" stroke="#068375" stroke-width="4"/></g>`,li`<g transform="rotate(13 31 30)"><rect x="12" y="8" width="36" height="43" rx="6" fill="#efa647"/></g><g transform="rotate(-10 27 27)"><rect x="8" y="6" width="36" height="43" rx="6" fill="#fffdf3"/><path d="M25 14Q27 24 36 25Q27 27 25 36Q23 27 14 25Q23 24 25 14Z" fill="#ffbf3e"/><path d="M19 42h14"/></g>`,li`<path d="M6 33v-6a22 22 0 0 1 44 0v6h-6v-6a16 16 0 0 0-32 0v6Z" fill="#aba1ff"/><rect x="4" y="27" width="14" height="22" rx="6" fill="#9482e8"/><rect x="38" y="27" width="14" height="22" rx="6" fill="#9482e8"/><path d="M10 33v9m34-9v9" stroke="#fff"/><path d="M23 35v4m5-9v14m5-10v6"/>`,li`<path d="M7 47h38" stroke-dasharray="4 5"/><g transform="rotate(39 30 25)"><path d="M21 7q0-4 4-4h10q4 0 4 4v31l-9 13-9-13Z" fill="#ff8464"/><path d="M21 13h18v6H21ZM21 38h18l-9 13Z" fill="#fff5da"/><path d="M27 47h6l-3 4Z" fill="currentColor"/><path d="M27 23v10" stroke="white"/></g>`],sf=e=>li`<svg class="practice-art" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${of[e]}</svg>`,cf=[[`Learn`,`house`],[`Word bank`,`book-open`],[`Progress`,`chart-no-axes-column`]];function lf(e,t){return T`<div class="wrap">
+      ${k(a.markup)} </span
+    >${j(`chevron-right`)}
+  </button>`}var of=[ui`<g transform="rotate(-17 23 25)"><rect x="7" y="6" width="31" height="37" rx="7" fill="#42baa6"/><path d="M14 15h13m-13 6h7"/></g>
+  <g transform="rotate(12 36 33)"><rect x="21" y="15" width="31" height="36" rx="7" fill="#fffdf3"/><path d="M29 33l5 5 10-12" stroke="#068375" stroke-width="4"/></g>`,ui`<g transform="rotate(13 31 30)"><rect x="12" y="8" width="36" height="43" rx="6" fill="#efa647"/></g><g transform="rotate(-10 27 27)"><rect x="8" y="6" width="36" height="43" rx="6" fill="#fffdf3"/><path d="M25 14Q27 24 36 25Q27 27 25 36Q23 27 14 25Q23 24 25 14Z" fill="#ffbf3e"/><path d="M19 42h14"/></g>`,ui`<path d="M6 33v-6a22 22 0 0 1 44 0v6h-6v-6a16 16 0 0 0-32 0v6Z" fill="#aba1ff"/><rect x="4" y="27" width="14" height="22" rx="6" fill="#9482e8"/><rect x="38" y="27" width="14" height="22" rx="6" fill="#9482e8"/><path d="M10 33v9m34-9v9" stroke="#fff"/><path d="M23 35v4m5-9v14m5-10v6"/>`,ui`<path d="M7 47h38" stroke-dasharray="4 5"/><g transform="rotate(39 30 25)"><path d="M21 7q0-4 4-4h10q4 0 4 4v31l-9 13-9-13Z" fill="#ff8464"/><path d="M21 13h18v6H21ZM21 38h18l-9 13Z" fill="#fff5da"/><path d="M27 47h6l-3 4Z" fill="currentColor"/><path d="M27 23v10" stroke="white"/></g>`],sf=e=>ui`<svg class="practice-art" viewBox="0 0 56 56" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${of[e]}</svg>`,cf=[[`Learn`,`house`],[`Word bank`,`book-open`],[`Progress`,`chart-no-axes-column`]];function lf(e,t){return T`<div class="wrap">
     <button data-a="p0" class="logo">
       <img src="./logo.svg" alt="" />Woord
     </button>
     <nav>
-      ${cf.map(([t,n],r)=>T`<button data-a="p${r}" class=${e===r?`active`:``} aria-current=${e===r?`page`:E}>${A(n)}${o(t)}</button>`)}
+      ${cf.map(([t,n],r)=>T`<button data-a="p${r}" class=${e===r?`active`:``} aria-current=${e===r?`page`:D}>${j(n)}${o(t)}</button>`)}
     </nav>
     <aside>
       <button
@@ -597,25 +993,25 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
       >
         ${t?d?t+` 天`:t+(t===1?` day`:` days`):o(`Study record`)}</button
       ><button data-a="settings" aria-label=${o(`Settings`)}>
-        ${A(`settings`)}
+        ${j(`settings`)}
       </button>
     </aside>
   </div>`}var uf=[[`Match`,`Pair four words`],[`Flashcards`,`Recall meanings`],[`Listening`,`Train your ear`],[`Typing`,`Spell in Dutch`]],df=[`All`,`Saved`,`Due`,`Learning`,`Mastered`,`New`,`Set aside`,`In context`,`English links`,`False friends`,`Verb forms`,`Guessed correctly`,`30-day checks`],ep,tp;function np(e,t,n,r){let i=new Set(e.known),a=new Set(e.stars);return T`<div class="row">
       <b>${t.length} ${m(`words`,`个词`)}</b
-      >${t.some(e=>!i.has(e))?T`<button data-a="custom" class="small">${o(`Practice set`)} ${A(`arrow-right`)}</button>`:E}
+      >${t.some(e=>!i.has(e))?T`<button data-a="custom" class="small">${o(`Practice set`)} ${j(`arrow-right`)}</button>`:D}
     </div>
     ${t.slice(0,n).map(t=>{let[n,s]=f[t],c=e.words[t]?.check30,l=a.has(t);return T`<div class="entry">
         <small>${t+1}</small
         ><button data-a="hear${t}" class="sound" aria-label=${o(`Hear Dutch`)}>
-          ${A(`volume-2`)}
+          ${j(`volume-2`)}
         </button>
         <button class="grow detail" data-a="detail${t}">
           <strong>${n}</strong
-          ><br />${s}${c&&df[r]===`30-day checks`?T`<br /><span>${o(c.passed?`Passed`:`Missed`)} · ${new Date(c.at).toLocaleDateString()}</span>`:E}
+          ><br />${s}${c&&df[r]===`30-day checks`?T`<br /><span>${o(c.passed?`Passed`:`Missed`)} · ${new Date(c.at).toLocaleDateString()}</span>`:D}
         </button>
-        ${i.has(t)?T`<button data-a="undo${t}" class="small">${o(`Restore`)}</button>`:T`<button data-a="star${t}" class=${l?`marked`:``} aria-label=${o(l?`Unsave`:`Save word`)}>${A(`bookmark`)}</button>`}
+        ${i.has(t)?T`<button data-a="undo${t}" class="small">${o(`Restore`)}</button>`:T`<button data-a="star${t}" class=${l?`marked`:``} aria-label=${o(l?`Unsave`:`Save word`)}>${j(`bookmark`)}</button>`}
       </div>`})}
-    ${t.length>n?T`<button data-a="more" class="secondary">${o(`Show more`)}</button>`:t.length?E:T`<p>${o(`No words here yet.`)}</p>`}`}var rp=864e5;function ip(e,t,n){return[1,Math.min(3,Math.log1p(Math.max(0,n-e.last)/rp)/2),e.level/7,(e.count-e.right+(e.guessedRight??0))/(e.count+1),Math.min(1,t.length/12),+(e.level===0)]}function ap(e,t){let n=t.reduce((t,n,r)=>t+e.weights[r]*n,0);return 1/(1+Math.exp(-n))}function op(e){let t={reading:[],listening:[]};for(let{selection:n}of Object.values(e.words))n&&t[n.mode].push(n.ms);function n(e){if(e.length<5)return;e.sort((e,t)=>e-t);let t=Math.floor(e.length/2);return e.length%2?e[t]:(e[t-1]+e[t])/2}return{reading:n(t.reading),listening:n(t.listening)}}function sp(e,t,n,r=Date.now()){let i=e.model;if(n.length<2)return[...n];let a=op(e),o=new Map(n.map(n=>{let o=e.words[n],s=o.selection&&a[o.selection.mode],c=o.selection&&s?Math.min(1,Math.max(0,o.selection.ms/s-1)):0;return[n,function(e,t,n,r){return!t.last||!e||e.n<20?0:1-ap(e,ip(t,n,r))}(i,o,t[n][0],r)+((r-o.due)/rp+c)/7]}));return[...n].sort((e,t)=>o.get(t)-o.get(e))}var cp=()=>({words:{},stars:[],days:{}});function lp(e,t){var n;let r=e=>Number.isInteger(e)&&e>=0&&e<t,i=e=>Number.isSafeInteger(e)&&e>=0;if(e.drawings!==void 0&&(!e.drawings||typeof e.drawings!=`object`||Array.isArray(e.drawings)||!Object.entries(e.drawings).every(([e,t])=>r(+e)&&String(+e)===e&&typeof t==`string`&&t.length<=2048&&/^(?:M[0-9]{1,3},[0-9]{1,3}l0,0(?:L[0-9]{1,3},[0-9]{1,3})*)+$/.test(t)))||e.activity!==void 0&&(!e.activity||typeof e.activity!=`object`||Array.isArray(e.activity)||!Object.entries(e.activity).every(([e,t])=>r(+e)&&String(+e)===e&&t&&typeof t==`object`&&!Array.isArray(t)&&[t.intro,t.flip,t.lookup,t.replay].every(e=>e===void 0||i(e))&&[t.retry,t.repeat,t.match,t.placement].every(e=>e===void 0||e&&i(e.attempts)&&i(e.correct)&&i(e.guesses)&&e.correct+e.guesses<=e.attempts)))||[e.days,e.words].some(e=>!e||typeof e!=`object`||Array.isArray(e))||e.model!==void 0&&(n=e.model,!(Number.isSafeInteger(n?.n)&&n.n>=0&&Array.isArray(n.weights)&&n.weights.length===6&&n.weights.every(e=>Number.isFinite(e)&&Math.abs(e)<=5)))||e.known!==void 0&&(!Array.isArray(e.known)||!e.known.every(r))||e.plan!==void 0&&(!nd.includes(e.plan.months)||!Number.isFinite(e.plan.start)||!Number.isFinite(new Date(e.plan.start).getTime()))||e.deviceVoice!==void 0&&typeof e.deviceVoice!=`boolean`||!e.stars.every(r)||!Object.entries(e.words).every(([e,t])=>r(+e)&&String(+e)===e&&Number.isFinite(t.due)&&[t.context,t.listening,t.typing].every(e=>e===void 0||typeof e==`boolean`)&&(t.unsure===void 0||typeof t.unsure==`boolean`)&&(t.guessedRight===void 0||Number.isInteger(t.guessedRight)&&t.guessedRight>=0&&t.guessedRight<=t.right)&&(t.guessedWrong===void 0||Number.isInteger(t.guessedWrong)&&t.guessedWrong>=0&&t.guessedWrong<=t.count-t.right)&&(t.selection===void 0||(t.selection?.mode===`reading`||t.selection?.mode===`listening`)&&Number.isInteger(t.selection.ms)&&t.selection.ms>=200&&t.selection.ms<=3e4)&&(t.check30===void 0||Number.isFinite(t.check30?.at)&&typeof t.check30.passed==`boolean`)&&(t.reached===void 0||typeof t.reached==`boolean`)&&(t.last===void 0||Number.isFinite(t.last))&&t.count>=0&&t.right>=0&&t.right<=t.count&&Number.isInteger(t.level)&&t.level>=0&&t.level<=7&&Number.isInteger(t.count)&&Number.isInteger(t.right))||!Object.entries(e.days).every(([e,t])=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(e)&&t.every(r)))throw Error();let{plan:a,words:o,stars:s,days:c,known:l,model:u,deviceVoice:d}=e;return{plan:a,words:o,stars:s,days:c,known:l,model:u,deviceVoice:d,activity:e.activity,drawings:e.drawings}}function up(e,t,n){return JSON.stringify({app:`Woord`,version:2,savedAt:new Date().toISOString(),courses:{nl:lp(e,t)},wordIndex:n?Object.fromEntries([...new Set([...Object.keys(e.words).map(Number),...Object.keys(e.activity??{}).map(Number),...Object.keys(e.drawings??{}).map(Number),...e.stars,...e.known||[]])].map(e=>[e,n[e][0]])):void 0,source:n?`Dutch word forms adapted from Hermit Dave, FrequencyWords, OpenSubtitles 2018, https://github.com/hermitdave/FrequencyWords (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)`:void 0},null,2)}function dp(e,t){let n=JSON.parse(e);if(n.app!==`Woord`||n.version!==2||!n.courses?.nl||!Number.isFinite(Date.parse(n.savedAt)))throw Error();return lp(n.courses.nl,t)}function em(e,t){return(e.activity??={})[t]??={}}function tm(e,t,n,r){let i=em(e,t),a=i[n]??{attempts:0,correct:0,guesses:0};return e=>{i[n]={attempts:a.attempts+1,correct:a.correct+Number(r&&!e),guesses:a.guesses+Number(e)}}}function nm(e,t){let n=t===void 0?Object.values(e.words):[e.words[t]],r=t===void 0?Object.values(e.activity??{}):[e.activity?.[t]],i=0,a=0,o=0,s=0,c=0;for(let e of n)e&&(i+=e.count,a+=e.right-(e.guessedRight??0),o+=(e.guessedRight??0)+(e.guessedWrong??0));for(let e of r)if(e){for(let t of[e.retry,e.repeat,e.match,e.placement])t&&(i+=t.attempts,a+=t.correct,o+=t.guesses);s+=(e.intro??0)+(e.flip??0)+(e.lookup??0),c+=e.replay??0}return{attempts:i,correct:a,guesses:o,exposures:s,replays:c}}var rm=864e5;function im(e,t,n,{ok:r,guessed:i,typed:a},o){let s=!t.due||t.due<=o,c=r&&!i,l=s&&a&&t.level>=5&&Number.isFinite(t.last)&&o-t.last>=30*rm;return l&&(t.check30={at:o,passed:c}),t.level>=5&&(t.reached=!0),function(e,t,n,r,i){if(t.last&&i-t.last>=6e5){let a=e.model??={n:0,weights:[Math.log(3),0,0,0,0,0]},o=ip(t,n,i),s=Number(r)-ap(a,o),c=.15/Math.sqrt(1+a.n/200);a.weights=a.weights.map((e,t)=>Math.max(-5,Math.min(5,e*.9995+c*s*o[t])));for(let e of[1,3,5])a.weights[e]=Math.min(0,a.weights[e]);a.n++}t.last=i}(e,t,n,c,o),t.count++,r&&t.right++,r&&i&&(t.guessedRight=(t.guessedRight||0)+1),!r&&i&&(t.guessedWrong=(t.guessedWrong||0)+1),t.unsure=r&&i,r?c&&s&&(t.level=Math.min(7,t.level+1)):t.level=0,t.level>=5&&(t.reached=!0),t.unsure?t.due=Math.min(t.due>o?t.due:1/0,o+rm):(!r||s)&&(t.due=o+td[t.level]*rm),l}var am=[1,10,25,50,100,250,500,1e3,1500,2e3],om=[[70,48,0,`#ff5949`],[41,58,-18,`#ffac24`],[99,57,18,`#ed6698`],[23,78,-32,`#f56542`],[116,77,32,`#ffb929`],[54,79,-10,`#b487ef`],[85,78,10,`#ff7758`],[36,29,-17,`#e888c6`],[103,28,18,`#ff7953`],[70,16,0,`#ffc33d`]];function sm(e,t){let n=am.find(t=>t>e),r=e=>e.toLocaleString(`en-US`);return`<button class="garden" data-a="garden">
+    ${t.length>n?T`<button data-a="more" class="secondary">${o(`Show more`)}</button>`:t.length?D:T`<p>${o(`No words here yet.`)}</p>`}`}var rp=864e5;function ip(e,t,n){return[1,Math.min(3,Math.log1p(Math.max(0,n-e.last)/rp)/2),e.level/7,(e.count-e.right+(e.guessedRight??0))/(e.count+1),Math.min(1,t.length/12),+(e.level===0)]}function ap(e,t){let n=t.reduce((t,n,r)=>t+e.weights[r]*n,0);return 1/(1+Math.exp(-n))}function op(e){let t={reading:[],listening:[]};for(let{selection:n}of Object.values(e.words))n&&t[n.mode].push(n.ms);function n(e){if(e.length<5)return;e.sort((e,t)=>e-t);let t=Math.floor(e.length/2);return e.length%2?e[t]:(e[t-1]+e[t])/2}return{reading:n(t.reading),listening:n(t.listening)}}function sp(e,t,n,r=Date.now()){let i=e.model;if(n.length<2)return[...n];let a=op(e),o=new Map(n.map(n=>{let o=e.words[n],s=o.selection&&a[o.selection.mode],c=o.selection&&s?Math.min(1,Math.max(0,o.selection.ms/s-1)):0;return[n,function(e,t,n,r){return!t.last||!e||e.n<20?0:1-ap(e,ip(t,n,r))}(i,o,t[n][0],r)+((r-o.due)/rp+c)/7]}));return[...n].sort((e,t)=>o.get(t)-o.get(e))}var cp=()=>({words:{},stars:[],days:{}});function lp(e,t){var n;let r=e=>Number.isInteger(e)&&e>=0&&e<t,i=e=>Number.isSafeInteger(e)&&e>=0;if(e.drawings!==void 0&&(!e.drawings||typeof e.drawings!=`object`||Array.isArray(e.drawings)||!Object.entries(e.drawings).every(([e,t])=>r(+e)&&String(+e)===e&&typeof t==`string`&&t.length<=2048&&/^(?:M[0-9]{1,3},[0-9]{1,3}l0,0(?:L[0-9]{1,3},[0-9]{1,3})*)+$/.test(t)))||e.activity!==void 0&&(!e.activity||typeof e.activity!=`object`||Array.isArray(e.activity)||!Object.entries(e.activity).every(([e,t])=>r(+e)&&String(+e)===e&&t&&typeof t==`object`&&!Array.isArray(t)&&[t.intro,t.flip,t.lookup,t.replay].every(e=>e===void 0||i(e))&&[t.retry,t.repeat,t.match,t.placement].every(e=>e===void 0||e&&i(e.attempts)&&i(e.correct)&&i(e.guesses)&&e.correct+e.guesses<=e.attempts)))||[e.days,e.words].some(e=>!e||typeof e!=`object`||Array.isArray(e))||e.model!==void 0&&(n=e.model,!(Number.isSafeInteger(n?.n)&&n.n>=0&&Array.isArray(n.weights)&&n.weights.length===6&&n.weights.every(e=>Number.isFinite(e)&&Math.abs(e)<=5)))||e.known!==void 0&&(!Array.isArray(e.known)||!e.known.every(r))||e.plan!==void 0&&(!nd.includes(e.plan.months)||!Number.isFinite(e.plan.start)||!Number.isFinite(new Date(e.plan.start).getTime()))||e.deviceVoice!==void 0&&typeof e.deviceVoice!=`boolean`||!e.stars.every(r)||!Object.entries(e.words).every(([e,t])=>r(+e)&&String(+e)===e&&Number.isFinite(t.due)&&[t.context,t.listening,t.typing].every(e=>e===void 0||typeof e==`boolean`)&&(t.unsure===void 0||typeof t.unsure==`boolean`)&&(t.guessedRight===void 0||Number.isInteger(t.guessedRight)&&t.guessedRight>=0&&t.guessedRight<=t.right)&&(t.guessedWrong===void 0||Number.isInteger(t.guessedWrong)&&t.guessedWrong>=0&&t.guessedWrong<=t.count-t.right)&&(t.selection===void 0||(t.selection?.mode===`reading`||t.selection?.mode===`listening`)&&Number.isInteger(t.selection.ms)&&t.selection.ms>=200&&t.selection.ms<=3e4)&&(t.check30===void 0||Number.isFinite(t.check30?.at)&&typeof t.check30.passed==`boolean`)&&(t.reached===void 0||typeof t.reached==`boolean`)&&(t.last===void 0||Number.isFinite(t.last))&&t.count>=0&&t.right>=0&&t.right<=t.count&&Number.isInteger(t.level)&&t.level>=0&&t.level<=7&&Number.isInteger(t.count)&&Number.isInteger(t.right))||!Object.entries(e.days).every(([e,t])=>/^\d{4}-\d{1,2}-\d{1,2}$/.test(e)&&t.every(r)))throw Error();let{plan:a,words:o,stars:s,days:c,known:l,model:u,deviceVoice:d}=e;return{plan:a,words:o,stars:s,days:c,known:l,model:u,deviceVoice:d,activity:e.activity,drawings:e.drawings}}function up(e,t,n){return JSON.stringify({app:`Woord`,version:2,savedAt:new Date().toISOString(),courses:{nl:lp(e,t)},wordIndex:n?Object.fromEntries([...new Set([...Object.keys(e.words).map(Number),...Object.keys(e.activity??{}).map(Number),...Object.keys(e.drawings??{}).map(Number),...e.stars,...e.known||[]])].map(e=>[e,n[e][0]])):void 0,source:n?`Dutch word forms adapted from Hermit Dave, FrequencyWords, OpenSubtitles 2018, https://github.com/hermitdave/FrequencyWords (CC BY-SA 4.0, https://creativecommons.org/licenses/by-sa/4.0/)`:void 0},null,2)}function dp(e,t){let n=JSON.parse(e);if(n.app!==`Woord`||n.version!==2||!n.courses?.nl||!Number.isFinite(Date.parse(n.savedAt)))throw Error();return lp(n.courses.nl,t)}function em(e,t){return(e.activity??={})[t]??={}}function tm(e,t,n,r){let i=em(e,t),a=i[n]??{attempts:0,correct:0,guesses:0};return e=>{i[n]={attempts:a.attempts+1,correct:a.correct+Number(r&&!e),guesses:a.guesses+Number(e)}}}function nm(e,t){let n=t===void 0?Object.values(e.words):[e.words[t]],r=t===void 0?Object.values(e.activity??{}):[e.activity?.[t]],i=0,a=0,o=0,s=0,c=0;for(let e of n)e&&(i+=e.count,a+=e.right-(e.guessedRight??0),o+=(e.guessedRight??0)+(e.guessedWrong??0));for(let e of r)if(e){for(let t of[e.retry,e.repeat,e.match,e.placement])t&&(i+=t.attempts,a+=t.correct,o+=t.guesses);s+=(e.intro??0)+(e.flip??0)+(e.lookup??0),c+=e.replay??0}return{attempts:i,correct:a,guesses:o,exposures:s,replays:c}}var rm=864e5;function im(e,t,n,{ok:r,guessed:i,typed:a},o){let s=!t.due||t.due<=o,c=r&&!i,l=s&&a&&t.level>=5&&Number.isFinite(t.last)&&o-t.last>=30*rm;return l&&(t.check30={at:o,passed:c}),t.level>=5&&(t.reached=!0),function(e,t,n,r,i){if(t.last&&i-t.last>=6e5){let a=e.model??={n:0,weights:[Math.log(3),0,0,0,0,0]},o=ip(t,n,i),s=Number(r)-ap(a,o),c=.15/Math.sqrt(1+a.n/200);a.weights=a.weights.map((e,t)=>Math.max(-5,Math.min(5,e*.9995+c*s*o[t])));for(let e of[1,3,5])a.weights[e]=Math.min(0,a.weights[e]);a.n++}t.last=i}(e,t,n,c,o),t.count++,r&&t.right++,r&&i&&(t.guessedRight=(t.guessedRight||0)+1),!r&&i&&(t.guessedWrong=(t.guessedWrong||0)+1),t.unsure=r&&i,r?c&&s&&(t.level=Math.min(7,t.level+1)):t.level=0,t.level>=5&&(t.reached=!0),t.unsure?t.due=Math.min(t.due>o?t.due:1/0,o+rm):(!r||s)&&(t.due=o+td[t.level]*rm),l}var am=[1,10,25,50,100,250,500,1e3,1500,2e3],om=[[70,48,0,`#ff5949`],[41,58,-18,`#ffac24`],[99,57,18,`#ed6698`],[23,78,-32,`#f56542`],[116,77,32,`#ffb929`],[54,79,-10,`#b487ef`],[85,78,10,`#ff7758`],[36,29,-17,`#e888c6`],[103,28,18,`#ff7953`],[70,16,0,`#ffc33d`]];function sm(e,t){let n=am.find(t=>t>e),r=e=>e.toLocaleString(`en-US`);return`<button class="garden" data-a="garden">
  ${function(e){let t=om.map(([t,n,r,i],a)=>e<am[a]?``:`<g transform="translate(${t} ${n}) rotate(${r})">
  <path d="M0 0V${102-n}" stroke="#148168" stroke-width="4"/>
  <path d="M0 23Q-18 17 -16 3Q-3 7 0 23M0 31Q15 28 17 10Q2 14 0 31" fill="#31aa70"/>
@@ -635,25 +1031,25 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
  <b>${r(e)} / 2,000 ${d?`已学`:`studied`}</b>
  <span class="growth"><span style="width:${e/20}%"></span></span>
  <span>${r(t)} ${d?`已掌握`:`mastered`}</span>
- <small>${d?n?`学到 `+r(n)+` 词再开一朵`:`全部 2,000 词已学完`:n?`Next tulip at `+r(n):`All 2,000 words studied!`} ›</small></span></button>`}var cm=[[`Bring words back from memory`,`Karpicke & Roediger · 2008`,`After one week, students who kept retrieving Swahili vocabulary recalled about 80% of the translations. Groups that stopped testing each pair after its first correct answer recalled 33–36%.`,`You meet <i>boek</i> and learn that it means book. Later, Woord gives you the English cue and asks you to type the Dutch word. Each return is another chance to pull it from memory.`,`The Critical Importance of Retrieval for Learning`,`Science`,`10.1126/science.1152408`],[`Make short sessions add up`,`Kim & Webb · 2022`,`A meta-analysis of 48 experiments with 3,411 participants found a medium-to-large benefit of spacing in second-language learning. Longer gaps helped on delayed tests. Equal and expanding schedules performed similarly overall.`,`Open a daily lesson and the words due for review come first. As you get them right, Woord gives you longer breaks between encounters, making room for new Dutch each day.`,`The Effects of Spaced Practice on Second Language Learning: A Meta-Analysis`,`Language Learning`,`10.1111/lang.12479`],[`Turn a lucky guess into learning`,`Butler, Karpicke & Roediger · 2008`,`In two general-knowledge experiments, feedback roughly doubled later recall of answers that were initially correct with low confidence, compared with withholding feedback.`,`Tap “I’m guessing” before answering or “I guessed” after seeing the result. Woord shows the meaning, adds an example when available and brings a correct guess back within a day. You can check whether it stuck.`,`Correcting a Metacognitive Error: Feedback Increases Retention of Low-Confidence Correct Responses`,`Journal of Experimental Psychology: Learning, Memory, and Cognition`,`10.1037/0278-7393.34.4.918`],[`See what you remember a month later`,`Rawson & Dunlosky · 2011`,`In three experiments with 533 students, returning to relearn concepts across sessions improved retention measured one to four months later. Additional repetitions in the initial session mattered less as relearning increased.`,`Your 30-day recall score tracks how often you can type a mastered word after a gap of at least a month between recorded attempts. Open Progress to see the words you got right and the ones to revisit.`,`Optimizing Schedules of Retrieval Practice for Durable and Efficient Learning: How Much Is Enough?`,`Journal of Experimental Psychology: General`,`10.1037/a0023956`],[`Complete a sentence`,`Hulstijn & Laufer · 2001`,`In two experiments with learners of English, vocabulary retention was highest after writing a composition, followed by reading with gap-fills, then reading alone. The tasks took different amounts of time.`,`In context asks you to retrieve a word that fits a Dutch sentence. Type it, then read the complete sentence and check the meaning.`,`Some Empirical Evidence for the Involvement Load Hypothesis in Vocabulary Acquisition`,`Language Learning`,`10.1111/0023-8333.00164`],[`Go from reading to writing`,`Webb · 2005`,`Japanese learners of English benefited more from reading when time was held equal. Writing sentences took longer and was more effective when learners had the time to finish.`,`Recognize <i>station</i> in a quick choice, then supply it yourself in <i>Ik ga naar het ___.</i> Woord mixes short recognition questions with typed answers.`,`Receptive and Productive Vocabulary Learning: The Effects of Reading and Writing on Word Knowledge`,`Studies in Second Language Acquisition`,`10.1017/S0272263105050023`],[`Use the Dutch you almost know`,`De Groot & Keijzer · 2000`,`Learners studied invented foreign words paired with familiar words. Cognate-like pairs and concrete meanings were easier to learn and less likely to be forgotten a week later.`,`Link <i>nacht</i> with <i>night</i> and <i>licht</i> with <i>light</i>. Woord also flags misleading lookalikes. A <i>kind</i> in Dutch is a child.`,`What Is Hard to Learn Is Easy to Forget: The Roles of Word Concreteness, Cognate Status, and Word Frequency in Foreign-Language Vocabulary Learning and Forgetting`,`Language Learning`,`10.1111/0023-8333.00110`],[`Start with everyday Dutch`,`Keuleers, Brysbaert & New · 2010`,`In a Dutch word recognition study covering 14,000 words, subtitle frequencies predicted performance better than older text-based norms. The diversity of contexts predicted performance better than raw counts.`,`Begin with 100 words for everyday situations, from introducing yourself to ordering coffee. Then follow the frequency of Dutch words in film and television subtitles from OpenSubtitles 2018.`,`SUBTLEX-NL: A New Measure for Dutch Word Frequency Based on Film Subtitles`,`Behavior Research Methods`,`10.3758/BRM.42.3.643`],[`Picture the meaning`,`Chun & Plass · 1996`,`In three studies of students reading German, words with text and picture annotations were recalled better than words with text alone or text and video annotations.`,`Imagine sailing down a canal in a cup of <i>koffie</i>. Look at the picture as you learn the word. During recall the picture disappears so you can test your memory.`,`Effects of Multimedia Annotations on Vocabulary Acquisition`,`The Modern Language Journal`,`10.1111/j.1540-4781.1996.tb01159.x`],[`Draw a reminder of your own`,`Wammes, Meade & Fernandes · 2016`,`In free-recall experiments, participants remembered more words they had drawn than words they had written. Even quick sketches helped.`,`Open a word in the Word bank and draw something that reminds you of it. For <i>boek</i>, try an open book with wings.`,`The drawing effect: Evidence for reliable and robust memory benefits in free recall`,`Quarterly Journal of Experimental Psychology`,`10.1080/17470218.2015.1094494`]],lm=[[`主动回忆，让词义留得更久`,`一周后，持续进行回忆测试的学生记住了约 80% 的斯瓦希里语词义。首次答对后就停止测试的组记住了 33% 至 36%。`,`先学 boek（书），随后根据中文提示拼出荷兰语单词。每次主动回忆都能巩固记忆。`],[`把练习分散到每天`,`一项涵盖 48 项实验、3,411 名参与者的荟萃分析发现，间隔学习对二语习得有中等至较大的帮助。较长间隔有利于延迟测试，等距和逐渐拉长间隔的总体效果相近。`,`每日课程优先复习到期单词。答对后复习间隔逐渐拉长，为新词腾出时间。`],[`猜对也值得复习`,`两项常识实验发现，对信心不足但答对的题目提供反馈，后续回忆率约为没有反馈时的两倍。`,`作答前点按“我在猜”，或在看到结果后点按“我是猜的”。Woord 会展示释义和已有例句，猜对的词也会在一天内再次出现。`],[`一个月后还记得吗？`,`三项涉及 533 名学生的实验发现，跨多次学习重新掌握概念有助于一到四个月后的记忆。重新学习的次数越多，首次学习中额外重复的作用越小。`,`掌握单词后，间隔至少 30 天再进行拼写检测。在进度页查看能回忆和需要再练的词。`],[`把词放进句子里`,`两项英语学习实验中，写作文的词汇保持效果最好，其次是阅读加填空，最后是单独阅读。各任务耗时不同。`,`在荷兰语句子中填入缺少的单词，再对照完整例句和中文翻译。`],[`从认读到拼写`,`学习时间相同时，日本英语学习者从阅读中获益更多。造句耗时较长，但在有足够时间完成时效果更好。`,`先在选择题里认出 station，再补全 Ik ga naar het ___。课程交替安排辨认和拼写。`],[`用熟悉的词帮助记忆`,`学习虚构外语词与熟悉词的配对时，形似同源词的词对及具体词义更容易学会，一周后也更不容易忘记。`,`如果你熟悉英语，可以对比 nacht 和 night。记忆提示也会提醒你留意易混词，例如 kind 在荷兰语中指孩子。`],[`优先学习日常高频词`,`一项涵盖 14,000 个荷兰语单词的研究发现，字幕词频比传统书面语词频更能预测辨认表现。语境多样性比单纯的出现次数预测得更好。`,`先学 100 个日常场景词，再按 OpenSubtitles 2018 影视字幕中的词频学习。`],[`把词义变成画面`,`三项德语阅读研究发现，与仅有文字或文字搭配视频的注释相比，文字配图更有助于学生回忆单词。`,`想象坐在一杯 koffie（咖啡）里沿运河漂流。学新词时先看图，答题时图片会隐藏，让你自己回忆。`],[`亲手画出记忆线索`,`在自由回忆实验中，参与者记住的手绘单词多于抄写的单词。简单速写也有帮助。`,`在词库里打开单词，画一幅能让你想起它的图。比如为 boek（书）画一本长着翅膀的书。`]],{offsets:um,voice:dm}=r,M=new Audio,eh,N=0,th=new Map;function nh(e){let t=Math.floor(e/100);if(!th.has(t)){let e={};th.set(t,e),e.pending=fetch(`./voices/nl-v3-`+t+`.bin`).then(e=>{if(!e.ok)throw Error();return e.blob()}).then(n=>{if(n.size!==um[t].at(-1))throw Error();e.data=n}).catch(()=>th.delete(t))}return th.get(t)}function rh(){N++,M.removeEventListener(`ended`,uh),M.removeEventListener(`error`,uh),lh=void 0,M.pause(),eh&&URL.revokeObjectURL(eh),eh=null,window.speechSynthesis?.cancel()}function ih(){let e=window.speechSynthesis?.getVoices().filter(e=>e.localService)??[];return e.find(e=>e.lang.replace(`_`,`-`)===dm)??e.find(e=>e.lang.split(/[-_]/)[0]===`nl`)}function ah(){try{navigator.audioSession&&(navigator.audioSession.type=`playback`)}catch{}}function oh(e){let t=!0;try{t=localStorage.getItem(e)!==`off`}catch{}return{get enabled(){return t},toggle(){t=!t;try{return localStorage.setItem(e,t?`on`:`off`),!0}catch{return!1}}}}var sh=oh(`woord-sound-effects`),ch=oh(`woord-autoplay`),lh;function uh(){let e=lh;lh=void 0,e?.()}function dh(e,t){if(!sh.enabled)return t?.();rh(),ah();let n=N;M.src=`./effects/`+e+`.wav`,t&&(lh=t,M.addEventListener(`ended`,uh,{once:!0}),M.addEventListener(`error`,uh,{once:!0})),M.play().catch(()=>{n===N&&uh()})}async function eg(e,t,n,r=!1){rh();let i=N;ah();let a=r&&ih()?{}:nh(e);if(a.data||await a.pending,i!==N)return;if(!a.data){let e=ih();if(!e)return n(`Audio missing. Reopen online to download the voice.`);r||n(`Using device voice. Open online to refresh audio.`);let a=new SpeechSynthesisUtterance(t);a.voice=e,a.lang=e.lang,a.onerror=e=>{i===N&&![`canceled`,`interrupted`].includes(e.error)&&n(`Voice unavailable. Select offline audio in Settings.`)},a.rate=.88,speechSynthesis.speak(a);return}let o=um[Math.floor(e/100)],s=e%100;eh=URL.createObjectURL(a.data.slice(o[s],o[s+1],`audio/mpeg`)),M.src=eh;try{await M.play()}catch{i===N&&n(`Tap the speaker again and check your media volume.`)}}var tg=`woord-update-in-flight`;async function ng(e,t){let n=t=>e.textContent=o(t);if(!navigator.onLine||!navigator.serviceWorker)return n(`Connect to the internet to update`);e.disabled=!0,n(`Checking for updates…`);try{let e=await navigator.serviceWorker.getRegistration();if(!e)throw Error();!e.waiting&&!e.installing&&await e.update();let r=e.waiting||e.installing;if(!r)return n(`App is up to date`);if(!t(!1)||(n(`Installing update…`),await new Promise((e,t)=>{let n=setTimeout(()=>t(Error()),9e4);function i(){r&&(r.state===`installed`&&r.postMessage({type:`SKIP_WAITING`}),r.state===`activated`||r.state===`redundant`)&&(clearTimeout(n),r.state===`activated`?e():t(Error()))}r.addEventListener(`statechange`,i),i()}),!t(!0)))return n(`Update paused · Check progress`);location.reload()}catch{n(`Update failed · Tap to retry`)}finally{e.disabled=!1}}var rg=matchMedia(`(max-width: 760px)`),ig=matchMedia(`(prefers-reduced-motion: reduce)`),ag=e=>`translate3d(${e}px,0,0)`,og=matchMedia(`(prefers-reduced-motion: reduce)`),sg=matchMedia(`(max-width: 760px)`),cg;function lg(e,t=0){cg?.cancel(),og.matches||(cg=e.animate([{opacity:.45,transform:t?`translateX(${Math.sign(t)*Math.min(innerWidth*.035,22)}px)`:`none`},{opacity:1,transform:`none`}],{duration:245,easing:`cubic-bezier(.2,.8,.2,1)`}))}function ug(e,t,n){return{y:e,time:t,height:n,sampleY:e,sampleTime:t,speed:0}}function dg(e,t,n,r){let i=r-t.sampleTime,a=Math.max(0,n-t.y);i>0&&(t.speed=(n-t.sampleY)/i,i>=45&&(t.sampleY=n,t.sampleTime=r)),og.matches||(e.classList.add(`dragging`),e.style.setProperty(`--pull`,a+`px`),e.style.setProperty(`--shade`,String(Math.max(0,1-a/t.height))))}function e_(e,t,n,r){let i=n-t.y,a=r-t.sampleTime<120?Math.max(t.speed,i/Math.max(1,r-t.time)):0;(i>Math.min(86,t.height*.23)||i>26&&a>.48)&&e.close()}var t_;function n_(e,t){let n=e.open&&sg.matches&&!og.matches,r=n?e.getBoundingClientRect().height:0;if(t_?.cancel(),t(),!n)return;let i=e.getBoundingClientRect().height;Math.abs(i-r)<2||(t_=e.animate([{height:r+`px`},{height:i+`px`}],{duration:230,easing:`cubic-bezier(.22,.8,.24,1)`}))}a(d);var P=e=>document.querySelector(e),F=P(`header`),I=P(`dialog`),L=P(`main`),R=(e,t,n=``,r=``)=>`<button data-a="${e}" class="${n}" ${r?`aria-label="`+r+`"`:``}>${t}</button>`,r_=k(`book-open`),i_=f.map((e,t)=>t),a_=[`Flashcards`,`Listening`,`Typing`],z=(e=0)=>{let t=new Date;return t.setDate(t.getDate()+e),[t.getFullYear(),t.getMonth()+1,t.getDate()].join(`-`)},B=cp(),o_=0,V=0,s_=``,H=null,c_=null,l_;function U(e){clearTimeout(l_),P(`[role=status]`).textContent=o(e),l_=window.setTimeout(()=>P(`[role=status]`).textContent=``,4200)}var W=function(e,t){let n=()=>localStorage.getItem(e);function r(e){if(e===null)throw Error();let n=JSON.parse(e);return lp(n,t),n}let i,a=cp(),o=``,s;try{(i=n())!==null&&(a=r(i))}catch{o=`Woord couldn’t read this device’s record. Saving and updates are paused to protect it.`}try{if((s=sessionStorage.getItem(tg))!==null){let e=r(s);i===null&&!o&&(a=e,c(e)),i===s?sessionStorage.removeItem(tg):o||=`The record changed during the update. Check both records before continuing.`}}catch{s&&(o||=`Woord couldn’t finish transferring progress. Save a JSON file before leaving.`)}function c(t){let a=JSON.stringify(t);if(r(a),localStorage.setItem(e,a),n()!==a)throw Error();i=a}function l(){if(o||i===void 0||n()!==i)throw Error()}return{data:a,issue:o,save:function(e){l(),c(e)},prepare:function(e,t=!0){if(i===void 0)throw Error();if(l(),i===null){if(JSON.stringify(e)!==JSON.stringify(cp()))throw Error()}else if(JSON.stringify(e)!==JSON.stringify(r(i))||t&&(sessionStorage.setItem(tg,i),sessionStorage.getItem(tg)!==i))throw Error()},replace:function(e){if(i===void 0||n()!==i)throw Error();c(e),s&&sessionStorage.removeItem(tg),o=``},candidates:function(){let n=[];for(let[a,o]of[[`Before update`,()=>r(sessionStorage.getItem(tg))],[`Saved Dutch record`,()=>dp(localStorage.getItem(`woord-backup-all-v2`),t)],[`Saved Dutch record`,()=>{let n=JSON.parse(localStorage.getItem(e+`-backup`));if(n?.course!==`nl`||n.version!==1)throw Error();return lp(n,t)}]])try{let e=o();JSON.stringify(e)!==i&&n.push({name:a,value:e})}catch{}return n},current:l}}(`woord-v1`,f.length);B=W.data;var G=W.issue,u_=`woord-started`;try{localStorage.removeItem(`woord-drive-v1`)}catch{}try{sessionStorage.removeItem(`woord-update-ticket`)}catch{}var K=!1,d_=0;function e1(){try{localStorage.setItem(u_,`1`)}catch{}K&&(K=!1,L.className=``,F.hidden=!1,Z(),lg(L),window.scrollTo(0,0))}function t1(e){if(G=e,!P(`#storage-warning`)){let e=document.createElement(`button`);e.id=`storage-warning`,e.dataset.a=`recovery`,document.body.append(e)}P(`#storage-warning`).textContent=o(e)+m(` Tap for recovery.`,` 点按恢复。`)}function q(){try{W.save(B)}catch{t1(o(`Progress could not be saved. Save a backup before closing.`))}}function n1(e){try{if(G)throw Error();return W.prepare(B,e),!0}catch{return t1(o(`Update paused. Keep this window open and export your progress.`)),!1}}addEventListener(`storage`,e=>{if(e.key===`woord-v1`||e.key===null)try{W.current()}catch{t1(o(`The saved record changed in another window. This window won’t overwrite it.`))}});var r1=[];function i1(){r1=W.candidates();let e=e=>Object.keys(e.words).length+m(` words studied · `,` 个已学词 · `)+Object.keys(e.days).length+m(` days active`,` 天学习记录`);$(o(`Find progress`),`<p>${o(G)||o(`Open in this window`)}<br><b>${e(B)}</b></p>
- ${r1.map(({name:t,value:n},r)=>R(`recover`+r,o(t)+` · `+e(n))).join(``)}
+ <small>${d?n?`学到 `+r(n)+` 词再开一朵`:`全部 2,000 词已学完`:n?`Next tulip at `+r(n):`All 2,000 words studied!`} ›</small></span></button>`}var cm=[[`Bring words back from memory`,`Karpicke & Roediger · 2008`,`After one week, students who kept retrieving Swahili vocabulary recalled about 80% of the translations. Groups that stopped testing each pair after its first correct answer recalled 33–36%.`,`You meet <i>boek</i> and learn that it means book. Later, Woord gives you the English cue and asks you to type the Dutch word. Each return is another chance to pull it from memory.`,`The Critical Importance of Retrieval for Learning`,`Science`,`10.1126/science.1152408`],[`Make short sessions add up`,`Kim & Webb · 2022`,`A meta-analysis of 48 experiments with 3,411 participants found a medium-to-large benefit of spacing in second-language learning. Longer gaps helped on delayed tests. Equal and expanding schedules performed similarly overall.`,`Open a daily lesson and the words due for review come first. As you get them right, Woord gives you longer breaks between encounters, making room for new Dutch each day.`,`The Effects of Spaced Practice on Second Language Learning: A Meta-Analysis`,`Language Learning`,`10.1111/lang.12479`],[`Turn a lucky guess into learning`,`Butler, Karpicke & Roediger · 2008`,`In two general-knowledge experiments, feedback roughly doubled later recall of answers that were initially correct with low confidence, compared with withholding feedback.`,`Tap “I’m guessing” before answering or “I guessed” after seeing the result. Woord shows the meaning, adds an example when available and brings a correct guess back within a day. You can check whether it stuck.`,`Correcting a Metacognitive Error: Feedback Increases Retention of Low-Confidence Correct Responses`,`Journal of Experimental Psychology: Learning, Memory, and Cognition`,`10.1037/0278-7393.34.4.918`],[`See what you remember a month later`,`Rawson & Dunlosky · 2011`,`In three experiments with 533 students, returning to relearn concepts across sessions improved retention measured one to four months later. Additional repetitions in the initial session mattered less as relearning increased.`,`Your 30-day recall score tracks how often you can type a mastered word after a gap of at least a month between recorded attempts. Open Progress to see the words you got right and the ones to revisit.`,`Optimizing Schedules of Retrieval Practice for Durable and Efficient Learning: How Much Is Enough?`,`Journal of Experimental Psychology: General`,`10.1037/a0023956`],[`Complete a sentence`,`Hulstijn & Laufer · 2001`,`In two experiments with learners of English, vocabulary retention was highest after writing a composition, followed by reading with gap-fills, then reading alone. The tasks took different amounts of time.`,`In context asks you to retrieve a word that fits a Dutch sentence. Type it, then read the complete sentence and check the meaning.`,`Some Empirical Evidence for the Involvement Load Hypothesis in Vocabulary Acquisition`,`Language Learning`,`10.1111/0023-8333.00164`],[`Go from reading to writing`,`Webb · 2005`,`Japanese learners of English benefited more from reading when time was held equal. Writing sentences took longer and was more effective when learners had the time to finish.`,`Recognize <i>station</i> in a quick choice, then supply it yourself in <i>Ik ga naar het ___.</i> Woord mixes short recognition questions with typed answers.`,`Receptive and Productive Vocabulary Learning: The Effects of Reading and Writing on Word Knowledge`,`Studies in Second Language Acquisition`,`10.1017/S0272263105050023`],[`Use the Dutch you almost know`,`De Groot & Keijzer · 2000`,`Learners studied invented foreign words paired with familiar words. Cognate-like pairs and concrete meanings were easier to learn and less likely to be forgotten a week later.`,`Link <i>nacht</i> with <i>night</i> and <i>licht</i> with <i>light</i>. Woord also flags misleading lookalikes. A <i>kind</i> in Dutch is a child.`,`What Is Hard to Learn Is Easy to Forget: The Roles of Word Concreteness, Cognate Status, and Word Frequency in Foreign-Language Vocabulary Learning and Forgetting`,`Language Learning`,`10.1111/0023-8333.00110`],[`Start with everyday Dutch`,`Keuleers, Brysbaert & New · 2010`,`In a Dutch word recognition study covering 14,000 words, subtitle frequencies predicted performance better than older text-based norms. The diversity of contexts predicted performance better than raw counts.`,`Begin with 100 words for everyday situations, from introducing yourself to ordering coffee. Then follow the frequency of Dutch words in film and television subtitles from OpenSubtitles 2018.`,`SUBTLEX-NL: A New Measure for Dutch Word Frequency Based on Film Subtitles`,`Behavior Research Methods`,`10.3758/BRM.42.3.643`],[`Picture the meaning`,`Chun & Plass · 1996`,`In three studies of students reading German, words with text and picture annotations were recalled better than words with text alone or text and video annotations.`,`Imagine sailing down a canal in a cup of <i>koffie</i>. Look at the picture as you learn the word. During recall the picture disappears so you can test your memory.`,`Effects of Multimedia Annotations on Vocabulary Acquisition`,`The Modern Language Journal`,`10.1111/j.1540-4781.1996.tb01159.x`],[`Draw a reminder of your own`,`Wammes, Meade & Fernandes · 2016`,`In free-recall experiments, participants remembered more words they had drawn than words they had written. Even quick sketches helped.`,`Open a word in the Word bank and draw something that reminds you of it. For <i>boek</i>, try an open book with wings.`,`The drawing effect: Evidence for reliable and robust memory benefits in free recall`,`Quarterly Journal of Experimental Psychology`,`10.1080/17470218.2015.1094494`]],lm=[[`主动回忆，让词义留得更久`,`一周后，持续进行回忆测试的学生记住了约 80% 的斯瓦希里语词义。首次答对后就停止测试的组记住了 33% 至 36%。`,`先学 boek（书），随后根据中文提示拼出荷兰语单词。每次主动回忆都能巩固记忆。`],[`把练习分散到每天`,`一项涵盖 48 项实验、3,411 名参与者的荟萃分析发现，间隔学习对二语习得有中等至较大的帮助。较长间隔有利于延迟测试，等距和逐渐拉长间隔的总体效果相近。`,`每日课程优先复习到期单词。答对后复习间隔逐渐拉长，为新词腾出时间。`],[`猜对也值得复习`,`两项常识实验发现，对信心不足但答对的题目提供反馈，后续回忆率约为没有反馈时的两倍。`,`作答前点按“我在猜”，或在看到结果后点按“我是猜的”。Woord 会展示释义和已有例句，猜对的词也会在一天内再次出现。`],[`一个月后还记得吗？`,`三项涉及 533 名学生的实验发现，跨多次学习重新掌握概念有助于一到四个月后的记忆。重新学习的次数越多，首次学习中额外重复的作用越小。`,`掌握单词后，间隔至少 30 天再进行拼写检测。在进度页查看能回忆和需要再练的词。`],[`把词放进句子里`,`两项英语学习实验中，写作文的词汇保持效果最好，其次是阅读加填空，最后是单独阅读。各任务耗时不同。`,`在荷兰语句子中填入缺少的单词，再对照完整例句和中文翻译。`],[`从认读到拼写`,`学习时间相同时，日本英语学习者从阅读中获益更多。造句耗时较长，但在有足够时间完成时效果更好。`,`先在选择题里认出 station，再补全 Ik ga naar het ___。课程交替安排辨认和拼写。`],[`用熟悉的词帮助记忆`,`学习虚构外语词与熟悉词的配对时，形似同源词的词对及具体词义更容易学会，一周后也更不容易忘记。`,`如果你熟悉英语，可以对比 nacht 和 night。记忆提示也会提醒你留意易混词，例如 kind 在荷兰语中指孩子。`],[`优先学习日常高频词`,`一项涵盖 14,000 个荷兰语单词的研究发现，字幕词频比传统书面语词频更能预测辨认表现。语境多样性比单纯的出现次数预测得更好。`,`先学 100 个日常场景词，再按 OpenSubtitles 2018 影视字幕中的词频学习。`],[`把词义变成画面`,`三项德语阅读研究发现，与仅有文字或文字搭配视频的注释相比，文字配图更有助于学生回忆单词。`,`想象坐在一杯 koffie（咖啡）里沿运河漂流。学新词时先看图，答题时图片会隐藏，让你自己回忆。`],[`亲手画出记忆线索`,`在自由回忆实验中，参与者记住的手绘单词多于抄写的单词。简单速写也有帮助。`,`在词库里打开单词，画一幅能让你想起它的图。比如为 boek（书）画一本长着翅膀的书。`]],{offsets:um,voice:dm}=r,N=new Audio,eh,th=0,nh=new Map;function rh(e){let t=Math.floor(e/100);if(!nh.has(t)){let e={};nh.set(t,e),e.pending=fetch(`./voices/nl-v3-`+t+`.bin`).then(e=>{if(!e.ok)throw Error();return e.blob()}).then(n=>{if(n.size!==um[t].at(-1))throw Error();e.data=n}).catch(()=>nh.delete(t))}return nh.get(t)}function ih(){th++,N.removeEventListener(`ended`,dh),N.removeEventListener(`error`,dh),uh=void 0,N.pause(),eh&&URL.revokeObjectURL(eh),eh=null,window.speechSynthesis?.cancel()}function ah(){let e=window.speechSynthesis?.getVoices().filter(e=>e.localService)??[];return e.find(e=>e.lang.replace(`_`,`-`)===dm)??e.find(e=>e.lang.split(/[-_]/)[0]===`nl`)}function oh(){try{navigator.audioSession&&(navigator.audioSession.type=`playback`)}catch{}}function sh(e){let t=!0;try{t=localStorage.getItem(e)!==`off`}catch{}return{get enabled(){return t},toggle(){t=!t;try{return localStorage.setItem(e,t?`on`:`off`),!0}catch{return!1}}}}var ch=sh(`woord-sound-effects`),lh=sh(`woord-autoplay`),uh;function dh(){let e=uh;uh=void 0,e?.()}function eg(e,t){if(!ch.enabled)return t?.();ih(),oh();let n=th;N.src=`./effects/`+e+`.wav`,t&&(uh=t,N.addEventListener(`ended`,dh,{once:!0}),N.addEventListener(`error`,dh,{once:!0})),N.play().catch(()=>{n===th&&dh()})}async function tg(e,t,n,r=!1){ih();let i=th;oh();let a=r&&ah()?{}:rh(e);if(a.data||await a.pending,i!==th)return;if(!a.data){let e=ah();if(!e)return n(`Audio missing. Reopen online to download the voice.`);r||n(`Using device voice. Open online to refresh audio.`);let a=new SpeechSynthesisUtterance(t);a.voice=e,a.lang=e.lang,a.onerror=e=>{i===th&&![`canceled`,`interrupted`].includes(e.error)&&n(`Voice unavailable. Select offline audio in Settings.`)},a.rate=.88,speechSynthesis.speak(a);return}let o=um[Math.floor(e/100)],s=e%100;eh=URL.createObjectURL(a.data.slice(o[s],o[s+1],`audio/mpeg`)),N.src=eh;try{await N.play()}catch{i===th&&n(`Tap the speaker again and check your media volume.`)}}var ng=`woord-update-in-flight`;async function rg(e,t){let n=t=>e.textContent=o(t);if(!navigator.onLine||!navigator.serviceWorker)return n(`Connect to the internet to update`);e.disabled=!0,n(`Checking for updates…`);try{let e=await navigator.serviceWorker.getRegistration();if(!e)throw Error();!e.waiting&&!e.installing&&await e.update();let r=e.waiting||e.installing;if(!r)return n(`App is up to date`);if(!t(!1)||(n(`Installing update…`),await new Promise((e,t)=>{let n=setTimeout(()=>t(Error()),9e4);function i(){r&&(r.state===`installed`&&r.postMessage({type:`SKIP_WAITING`}),r.state===`activated`||r.state===`redundant`)&&(clearTimeout(n),r.state===`activated`?e():t(Error()))}r.addEventListener(`statechange`,i),i()}),!t(!0)))return n(`Update paused · Check progress`);location.reload()}catch{n(`Update failed · Tap to retry`)}finally{e.disabled=!1}}var ig=matchMedia(`(max-width: 760px)`),ag=matchMedia(`(prefers-reduced-motion: reduce)`),og=e=>`translate3d(${e}px,0,0)`,sg=matchMedia(`(prefers-reduced-motion: reduce)`),cg=matchMedia(`(max-width: 760px)`),lg;function ug(e,t=0){lg?.cancel(),sg.matches||(lg=e.animate([{opacity:.45,transform:t?`translateX(${Math.sign(t)*Math.min(innerWidth*.035,22)}px)`:`none`},{opacity:1,transform:`none`}],{duration:245,easing:`cubic-bezier(.2,.8,.2,1)`}))}function dg(e,t,n){return{y:e,time:t,height:n,sampleY:e,sampleTime:t,speed:0}}function e_(e,t,n,r){let i=r-t.sampleTime,a=Math.max(0,n-t.y);i>0&&(t.speed=(n-t.sampleY)/i,i>=45&&(t.sampleY=n,t.sampleTime=r)),sg.matches||(e.classList.add(`dragging`),e.style.setProperty(`--pull`,a+`px`),e.style.setProperty(`--shade`,String(Math.max(0,1-a/t.height))))}function t_(e,t,n,r){let i=n-t.y,a=r-t.sampleTime<120?Math.max(t.speed,i/Math.max(1,r-t.time)):0;(i>Math.min(86,t.height*.23)||i>26&&a>.48)&&e.close()}var n_;function r_(e,t){let n=e.open&&cg.matches&&!sg.matches,r=n?e.getBoundingClientRect().height:0;if(n_?.cancel(),t(),!n)return;let i=e.getBoundingClientRect().height;Math.abs(i-r)<2||(n_=e.animate([{height:r+`px`},{height:i+`px`}],{duration:230,easing:`cubic-bezier(.22,.8,.24,1)`}))}a(d);var P=e=>document.querySelector(e),F=P(`header`),I=P(`dialog`),L=P(`main`),R=(e,t,n=``,r=``)=>`<button data-a="${e}" class="${n}" ${r?`aria-label="`+r+`"`:``}>${t}</button>`,i_=A(`book-open`),a_=f.map((e,t)=>t),o_=[`Flashcards`,`Listening`,`Typing`],z=(e=0)=>{let t=new Date;return t.setDate(t.getDate()+e),[t.getFullYear(),t.getMonth()+1,t.getDate()].join(`-`)},B=cp(),s_=0,V=0,c_=``,H=null,l_=null,u_;function U(e){clearTimeout(u_),P(`[role=status]`).textContent=o(e),u_=window.setTimeout(()=>P(`[role=status]`).textContent=``,4200)}var W=function(e,t){let n=()=>localStorage.getItem(e);function r(e){if(e===null)throw Error();let n=JSON.parse(e);return lp(n,t),n}let i,a=cp(),o=``,s;try{(i=n())!==null&&(a=r(i))}catch{o=`Woord couldn’t read this device’s record. Saving and updates are paused to protect it.`}try{if((s=sessionStorage.getItem(ng))!==null){let e=r(s);i===null&&!o&&(a=e,c(e)),i===s?sessionStorage.removeItem(ng):o||=`The record changed during the update. Check both records before continuing.`}}catch{s&&(o||=`Woord couldn’t finish transferring progress. Save a JSON file before leaving.`)}function c(t){let a=JSON.stringify(t);if(r(a),localStorage.setItem(e,a),n()!==a)throw Error();i=a}function l(){if(o||i===void 0||n()!==i)throw Error()}return{data:a,issue:o,save:function(e){l(),c(e)},prepare:function(e,t=!0){if(i===void 0)throw Error();if(l(),i===null){if(JSON.stringify(e)!==JSON.stringify(cp()))throw Error()}else if(JSON.stringify(e)!==JSON.stringify(r(i))||t&&(sessionStorage.setItem(ng,i),sessionStorage.getItem(ng)!==i))throw Error()},replace:function(e){if(i===void 0||n()!==i)throw Error();c(e),s&&sessionStorage.removeItem(ng),o=``},candidates:function(){let n=[];for(let[a,o]of[[`Before update`,()=>r(sessionStorage.getItem(ng))],[`Saved Dutch record`,()=>dp(localStorage.getItem(`woord-backup-all-v2`),t)],[`Saved Dutch record`,()=>{let n=JSON.parse(localStorage.getItem(e+`-backup`));if(n?.course!==`nl`||n.version!==1)throw Error();return lp(n,t)}]])try{let e=o();JSON.stringify(e)!==i&&n.push({name:a,value:e})}catch{}return n},current:l}}(`woord-v1`,f.length);B=W.data;var G=W.issue,d_=`woord-started`;try{localStorage.removeItem(`woord-drive-v1`)}catch{}try{sessionStorage.removeItem(`woord-update-ticket`)}catch{}var K=!1,e1=0;function t1(){try{localStorage.setItem(d_,`1`)}catch{}K&&(K=!1,L.className=``,F.hidden=!1,Z(),ug(L),window.scrollTo(0,0))}function n1(e){if(G=e,!P(`#storage-warning`)){let e=document.createElement(`button`);e.id=`storage-warning`,e.dataset.a=`recovery`,document.body.append(e)}P(`#storage-warning`).textContent=o(e)+m(` Tap for recovery.`,` 点按恢复。`)}function q(){try{W.save(B)}catch{n1(o(`Progress could not be saved. Save a backup before closing.`))}}function r1(e){try{if(G)throw Error();return W.prepare(B,e),!0}catch{return n1(o(`Update paused. Keep this window open and export your progress.`)),!1}}addEventListener(`storage`,e=>{if(e.key===`woord-v1`||e.key===null)try{W.current()}catch{n1(o(`The saved record changed in another window. This window won’t overwrite it.`))}});var i1=[];function a1(){i1=W.candidates();let e=e=>Object.keys(e.words).length+m(` words studied · `,` 个已学词 · `)+Object.keys(e.days).length+m(` days active`,` 天学习记录`);$(o(`Find progress`),`<p>${o(G)||o(`Open in this window`)}<br><b>${e(B)}</b></p>
+ ${i1.map(({name:t,value:n},r)=>R(`recover`+r,o(t)+` · `+e(n))).join(``)}
  <p>${m(`If you used Woord in Safari or a different Home Screen installation, open it there. Choose Settings → Save a backup, then restore that file here. Check Downloads and your cloud drive for a Woord JSON file.`,`如果之前在 Safari 或其他主屏幕应用中使用 Woord，请在那里打开设置，保存备份，再在此恢复。也可在下载文件夹或云盘中查找 Woord 的 JSON 文件。`)}</p>
  <p>${m(`Woord stores progress on your device. If the original app and its data were deleted, recovery needs another saved copy.`,`Woord 在本机保存进度。如果已删除应用及其数据，需用外部备份恢复。`)}</p>
- ${R(`shareFile`,o(`Save a backup`)+k(`download`))}
- ${R(`import`,o(`Restore a backup`)+k(`upload`))}
+ ${R(`shareFile`,o(`Save a backup`)+A(`download`))}
+ ${R(`import`,o(`Restore a backup`)+A(`upload`))}
  <input hidden type=file accept=".json,application/json">
- ${R(`settings`,o(`Back to Settings`),`small`)}`),I.querySelector(`input`).onchange=r2}var J=e=>B.words[e],a1=e=>!X(e)&&J(e)?.due<=Date.now(),o1=e=>B.stars.includes(e),s1=()=>{let e=0,t=+!B.days[z()];for(;B.days[z(-t-e)];)e++;return e};function c1(e=Y()){let t=sp(B,f,e.reviews),n=e.upcoming;return!t.length&&!e.fresh?sp(B,f,i_.filter(a1)).concat(n).slice(0,10):t.concat(n.slice(0,e.fresh)).slice(0,10)}var l1=e=>`<div class="meter"><div style="width:${Math.min(e*100,100)}%"></div></div>`,u1={order:b,weights:f.map(([e])=>function(e){let t=e.normalize(`NFC`).match(/\p{L}/gu)?.length??0;return 20+Math.min(10,Math.max(0,t-5))}(e))},Y=e=>ld(B,f.length,z(),e,new Date,u1);function d1(e=Y()){let t=e.reviewed+e.reviews.length?d?`已复习 ${e.reviewed} 个 · 剩余 ${e.reviews.length} 个`:`${e.reviewed} reviewed · ${e.reviews.length} left`:o(`No reviews due`);return`<section class="goal box"><div class="grow">
- <div class="row"><h3>${o(`Daily goal`)}</h3>${R(`goal`,(e.quota?e.completed+` / `+e.quota+m(` new`,` 个新词`):o(`No new words left`))+k(`chevron-right`),`small`)}</div>
- ${e.quota?l1(e.completed/e.quota):``}
- <div class="today-detail">${e.extra?`+`+e.extra+m(` extra new · `,` 个额外新词 · `):``}${t}</div></div>${function(){let e=(new Date().getDay()+6)%7;return`<div class="week">`+[...m(`MTWTFSS`,`一二三四五六日`)].map((t,n)=>`<span class="${n===e?`today`:``}">${t}<b class="${B.days[z(n-e)]?`done`:``}">${B.days[z(n-e)]?k(`check`):``}</b></span>`).join(``)+`</div>`}()}
- ${R(`goal`,k(`clock`)+`<div><strong>`+id(e.months)+` · `+o(rd[nd.indexOf(e.months)])+`</strong><span>`+m(`Target · `,`目标 · `)+ad(e.end)+`</span></div>`+k(`chevron-right`),`timeline`)}
- </section>`}function e0(){let e=tf(B),t=(e,t)=>`<div class="row"><h3>${e}</h3><b>${t.count} / ${t.next??t.last}</b></div><div class="track"><div style="width:${t.percent}%"></div></div>`,n=e.next-e.count;return R(`milestones`,`<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><div class="grow">${t(o(`New words studied`),e.studied)}${t(o(`Words recalled`),e)}
- <span>${e.next?d?`再回忆 `+n+` 个词即可达成下一里程碑`:n+` more word`+(n===1?``:`s`)+` to your next recall milestone`:o(`All 2,000 words recalled`)}</span></div>`,`tracker`)}function t0(){let e=tf(B),t=(e,t)=>`<h4>${e} · ${t.count} / 2,000</h4><div class="badges">${dd.map(e=>`<div class="`+(e<=t.count?`earned`:e===t.next?`upnext`:`locked`)+`"><svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><b>`+e+`</b></div>`).join(``)}</div>`;$(o(`Word milestones`),`<p>${m(`Your tulips grow as you study new words. Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.`,`每学习一批新词，郁金香就会成长。第一次作答即计入已学，无论对错。首次尝试就答对且未标记猜测时，也会计入成功回忆。`)}</p>
+ ${R(`settings`,o(`Back to Settings`),`small`)}`),I.querySelector(`input`).onchange=i2}var J=e=>B.words[e],o1=e=>!X(e)&&J(e)?.due<=Date.now(),s1=e=>B.stars.includes(e),c1=()=>{let e=0,t=+!B.days[z()];for(;B.days[z(-t-e)];)e++;return e};function l1(e=Y()){let t=sp(B,f,e.reviews),n=e.upcoming;return!t.length&&!e.fresh?sp(B,f,a_.filter(o1)).concat(n).slice(0,10):t.concat(n.slice(0,e.fresh)).slice(0,10)}var u1=e=>`<div class="meter"><div style="width:${Math.min(e*100,100)}%"></div></div>`,d1={order:b,weights:f.map(([e])=>function(e){let t=e.normalize(`NFC`).match(/\p{L}/gu)?.length??0;return 20+Math.min(10,Math.max(0,t-5))}(e))},Y=e=>ld(B,f.length,z(),e,new Date,d1);function e0(e=Y()){let t=e.reviewed+e.reviews.length?d?`已复习 ${e.reviewed} 个 · 剩余 ${e.reviews.length} 个`:`${e.reviewed} reviewed · ${e.reviews.length} left`:o(`No reviews due`);return`<section class="goal box"><div class="grow">
+ <div class="row"><h3>${o(`Daily goal`)}</h3>${R(`goal`,(e.quota?e.completed+` / `+e.quota+m(` new`,` 个新词`):o(`No new words left`))+A(`chevron-right`),`small`)}</div>
+ ${e.quota?u1(e.completed/e.quota):``}
+ <div class="today-detail">${e.extra?`+`+e.extra+m(` extra new · `,` 个额外新词 · `):``}${t}</div></div>${function(){let e=(new Date().getDay()+6)%7;return`<div class="week">`+[...m(`MTWTFSS`,`一二三四五六日`)].map((t,n)=>`<span class="${n===e?`today`:``}">${t}<b class="${B.days[z(n-e)]?`done`:``}">${B.days[z(n-e)]?A(`check`):``}</b></span>`).join(``)+`</div>`}()}
+ ${R(`goal`,A(`clock`)+`<div><strong>`+id(e.months)+` · `+o(rd[nd.indexOf(e.months)])+`</strong><span>`+m(`Target · `,`目标 · `)+ad(e.end)+`</span></div>`+A(`chevron-right`),`timeline`)}
+ </section>`}function t0(){let e=tf(B),t=(e,t)=>`<div class="row"><h3>${e}</h3><b>${t.count} / ${t.next??t.last}</b></div><div class="track"><div style="width:${t.percent}%"></div></div>`,n=e.next-e.count;return R(`milestones`,`<svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><div class="grow">${t(o(`New words studied`),e.studied)}${t(o(`Words recalled`),e)}
+ <span>${e.next?d?`再回忆 `+n+` 个词即可达成下一里程碑`:n+` more word`+(n===1?``:`s`)+` to your next recall milestone`:o(`All 2,000 words recalled`)}</span></div>`,`tracker`)}function n0(){let e=tf(B),t=(e,t)=>`<h4>${e} · ${t.count} / 2,000</h4><div class="badges">${dd.map(e=>`<div class="`+(e<=t.count?`earned`:e===t.next?`upnext`:`locked`)+`"><svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><b>`+e+`</b></div>`).join(``)}</div>`;$(o(`Word milestones`),`<p>${m(`Your tulips grow as you study new words. Each word counts once when you first answer it, even if you miss. It also earns recall credit when you get it right on a first try without marking a guess.`,`每学习一批新词，郁金香就会成长。第一次作答即计入已学，无论对错。首次尝试就答对且未标记猜测时，也会计入成功回忆。`)}</p>
  <p><b>${e.recalls.toLocaleString()} ${m(`successful recalls`,`次成功回忆`)}</b> ${m(`including repeat practice. Immediate retries, matches and placement skips earn no credit.`,`包含重复练习。即时重试、配对和测试跳过的单词不计入。`)}</p>
- ${t(o(`New words studied`),e.studied)}${t(o(`Words recalled`),e)}`)}var n0,r0=new Set;function X(e){return n0!==B.known&&(n0=B.known,r0=new Set(n0)),r0.has(e)}var i0=()=>i_.filter(e=>!X(e)),a0=e=>i_.slice(e*100,e*100+100),o0=e=>X(e)?3:(e=>J(e)?.level>=5)(e)?2:+!!J(e),s0=[`New`,`Learning`,`Mastered`,`Set aside`];function c0(){let e=s0.map(()=>0),t=Array.from({length:20},(t,n)=>{let r=s0.map(()=>``);for(let t=0;t<100;t++){let i=o0(n*100+t);e[i]++,r[i]+=`M${t%10*5} ${Math.floor(t/10)*5}h4v4h-4Z`}let i=r.map((e,t)=>e?`<path class="c${t}" d="${e}"/>`:``).join(``);return R(`band`+n,`<svg aria-hidden="true" viewBox="0 0 49 49">${i}</svg>`,`tile`,m(`Words `,`单词 `)+(100*n+1)+`–`+(100*n+100))}).join(``),n=e[2],r=+(n/20).toFixed(2);return`<section class="box atlas"><div class="row"><div><strong>${n.toLocaleString(`en-US`)} <small>/ 2,000</small></strong><div>${o(`Words mastered`)}</div></div><b style="--pct:${r}%"><span>${r}%</span></b></div>
+ ${t(o(`New words studied`),e.studied)}${t(o(`Words recalled`),e)}`)}var r0,i0=new Set;function X(e){return r0!==B.known&&(r0=B.known,i0=new Set(r0)),i0.has(e)}var a0=()=>a_.filter(e=>!X(e)),o0=e=>a_.slice(e*100,e*100+100),s0=e=>X(e)?3:(e=>J(e)?.level>=5)(e)?2:+!!J(e),c0=[`New`,`Learning`,`Mastered`,`Set aside`];function l0(){let e=c0.map(()=>0),t=Array.from({length:20},(t,n)=>{let r=c0.map(()=>``);for(let t=0;t<100;t++){let i=s0(n*100+t);e[i]++,r[i]+=`M${t%10*5} ${Math.floor(t/10)*5}h4v4h-4Z`}let i=r.map((e,t)=>e?`<path class="c${t}" d="${e}"/>`:``).join(``);return R(`band`+n,`<svg aria-hidden="true" viewBox="0 0 49 49">${i}</svg>`,`tile`,m(`Words `,`单词 `)+(100*n+1)+`–`+(100*n+100))}).join(``),n=e[2],r=+(n/20).toFixed(2);return`<section class="box atlas"><div class="row"><div><strong>${n.toLocaleString(`en-US`)} <small>/ 2,000</small></strong><div>${o(`Words mastered`)}</div></div><b style="--pct:${r}%"><span>${r}%</span></b></div>
  <div class="map">${t}</div>
- <div class="legend">${s0.map((t,n)=>`<span><i class="c`+n+`"></i>`+o(t)+` <b>`+e[n]+`</b></span>`).join(``)}</div>
- <small>${o(`Each square is one word, grouped by frequency. Tap a block to explore 100 words.`)}</small></section>`}function l0(e){let t=a0(e);$(m(`Words `,`单词 `)+(e*100+1)+`–`+(e+1)*100,`<p>`+t.filter(e=>o0(e)===2).length+m(` of 100 mastered</p>`,` / 100 已掌握</p>`)+(t.some(e=>o0(e)<2)?R(`test`+e,o(`Take vocabulary test`)+` `+k(`arrow-right`)):``)+(t.some(X)?R(`restoreBand`+e,o(`Return skipped words to lessons`)):``)+`<div class="details">`+t.map(e=>`<div class="entry"><i class="c`+o0(e)+`"></i><div class="grow">`+f[e][0]+` · `+f[e][1]+`</div>`+(X(e)?R(`undo`+e,o(`Restore`),`small`):``)+`</div>`).join(``)+`</div>`)}function u0(e){let t=a0(e).filter(e=>o0(e)<2);if(!t.length)return;let n=Q(t).slice(0,10);I.close(),H={mode:`Vocabulary test`,badge:tf(B),score:0,attempts:0,points:0,firstTotal:n.length,test:{pool:t,sample:n,correct:[],passed:[]},total:n.length*2,done:0,queue:[...n.map(e=>({i:e})),...Q(n).map(e=>({i:e,spell:!0}))]},F.hidden=!0,su(L),ay()}function d0(e,t,n=!0){let r=new Set(B.known||[]);for(let n of e)t?r.add(n):r.delete(n);B.known=[...r],n&&q()}function ev(e,t){let n=em(B,e);n[t]=(n[t]??0)+1,q()}var tv=e=>R(`hear`+e,k(`volume-2`),`sound`,o(`Hear Dutch`)),nv=60,rv=()=>function(e,t,n){let r=new Set(t>=2&&t<=6?e.known:[]),i=new Set(t===1?e.stars:[]),a=Date.now(),o=n.trim().toLowerCase(),s=[()=>!0,e=>i.has(e),t=>!r.has(t)&&e.words[t]?.due<=a,t=>!r.has(t)&&e.words[t]?.level<5,t=>!r.has(t)&&e.words[t]?.level>=5,t=>!r.has(t)&&!e.words[t],e=>r.has(e),e=>g[e],e=>x[f[e][0]],e=>S[f[e][0]],e=>C[e],t=>e.words[t]?.unsure,t=>e.words[t]?.check30],c=[];o&&ep!==d&&(tp=f.map(([e,t])=>(e+` `+t).toLowerCase()),ep=d);let l=s[t];for(let e=0;e<f.length;e++)(!o||tp[e].includes(o))&&l(e)&&c.push(e);return c}(B,V,s_);function iv(){D(np(B,rv(),nv,V),L.querySelector(`article`))}function av(e){s_=e,nv=60,iv()}var ov;function Z(e=!1){ov=z(),K?(F.hidden=!0,L.className=`welcome`,D(function(e,t){let n=[[`Koffie of thee?`,m(`Coffee or tea?`,`咖啡还是茶？`),m(`Three words, one decision`,`三个词，一个选择`),m(`Noor freezes at the café. Then she hears koffie. Starting with the words you hear most is a fast way to grasp the basics. Woord teaches 2,000 of them.`,`咖啡馆里，诺尔一时没听懂，直到她听见了 koffie。先学最常听到的词，就能快速入门。Woord 带你掌握 2,000 个荷兰语高频词。`),m(`A barista offers Noor coffee and tea.`,`咖啡师让诺尔在咖啡和茶之间选择。`)],[`Een koffie, graag.`,m(`A coffee, please.`,`请来一杯咖啡。`),m(`Give the word a picture`,`给单词配个画面`),m(`Noor imagines sailing down a canal in a giant cup of coffee. Now look away. Can you say what she ordered in Dutch?`,`诺尔想象自己坐在巨大的咖啡杯里，沿着运河漂流。现在移开视线，你能用荷兰语说出她点了什么吗？`),m(`Noor sails in a giant coffee cup.`,`诺尔坐着巨大的咖啡杯在运河上航行。`)],[`Ik zet koffie.`,m(`I’m making coffee.`,`我在煮咖啡。`),m(`Follow the story`,`跟着画面听懂荷兰语`),m(`At home, Noor hears koffie again. Once you know a few words, try beginner Dutch videos you can follow from the action. That’s comprehensible input. Start with a coffee tutorial.`,`回到家，诺尔又听到了 koffie。学会几个词后，试着看能靠画面和动作听懂的荷兰语入门视频。这就是「可理解输入」。先看一段煮咖啡的教程吧。`),m(`Noor watches a Dutch coffee tutorial.`,`诺尔在看荷兰语咖啡教程。`)]],[r,i,a,s,c]=n[t],l=t===n.length-1;return T`<section class="start-page">
+ <div class="legend">${c0.map((t,n)=>`<span><i class="c`+n+`"></i>`+o(t)+` <b>`+e[n]+`</b></span>`).join(``)}</div>
+ <small>${o(`Each square is one word, grouped by frequency. Tap a block to explore 100 words.`)}</small></section>`}function u0(e){let t=o0(e);$(m(`Words `,`单词 `)+(e*100+1)+`–`+(e+1)*100,`<p>`+t.filter(e=>s0(e)===2).length+m(` of 100 mastered</p>`,` / 100 已掌握</p>`)+(t.some(e=>s0(e)<2)?R(`test`+e,o(`Take vocabulary test`)+` `+A(`arrow-right`)):``)+(t.some(X)?R(`restoreBand`+e,o(`Return skipped words to lessons`)):``)+`<div class="details">`+t.map(e=>`<div class="entry"><i class="c`+s0(e)+`"></i><div class="grow">`+f[e][0]+` · `+f[e][1]+`</div>`+(X(e)?R(`undo`+e,o(`Restore`),`small`):``)+`</div>`).join(``)+`</div>`)}function d0(e){let t=o0(e).filter(e=>s0(e)<2);if(!t.length)return;let n=Q(t).slice(0,10);I.close(),H={mode:`Vocabulary test`,badge:tf(B),score:0,attempts:0,points:0,firstTotal:n.length,test:{pool:t,sample:n,correct:[],passed:[]},total:n.length*2,done:0,queue:[...n.map(e=>({i:e})),...Q(n).map(e=>({i:e,spell:!0}))]},F.hidden=!0,su(L),oy()}function ev(e,t,n=!0){let r=new Set(B.known||[]);for(let n of e)t?r.add(n):r.delete(n);B.known=[...r],n&&q()}function tv(e,t){let n=em(B,e);n[t]=(n[t]??0)+1,q()}var nv=e=>R(`hear`+e,A(`volume-2`),`sound`,o(`Hear Dutch`)),rv=60,iv=()=>function(e,t,n){let r=new Set(t>=2&&t<=6?e.known:[]),i=new Set(t===1?e.stars:[]),a=Date.now(),o=n.trim().toLowerCase(),s=[()=>!0,e=>i.has(e),t=>!r.has(t)&&e.words[t]?.due<=a,t=>!r.has(t)&&e.words[t]?.level<5,t=>!r.has(t)&&e.words[t]?.level>=5,t=>!r.has(t)&&!e.words[t],e=>r.has(e),e=>g[e],e=>x[f[e][0]],e=>S[f[e][0]],e=>C[e],t=>e.words[t]?.unsure,t=>e.words[t]?.check30],c=[];o&&ep!==d&&(tp=f.map(([e,t])=>(e+` `+t).toLowerCase()),ep=d);let l=s[t];for(let e=0;e<f.length;e++)(!o||tp[e].includes(o))&&l(e)&&c.push(e);return c}(B,V,c_);function av(){O(np(B,iv(),rv,V),L.querySelector(`article`))}function ov(e){c_=e,rv=60,av()}var sv;function Z(e=!1){sv=z(),K?(F.hidden=!0,L.className=`welcome`,O(function(e,t){let n=[[`Koffie of thee?`,m(`Coffee or tea?`,`咖啡还是茶？`),m(`Three words, one decision`,`三个词，一个选择`),m(`Noor freezes at the café. Then she hears koffie. Starting with the words you hear most is a fast way to grasp the basics. Woord teaches 2,000 of them.`,`咖啡馆里，诺尔一时没听懂，直到她听见了 koffie。先学最常听到的词，就能快速入门。Woord 带你掌握 2,000 个荷兰语高频词。`),m(`A barista offers Noor coffee and tea.`,`咖啡师让诺尔在咖啡和茶之间选择。`)],[`Een koffie, graag.`,m(`A coffee, please.`,`请来一杯咖啡。`),m(`Give the word a picture`,`给单词配个画面`),m(`Noor imagines sailing down a canal in a giant cup of coffee. Now look away. Can you say what she ordered in Dutch?`,`诺尔想象自己坐在巨大的咖啡杯里，沿着运河漂流。现在移开视线，你能用荷兰语说出她点了什么吗？`),m(`Noor sails in a giant coffee cup.`,`诺尔坐着巨大的咖啡杯在运河上航行。`)],[`Ik zet koffie.`,m(`I’m making coffee.`,`我在煮咖啡。`),m(`Follow the story`,`跟着画面听懂荷兰语`),m(`At home, Noor hears koffie again. Once you know a few words, try beginner Dutch videos you can follow from the action. That’s comprehensible input. Start with a coffee tutorial.`,`回到家，诺尔又听到了 koffie。学会几个词后，试着看能靠画面和动作听懂的荷兰语入门视频。这就是「可理解输入」。先看一段煮咖啡的教程吧。`),m(`Noor watches a Dutch coffee tutorial.`,`诺尔在看荷兰语咖啡教程。`)]],[r,i,a,s,c]=n[t],l=t===n.length-1;return T`<section class="start-page">
     <div class="story-top">
       <div class="start-logo"><img src="./logo.svg" alt="" />Woord</div>
       <div class="language-switch">
@@ -672,7 +1068,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
             </div>
           </div>
           <div class="story-index">
-            ${n.map((e,n)=>T`<button data-a="panel${n}" aria-current=${n===t?`step`:E} aria-label=${m(`Panel `,`画面 `)+(n+1)}></button>`)}
+            ${n.map((e,n)=>T`<button data-a="panel${n}" aria-current=${n===t?`step`:D} aria-label=${m(`Panel `,`画面 `)+(n+1)}></button>`)}
           </div>
           <h1>${a}</h1>
           <p>${s}</p>
@@ -681,7 +1077,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
     <div class="start-actions">
       <button class="primary" data-a=${l?`offline`:`panel`+(t+1)}>
         ${l?o(`Start learning`):m(`Continue`,`继续`)}
-        ${A(`arrow-right`)}
+        ${j(`arrow-right`)}
       </button>
       <div class="story-links">
         ${l?T`<button data-a="panel1">${m(`Back`,`上一步`)}</button>`:T`<button data-a="offline">${m(`Skip story`,`跳过故事`)}</button>`}
@@ -695,10 +1091,10 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
       />
       <small>${o(`Progress stays on this device.`)}</small>
     </div>
-  </section>`}(r2,d_),L)):(D(lf(o_,s1()),F),sv(L,o_,e))}function sv(e,t,n=!1){if(D(t===0?function(){let e=Y(),t=c1(e),n=t.filter(a1).length;return T`${function(e,t,n,r){let i=t.learned||t.reviewed;return T`<div class="dateline">
+  </section>`}(i2,e1),L)):(O(lf(s_,c1()),F),cv(L,s_,e))}function cv(e,t,n=!1){if(O(t===0?function(){let e=Y(),t=l1(e),n=t.filter(o1).length;return T`${function(e,t,n,r){let i=t.learned||t.reviewed;return T`<div class="dateline">
       <span>${e}</span
       ><button data-a="info" class="small">
-        ${A(`graduation-cap`)} ${o(`Research`)}
+        ${j(`graduation-cap`)} ${o(`Research`)}
       </button>
     </div>
     <section class="hero">
@@ -707,7 +1103,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
         data-a="guide"
         aria-label=${o(`Explore Dutch starter lessons`)}
       >
-        ${o(`Dutch · 2,000 words`)} ${A(`chevron-right`)}
+        ${o(`Dutch · 2,000 words`)} ${j(`chevron-right`)}
       </button>
       <h1>${t.pending?i?`Welkom!`:`Hallo!`:`Goed zo!`}</h1>
       <div class="meta">
@@ -717,12 +1113,12 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
         ${n.length?d?`本课 `+n.length+` 个词`:n.length+(n.length===1?` word`:` words`)+` this lesson`:``}
       </div>
       <button data-a="daily" class="primary">
-        ${n.length?t.pending?o(i?`Continue lesson`:`Start lesson`):o(`Extra lesson`):o(`Practice words`)}${A(`arrow-right`)}
+        ${n.length?t.pending?o(i?`Continue lesson`:`Start lesson`):o(`Extra lesson`):o(`Practice words`)}${j(`arrow-right`)}
       </button>
     </section>`}(new Date().toLocaleDateString(i(),{weekday:`long`,day:`numeric`,month:`long`}),e,t,n)}${af(B,e)}${T`<div class="play-title">
       <h2>${o(`Quick practice`)}</h2>
       <button class="small" data-a="placement">
-        ${o(`Placement test`)} ${A(`chevron-right`)}
+        ${o(`Placement test`)} ${j(`chevron-right`)}
       </button>
     </div>
     <section class="modes">
@@ -735,21 +1131,21 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
           </button>`)}
     </section>
     <button class="row context-start" data-a="context">
-      ${A(`book-open`)}<span
+      ${j(`book-open`)}<span
         ><b>${o(`In context`)}</b>${o(`Fill in the missing Dutch word`)}</span
-      >${A(`arrow-right`)}
+      >${j(`arrow-right`)}
     </button>`}
-    ${O(sm(e.studied,e.mastered))}
-    <div class="record">${O(d1(e))}${O(e0())}</div>
+    ${k(sm(e.studied,e.mastered))}
+    <div class="record">${k(e0(e))}${k(t0())}</div>
     <div class="row lower">
       <h2>${o(`Vocabulary`)}</h2>
       <button data-a="p1" class="small">
-        ${o(`Word bank`)} ${A(`arrow-right`)}
+        ${o(`Word bank`)} ${j(`arrow-right`)}
       </button>
     </div>
-    ${O(c0())}`}():t===1?function(e,t,n){return T`<h2>${o(`Word bank`)}</h2>
+    ${k(l0())}`}():t===1?function(e,t,n){return T`<h2>${o(`Word bank`)}</h2>
     <label class="bank-search"
-      >${A(`search`)}<input
+      >${j(`search`)}<input
         type="search"
         placeholder=${o(`Search words or meanings`)}
         maxlength="60"
@@ -759,29 +1155,29 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
     <div class="filters">
       ${df.map((t,n)=>T`<button data-a="f${n}" class=${n===e?`active`:``}>${o(t)}</button>`)}
     </div>
-    <article></article>`}(V,s_,av):function(){let e=nm(B),t=Y(),n=Object.values(B.words),r=n.reduce((e,t)=>e+t.count,0);return T`<h2>${o(`Progress`)}</h2>
-    ${af(B,t)}${nu(B)}${O(sm(t.studied,t.mastered))}${O(e0())}${O(d1(t))}${O(c0())}${O(function(){let e=Object.values(B.words).filter(e=>e.check30),t=e.filter(e=>e.check30.passed).length;return`<section class="box panel retention"><h3>${o(`30-day recall`)}</h3>
+    <article></article>`}(V,c_,ov):function(){let e=nm(B),t=Y(),n=Object.values(B.words),r=n.reduce((e,t)=>e+t.count,0);return T`<h2>${o(`Progress`)}</h2>
+    ${af(B,t)}${nu(B)}${k(sm(t.studied,t.mastered))}${k(t0())}${k(e0(t))}${k(l0())}${k(function(){let e=Object.values(B.words).filter(e=>e.check30),t=e.filter(e=>e.check30.passed).length;return`<section class="box panel retention"><h3>${o(`30-day recall`)}</h3>
  <p><strong>${e.length?Math.round(t/e.length*100)+`%`:`—`}</strong> · ${t} ${m(`of`,`/`)} ${e.length} ${m(`words passed`,`个词通过`)}</p>
- ${l1(t/(e.length||1))}
+ ${u1(t/(e.length||1))}
  <p>${m(`After mastery, type the Dutch word on a due review at least 30 days after your last recorded attempt. Only the latest qualifying result for each word counts. Guesses don’t pass.`,`掌握后，间隔至少 30 天，在到期复习时拼写荷兰语单词。每个词仅计最近一次符合条件的成绩，猜测不算通过。`)}</p>
- ${e.length?R(`checks`,o(`See checked words`)+` `+k(`arrow-right`),`small`):``}</section>`}())}${O(function(){let e=B.model?.n||0,t=op(B),n=e=>e?(e/1e3).toFixed(1)+m(` s`,` 秒`):`—`;return`<section class="box panel adaptive"><div class="row"><h3>${o(`Smart review`)}</h3><b>${o(e>=20?`Active`:`Learning`)}</b></div>
+ ${e.length?R(`checks`,o(`See checked words`)+` `+A(`arrow-right`),`small`):``}</section>`}())}${k(function(){let e=B.model?.n||0,t=op(B),n=e=>e?(e/1e3).toFixed(1)+m(` s`,` 秒`):`—`;return`<section class="box panel adaptive"><div class="row"><h3>${o(`Smart review`)}</h3><b>${o(e>=20?`Active`:`Learning`)}</b></div>
  <div class="response-times"><span>${m(`Reading`,`阅读`)} <b>${n(t.reading)}</b></span><span>${o(`Listening`)} <b>${n(t.listening)}</b></span></div>
  <small>${m(`Median choice time after five different words per mode. Slower correct answers move up the due list. Guesses don’t count.`,`每种模式答对五个不同的词后显示选择用时中位数。答对但用时较长的词会优先复习。猜测不计入。`)}</small>
  <p>${e>=20?m(`Your model prioritizes likely misses among due words. Very overdue words still get a turn.`,`智能复习优先安排到期且容易忘记的词，也会安排过期较久的词。`):m(`Review previously studied words at least 10 minutes later to personalize your review order.`,`学习后至少间隔十分钟再复习，帮助系统为你调整复习顺序。`)}</p>
- ${e<20?l1(e/20):``}<small>${e.toLocaleString(`en-US`)}${e<20?` / 20`:``} ${m(`spaced answers · Trained on this device`,`次间隔答题 · 本机训练`)}</small></section>`}())}
+ ${e<20?u1(e/20):``}<small>${e.toLocaleString(`en-US`)}${e<20?` / 20`:``} ${m(`spaced answers · Trained on this device`,`次间隔答题 · 本机训练`)}</small></section>`}())}
     <section class="box panel">
       <h3>${o(`Learning history`)}</h3>
-      ${[[o(`Day streak`),s1()],[o(`Days active`),Object.keys(B.days).length],[o(`Answers`),e.attempts],[m(`Practice score`,`练习得分`),e.correct+` / `+e.attempts],[m(`Guesses`,`猜测`),e.guesses],[m(`Word views`,`单词浏览`),e.exposures],[m(`Listening replays`,`听力重播`),e.replays],[o(`First try accuracy`),r?Math.round(n.reduce((e,t)=>e+t.right-(t.guessedRight??0),0)*100/r)+`%`:`—`],[o(`Due now`),i_.filter(a1).length]].map(([e,t])=>T`<p class="row">${e}<b>${t}</b></p>`)}<small
+      ${[[o(`Day streak`),c1()],[o(`Days active`),Object.keys(B.days).length],[o(`Answers`),e.attempts],[m(`Practice score`,`练习得分`),e.correct+` / `+e.attempts],[m(`Guesses`,`猜测`),e.guesses],[m(`Word views`,`单词浏览`),e.exposures],[m(`Listening replays`,`听力重播`),e.replays],[o(`First try accuracy`),r?Math.round(n.reduce((e,t)=>e+t.right-(t.guessedRight??0),0)*100/r)+`%`:`—`],[o(`Due now`),a_.filter(o1).length]].map(([e,t])=>T`<p class="row">${e}<b>${t}</b></p>`)}<small
         >${m(`Mastered words have passed five spaced reviews including the first
         successful recall. You’ll keep seeing them at longer intervals.`,`按计划答对五次（含首次成功回忆）即算掌握。之后仍会复习，间隔更长。`)}</small
       >
     </section>
     <button data-a="info" class="small">
-      ${o(`Research & method`)} ${A(`info`)}
-    </button>`}(),e),t===1){let t=e.querySelector(`.filters`),r=t.querySelector(`.active`);t.scrollTo({left:r.offsetLeft-t.clientWidth/2+r.offsetWidth/2,behavior:n&&matchMedia(`(prefers-reduced-motion:no-preference)`).matches?`smooth`:`instant`}),D(np(B,rv(),nv,V),e.querySelector(`article`))}}var cv=function(e,t,n){let r;function i(i){r?.();let a=document.querySelector(`main`),o=Math.sign(i-e()),s=innerWidth,c=document.createElement(`main`),l=document.querySelector(`nav`),u=a.getBoundingClientRect().top;c.className=`tab-layer`,c.inert=!0,document.body.append(c),t(c,i);let d=e(),f=0,p=0,m=[],h=c;function g(){if(r===g){cancelAnimationFrame(p);for(let e of m)e.cancel();h.remove(),a.style.removeProperty(`transform`),c.style.removeProperty(`transform`),l.style.removeProperty(`--tab-position`),l.classList.remove(`scrubbing`),r===g&&(r=void 0)}}r=g;function _(){p=0,a.style.transform=ag(f),c.style.transform=ag(f+s*o),l.classList.add(`scrubbing`),l.style.setProperty(`--tab-position`,(d-f/s)*100+`%`)}return{drag:function(e){f=-o*Math.max(0,Math.min(s,-o*e)),p||=requestAnimationFrame(_)},finish:function(e){if(r!==g)return;cancelAnimationFrame(p),e&&(h=a,a.inert=!0,a.className=`tab-layer`,a.style.top=u+`px`,a.replaceWith(c),document.body.append(a),c.className=``,c.inert=!1,n(c,i),scrollTo(0,0)),l.classList.remove(`scrubbing`),l.style.removeProperty(`--tab-position`);let t=e?-s*o:0,d=Math.min(290,120+170*Math.abs(t-f)/s);for(let[e,n]of[[a,0],[c,s*o]])e.style.removeProperty(`transform`),m.push(e.animate([{transform:ag(f+n)},{transform:ag(t+n)}],{duration:d,easing:`cubic-bezier(.22,.74,.18,1)`,fill:`both`}));m[0].onfinish=g}}}let a;function o(t){let n=a;if(!n||n.id!==t.pointerId||(a=void 0,!n.direction))return;let r=(n.x-t.clientX)*n.direction,i=r/Math.max(1,t.timeStamp-n.at),o=t.type===`pointerup`&&(r>innerWidth*.3||r>42&&i>.48);n.transition?n.transition.finish(o):o&&s(e()+n.direction)}document.addEventListener(`pointerdown`,t=>{r?.(),a=void 0;let n=t.target;!rg.matches||t.pointerType!==`touch`||!t.isPrimary||e()<0||t.clientX<22||t.clientX>innerWidth-22||!n.closest(`main`)||n.closest(`.filters,.bank-search,input,select,textarea,a`)||document.activeElement?.matches(`input,textarea`)||(a={id:t.pointerId,x:t.clientX,y:t.clientY,at:t.timeStamp})}),document.addEventListener(`pointermove`,t=>{let n=a;if(!n||n.id!==t.pointerId)return;let r=t.clientX-n.x,o=t.clientY-n.y;if(!n.direction){if(Math.max(Math.abs(r),Math.abs(o))<10)return;let s=e()-Math.sign(r);if(Math.abs(r)<1.5*Math.abs(o)||s<0||s>2){a=void 0;return}n.direction=-Math.sign(r),document.querySelector(`main`).setPointerCapture(t.pointerId),ig.matches||(n.transition=i(s))}n.transition?.drag(r)},{passive:!0}),document.addEventListener(`pointerup`,o),document.addEventListener(`pointercancel`,o),document.addEventListener(`visibilitychange`,()=>{document.hidden&&(a=void 0,r?.())}),window.addEventListener(`resize`,()=>{a=void 0,r?.()});function s(a){if(r?.(),a!==e()&&rg.matches&&!ig.matches)i(a).finish(!0);else{let e=document.querySelector(`main`);t(e,a),n(e,a),scrollTo(0,0)}}return s}(()=>K||H||c_||I.open?-1:o_,sv,(e,t)=>{o_=t,L=e,ov=z(),D(lf(o_,s1()),F)}),Q=e=>{e=[...e];for(let t=e.length-1;t>0;t--){let n=Math.floor(Math.random()*(t+1));[e[t],e[n]]=[e[n],e[t]]}return e},lv=e=>f[e][1].split(` / `).map(e=>e.replace(/(?: \(.+\)|（.+）)$/,``));function uv(e){eg(e,f[e][0],U,B.deviceVoice)}nh(0);function dv(){let e=f.map(([e,t])=>[t,e[0],e.length].join(`|`)),t=new Map;for(let n of e)t.set(n,(t.get(n)??0)+1);return new Set(i_.filter(n=>t.get(e[n])===1))}var ey=dv();function ty(e,t){let n=(t?ne[t]:cl.flatMap(e=>ne[e])).filter(e=>!X(e)&&(t!==void 0||J(e)?.count>0));if(!n.length&&!t)return U(o(`Study words in a daily lesson to unlock sentence practice.`));if(!n.length)return U(o(`These words are set aside. Restore them in Word bank to practice.`));let r=t=>J(t)?.[e]===void 0?0:J(t)[e]?2:1,i=Q(n).sort((e,t)=>r(e)-r(t)).slice(0,10);ny(e===`context`?`In context`:`Listening`,i)}function ny(e,t){if(t.length||(t=Q(i0()).slice(0,10)),!t.length)return U(o(`All words set aside. Restore some in the word bank.`));navigator.storage?.persist?.().catch(()=>{}),H={badge:tf(B),mode:e,total:t.length,score:0,attempts:0,points:0,firstTotal:t.length,queue:[],done:0};for(let n=0;n<t.length;){let r=t.slice(n,n+4);if(e===`Daily lesson`&&J(r[0])){let e=r.findIndex(e=>!J(e));e>0&&r.splice(e)}n+=r.length,e===`Daily lesson`&&H.queue.push(...r.filter(e=>!J(e)).map(e=>({i:e,intro:!0}))),H.queue.push(...Q(r).map(t=>({i:t,spell:e===`In context`||e===`Daily lesson`&&([1,3,5,6,7].includes(J(t)?.level)||J(t)?.unsure)&&(!!y[t]||ey.has(t))})))}let n=Q(H.queue.filter(e=>e.intro).map(({i:e})=>({i:e,repeat:!0})));n.length>1&&n[0].i===H.queue.at(-1)?.i&&n.reverse(),H.queue.push(...n),H.total+=n.length,F.hidden=!0,su(L),ay()}function ry(e){let t=f[e][0],n=g[e],r=S[t]||x[t];return(n?`<p lang="nl">`+n[0]+`<br><small lang="`+i()+`">`+n[1]+`</small></p>`:``)+(r?`<p class="note"><b>`+(S[t]?o(`False friend`):o(`English link`))+`</b> · `+r+`</p>`:``)}function iy(e){let t=[e],n=new Set(lv(e)),r=i_.slice();for(;r.length&&t.length<4;){let e=Math.floor(Math.random()*r.length),i=r[e];r[e]=r[r.length-1],r.pop();let a=lv(i);a.some(e=>n.has(e))||(t.push(i),a.forEach(e=>n.add(e)))}return Q(t)}function ay(){rh();let e=H;if(e.regrade=void 0,e.shownAt=void 0,e.item=e.queue.shift(),!e.item){if(dh(`complete`),e.test)return function(e){let t=e.sample.filter(t=>!e.passed.includes(t)),n=e.passed.length>=9&&e.pool.length>e.sample.length;D(O(`<section class="box panel finish">${r_}<h2>${e.passed.length} ${m(`of`,`/`)} ${e.sample.length} ${m(`passed`,`通过`)}</h2><p>${m(`Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.`,`双向答对的单词已跳过，可随时在“词库 → 已跳过”中恢复。`)}</p>
+      ${o(`Research & method`)} ${j(`info`)}
+    </button>`}(),e),t===1){let t=e.querySelector(`.filters`),r=t.querySelector(`.active`);t.scrollTo({left:r.offsetLeft-t.clientWidth/2+r.offsetWidth/2,behavior:n&&matchMedia(`(prefers-reduced-motion:no-preference)`).matches?`smooth`:`instant`}),O(np(B,iv(),rv,V),e.querySelector(`article`))}}var lv=function(e,t,n){let r;function i(i){r?.();let a=document.querySelector(`main`),o=Math.sign(i-e()),s=innerWidth,c=document.createElement(`main`),l=document.querySelector(`nav`),u=a.getBoundingClientRect().top;c.className=`tab-layer`,c.inert=!0,document.body.append(c),t(c,i);let d=e(),f=0,p=0,m=[],h=c;function g(){if(r===g){cancelAnimationFrame(p);for(let e of m)e.cancel();h.remove(),a.style.removeProperty(`transform`),c.style.removeProperty(`transform`),l.style.removeProperty(`--tab-position`),l.classList.remove(`scrubbing`),r===g&&(r=void 0)}}r=g;function _(){p=0,a.style.transform=og(f),c.style.transform=og(f+s*o),l.classList.add(`scrubbing`),l.style.setProperty(`--tab-position`,(d-f/s)*100+`%`)}return{drag:function(e){f=-o*Math.max(0,Math.min(s,-o*e)),p||=requestAnimationFrame(_)},finish:function(e){if(r!==g)return;cancelAnimationFrame(p),e&&(h=a,a.inert=!0,a.className=`tab-layer`,a.style.top=u+`px`,a.replaceWith(c),document.body.append(a),c.className=``,c.inert=!1,n(c,i),scrollTo(0,0)),l.classList.remove(`scrubbing`),l.style.removeProperty(`--tab-position`);let t=e?-s*o:0,d=Math.min(290,120+170*Math.abs(t-f)/s);for(let[e,n]of[[a,0],[c,s*o]])e.style.removeProperty(`transform`),m.push(e.animate([{transform:og(f+n)},{transform:og(t+n)}],{duration:d,easing:`cubic-bezier(.22,.74,.18,1)`,fill:`both`}));m[0].onfinish=g}}}let a;function o(t){let n=a;if(!n||n.id!==t.pointerId||(a=void 0,!n.direction))return;let r=(n.x-t.clientX)*n.direction,i=r/Math.max(1,t.timeStamp-n.at),o=t.type===`pointerup`&&(r>innerWidth*.3||r>42&&i>.48);n.transition?n.transition.finish(o):o&&s(e()+n.direction)}document.addEventListener(`pointerdown`,t=>{r?.(),a=void 0;let n=t.target;!ig.matches||t.pointerType!==`touch`||!t.isPrimary||e()<0||t.clientX<22||t.clientX>innerWidth-22||!n.closest(`main`)||n.closest(`.filters,.bank-search,input,select,textarea,a`)||document.activeElement?.matches(`input,textarea`)||(a={id:t.pointerId,x:t.clientX,y:t.clientY,at:t.timeStamp})}),document.addEventListener(`pointermove`,t=>{let n=a;if(!n||n.id!==t.pointerId)return;let r=t.clientX-n.x,o=t.clientY-n.y;if(!n.direction){if(Math.max(Math.abs(r),Math.abs(o))<10)return;let s=e()-Math.sign(r);if(Math.abs(r)<1.5*Math.abs(o)||s<0||s>2){a=void 0;return}n.direction=-Math.sign(r),document.querySelector(`main`).setPointerCapture(t.pointerId),ag.matches||(n.transition=i(s))}n.transition?.drag(r)},{passive:!0}),document.addEventListener(`pointerup`,o),document.addEventListener(`pointercancel`,o),document.addEventListener(`visibilitychange`,()=>{document.hidden&&(a=void 0,r?.())}),window.addEventListener(`resize`,()=>{a=void 0,r?.()});function s(a){if(r?.(),a!==e()&&ig.matches&&!ag.matches)i(a).finish(!0);else{let e=document.querySelector(`main`);t(e,a),n(e,a),scrollTo(0,0)}}return s}(()=>K||H||l_||I.open?-1:s_,cv,(e,t)=>{s_=t,L=e,sv=z(),O(lf(s_,c1()),F)}),Q=e=>{e=[...e];for(let t=e.length-1;t>0;t--){let n=Math.floor(Math.random()*(t+1));[e[t],e[n]]=[e[n],e[t]]}return e},uv=e=>f[e][1].split(` / `).map(e=>e.replace(/(?: \(.+\)|（.+）)$/,``));function dv(e){tg(e,f[e][0],U,B.deviceVoice)}rh(0);function ey(){let e=f.map(([e,t])=>[t,e[0],e.length].join(`|`)),t=new Map;for(let n of e)t.set(n,(t.get(n)??0)+1);return new Set(a_.filter(n=>t.get(e[n])===1))}var ty=ey();function ny(e,t){let n=(t?ne[t]:cl.flatMap(e=>ne[e])).filter(e=>!X(e)&&(t!==void 0||J(e)?.count>0));if(!n.length&&!t)return U(o(`Study words in a daily lesson to unlock sentence practice.`));if(!n.length)return U(o(`These words are set aside. Restore them in Word bank to practice.`));let r=t=>J(t)?.[e]===void 0?0:J(t)[e]?2:1,i=Q(n).sort((e,t)=>r(e)-r(t)).slice(0,10);ry(e===`context`?`In context`:`Listening`,i)}function ry(e,t){if(t.length||(t=Q(a0()).slice(0,10)),!t.length)return U(o(`All words set aside. Restore some in the word bank.`));navigator.storage?.persist?.().catch(()=>{}),H={badge:tf(B),mode:e,total:t.length,score:0,attempts:0,points:0,firstTotal:t.length,queue:[],done:0};for(let n=0;n<t.length;){let r=t.slice(n,n+4);if(e===`Daily lesson`&&J(r[0])){let e=r.findIndex(e=>!J(e));e>0&&r.splice(e)}n+=r.length,e===`Daily lesson`&&H.queue.push(...r.filter(e=>!J(e)).map(e=>({i:e,intro:!0}))),H.queue.push(...Q(r).map(t=>({i:t,spell:e===`In context`||e===`Daily lesson`&&([1,3,5,6,7].includes(J(t)?.level)||J(t)?.unsure)&&(!!y[t]||ty.has(t))})))}let n=Q(H.queue.filter(e=>e.intro).map(({i:e})=>({i:e,repeat:!0})));n.length>1&&n[0].i===H.queue.at(-1)?.i&&n.reverse(),H.queue.push(...n),H.total+=n.length,F.hidden=!0,su(L),oy()}function iy(e){let t=f[e][0],n=g[e],r=S[t]||x[t];return(n?`<p lang="nl">`+n[0]+`<br><small lang="`+i()+`">`+n[1]+`</small></p>`:``)+(r?`<p class="note"><b>`+(S[t]?o(`False friend`):o(`English link`))+`</b> · `+r+`</p>`:``)}function ay(e){let t=[e],n=new Set(uv(e)),r=a_.slice();for(;r.length&&t.length<4;){let e=Math.floor(Math.random()*r.length),i=r[e];r[e]=r[r.length-1],r.pop();let a=uv(i);a.some(e=>n.has(e))||(t.push(i),a.forEach(e=>n.add(e)))}return Q(t)}function oy(){ih();let e=H;if(e.regrade=void 0,e.shownAt=void 0,e.item=e.queue.shift(),!e.item){if(eg(`complete`),e.test)return function(e){let t=e.sample.filter(t=>!e.passed.includes(t)),n=e.passed.length>=9&&e.pool.length>e.sample.length;O(k(`<section class="box panel finish">${i_}<h2>${e.passed.length} ${m(`of`,`/`)} ${e.sample.length} ${m(`passed`,`通过`)}</h2><p>${m(`Words you got right in both directions are now set aside. Restore them anytime in Word bank → Set aside.`,`双向答对的单词已跳过，可随时在“词库 → 已跳过”中恢复。`)}</p>
  ${t.length?m(`<p>Keep learning · `,`<p>继续学习 · `)+t.map(e=>f[e][0]).join(`, `)+`</p>`:``}
  ${n?m(`<p>Confident with the rest of this block? Skip the `,`<p>确定已熟悉其余单词？还可跳过 `)+(e.pool.length-e.sample.length)+m(` untested words too. Missed words stay in lessons.</p>`,` 个未测试的词。错词将保留在课程中。</p>`)+R(`skipBand`,o(`Skip remaining words`),`secondary`):``}
- ${R(`exit`,o(`Done`),`primary`)}</section>`),L)}(e.test);let t=tf(B),n=[];t.studied.last>e.badge.studied.last&&n.push(t.studied.last+m(` words studied`,` 个已学词`)),t.last>e.badge.last&&n.push(t.last+m(` words recalled`,` 个已回忆词`));let{pending:r}=Y(),i=e.mode===`Daily lesson`&&r>0?R(`daily`,o(`Continue`)+` · `+Math.min(10,r)+m(` words`,` 个词`)+k(`arrow-right`),`primary`):``;D(O(`<section class="box panel finish">${n.length?`<div class="celebrate"><svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div><h2>`+n.join(`<br>`)+`</h2>`:r_+`<h2>Goed gedaan!</h2>`}<p>${e.score} ${m(`of`,`/`)} ${e.firstTotal} ${m(`correct on the first try`,`首次答对`)}<br><b>${m(`Practice score`,`练习得分`)} · ${e.points} / ${e.attempts}</b></p>${e0()}${i}${R(`exit`,o(i?`Finish for now`:`Done`),i?`small`:`primary`)}<div>${R(`shareFile`,k(`download`)+` `+o(`Save a backup`),`small`)}</div></section>`),L);return}let{i:t}=e.item;e.lock=!1,e.guess=!1,D(ed(e,e.item,o1(t),()=>iy(t),B.drawings?.[t]),L),e.item.intro&&ev(t,`intro`),nh(t);let n=L.querySelector(`input`);n&&function(e,t,n){let r,i=!1,a=()=>e.value.trim().normalize().toLowerCase();function o(o=!1){if(clearTimeout(r),i||!e.isConnected)return;let s=a();if(s){if(s===t||o)return n(s===t);s.length>=t.length&&(r=window.setTimeout(()=>{e.isConnected&&a()===s&&n(!1)},1200))}}e.addEventListener(`compositionstart`,()=>{i=!0,clearTimeout(r)}),e.addEventListener(`compositionend`,()=>{i=!1,o()}),e.addEventListener(`input`,e=>{e.isComposing||o()}),e.form.onsubmit=e=>{e.preventDefault(),o(!0)},e.focus({preventScroll:!0})}(n,f[t][0],sy),!e.test&&!e.item.retry&&L.querySelector(`[data-a^=answer]`)&&!document.hidden&&(e.shownAt=performance.now()),(e.mode===`Listening`||ch.enabled&&!n)&&uv(t)}function oy(){H&&(H.shownAt=void 0)}function sy(e){let t=H;if(t.lock||(t.lock=!0,!t.item))return;let{i:n,retry:r}=t.item,i=ch.enabled&&!!L.querySelector(`#actions input`);dh(e?`correct`:`incorrect`,i?()=>uv(n):void 0);let a=t.item,s=t.shownAt===void 0?0:Math.round(performance.now()-t.shownAt),c=s>=200&&s<=3e4?s:void 0;P(`.guess`)?.remove();let l=()=>!1;if(t.test){let r=t.test;l=t=>{if(e){let e=!t;a.spell?r.correct.includes(n)&&(r.passed=r.passed.filter(e=>e!==n),e&&r.passed.push(n),d0([n],e,!1)):(r.correct=r.correct.filter(e=>e!==n),e&&r.correct.push(n))}return!1},t.done++,P(`.unsure`)?.remove()}else if(!r&&!a.repeat){let r=Date.now(),i=z();B.plan??={months:6,start:r};let o=t.mode===`Listening`?`listening`:a.spell&&y[n]?`context`:t.mode===`Typing`||a.spell?`typing`:void 0,s=function(e,t,n,r,i,a,o,s){let c=e.words[t]??{first:r,level:0,count:0,right:0,due:0},l=e.model;return r=>{let u={...c};e.model=l&&{...l},o&&(u[o]=a&&!r);let d=im(e,u,n,{ok:a,guessed:r,typed:o===`typing`||o===`context`},i);return!a||r?delete u.selection:s!==void 0&&(u.selection={mode:o===`listening`?`listening`:`reading`,ms:s}),e.words[t]=u,d}}(B,n,f[n][0],i,r,e,o,c),u=t.score,d=B.days[i]??=[];d.includes(n)||d.push(n),l=n=>{let r=s(n);return t.score=u+Number(e&&!n),r}}let u=t.test?`placement`:r?`retry`:a.repeat?`repeat`:void 0,d=u?tm(B,n,u,e):void 0,p=t.points;if(t.attempts++,!t.test){if(!e&&!r){let e=Math.min(3,t.queue.length);for(;e<t.queue.length&&(t.queue[e-1]?.i===n||t.queue[e]?.i===n);)e++;t.queue.splice(e,0,{...a,retry:!0})}else t.done++}P(`.lesson .meter div`).style.width=100*t.done/t.total+`%`,P(`.lesson > .row > b`).textContent=t.done+` / `+t.total,document.querySelectorAll(`.opts button`).forEach(e=>{e.disabled=!0,e.dataset.a===`answer`+n&&e.classList.add(`correct`)}),P(`.opts`)||(P(`#actions`).innerHTML=``),t.regrade=()=>{let r=l(!!t.guess);d?.(!!t.guess),t.points=p+Number(e&&!t.guess),q(),D(function(e,t,n,r,i,a){let{i:s,retry:c}=t;return T`<div class="row">
+ ${R(`exit`,o(`Done`),`primary`)}</section>`),L)}(e.test);let t=tf(B),n=[];t.studied.last>e.badge.studied.last&&n.push(t.studied.last+m(` words studied`,` 个已学词`)),t.last>e.badge.last&&n.push(t.last+m(` words recalled`,` 个已回忆词`));let{pending:r}=Y(),i=e.mode===`Daily lesson`&&r>0?R(`daily`,o(`Continue`)+` · `+Math.min(10,r)+m(` words`,` 个词`)+A(`arrow-right`),`primary`):``;O(k(`<section class="box panel finish">${n.length?`<div class="celebrate"><svg class="medal" viewBox="0 0 56 56" aria-hidden="true"><circle cx="28" cy="28" r="26" fill="none" stroke="currentColor"/><circle cx="28" cy="28" r="22" fill="none" stroke="currentColor" stroke-width=".6"/><path d="M12 19Q20 18 28 24Q36 18 44 19V36Q35 35 28 41Q21 35 12 36ZM28 24V41M16 24L24 26M16 28L24 30M32 26L40 24M32 30L40 28" fill="none" stroke="currentColor" stroke-width="1.5"/></svg></div><h2>`+n.join(`<br>`)+`</h2>`:i_+`<h2>Goed gedaan!</h2>`}<p>${e.score} ${m(`of`,`/`)} ${e.firstTotal} ${m(`correct on the first try`,`首次答对`)}<br><b>${m(`Practice score`,`练习得分`)} · ${e.points} / ${e.attempts}</b></p>${t0()}${i}${R(`exit`,o(i?`Finish for now`:`Done`),i?`small`:`primary`)}<div>${R(`shareFile`,A(`download`)+` `+o(`Save a backup`),`small`)}</div></section>`),L);return}let{i:t}=e.item;e.lock=!1,e.guess=!1,O(ed(e,e.item,s1(t),()=>ay(t),B.drawings?.[t]),L),e.item.intro&&tv(t,`intro`),rh(t);let n=L.querySelector(`input`);n&&function(e,t,n){let r,i=!1,a=()=>e.value.trim().normalize().toLowerCase();function o(o=!1){if(clearTimeout(r),i||!e.isConnected)return;let s=a();if(s){if(s===t||o)return n(s===t);s.length>=t.length&&(r=window.setTimeout(()=>{e.isConnected&&a()===s&&n(!1)},1200))}}e.addEventListener(`compositionstart`,()=>{i=!0,clearTimeout(r)}),e.addEventListener(`compositionend`,()=>{i=!1,o()}),e.addEventListener(`input`,e=>{e.isComposing||o()}),e.form.onsubmit=e=>{e.preventDefault(),o(!0)},e.focus({preventScroll:!0})}(n,f[t][0],cy),!e.test&&!e.item.retry&&L.querySelector(`[data-a^=answer]`)&&!document.hidden&&(e.shownAt=performance.now()),(e.mode===`Listening`||lh.enabled&&!n)&&dv(t)}function sy(){H&&(H.shownAt=void 0)}function cy(e){let t=H;if(t.lock||(t.lock=!0,!t.item))return;let{i:n,retry:r}=t.item,i=lh.enabled&&!!L.querySelector(`#actions input`);eg(e?`correct`:`incorrect`,i?()=>dv(n):void 0);let a=t.item,s=t.shownAt===void 0?0:Math.round(performance.now()-t.shownAt),c=s>=200&&s<=3e4?s:void 0;P(`.guess`)?.remove();let l=()=>!1;if(t.test){let r=t.test;l=t=>{if(e){let e=!t;a.spell?r.correct.includes(n)&&(r.passed=r.passed.filter(e=>e!==n),e&&r.passed.push(n),ev([n],e,!1)):(r.correct=r.correct.filter(e=>e!==n),e&&r.correct.push(n))}return!1},t.done++,P(`.unsure`)?.remove()}else if(!r&&!a.repeat){let r=Date.now(),i=z();B.plan??={months:6,start:r};let o=t.mode===`Listening`?`listening`:a.spell&&y[n]?`context`:t.mode===`Typing`||a.spell?`typing`:void 0,s=function(e,t,n,r,i,a,o,s){let c=e.words[t]??{first:r,level:0,count:0,right:0,due:0},l=e.model;return r=>{let u={...c};e.model=l&&{...l},o&&(u[o]=a&&!r);let d=im(e,u,n,{ok:a,guessed:r,typed:o===`typing`||o===`context`},i);return!a||r?delete u.selection:s!==void 0&&(u.selection={mode:o===`listening`?`listening`:`reading`,ms:s}),e.words[t]=u,d}}(B,n,f[n][0],i,r,e,o,c),u=t.score,d=B.days[i]??=[];d.includes(n)||d.push(n),l=n=>{let r=s(n);return t.score=u+Number(e&&!n),r}}let u=t.test?`placement`:r?`retry`:a.repeat?`repeat`:void 0,d=u?tm(B,n,u,e):void 0,p=t.points;if(t.attempts++,!t.test){if(!e&&!r){let e=Math.min(3,t.queue.length);for(;e<t.queue.length&&(t.queue[e-1]?.i===n||t.queue[e]?.i===n);)e++;t.queue.splice(e,0,{...a,retry:!0})}else t.done++}P(`.lesson .meter div`).style.width=100*t.done/t.total+`%`,P(`.lesson > .row > b`).textContent=t.done+` / `+t.total,document.querySelectorAll(`.opts button`).forEach(e=>{e.disabled=!0,e.dataset.a===`answer`+n&&e.classList.add(`correct`)}),P(`.opts`)||(P(`#actions`).innerHTML=``),t.regrade=()=>{let r=l(!!t.guess);d?.(!!t.guess),t.points=p+Number(e&&!t.guess),q(),O(function(e,t,n,r,i,a){let{i:s,retry:c}=t;return T`<div class="row">
       <div>
         <h3>
           ${n?o(`Correct!`):e.test?o(`Keep practicing`):o(c?`Review again later`:`Let’s revisit this`)}
@@ -792,42 +1188,42 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
     </div>
     <div class="confidence-row">
       <button data-a="guessed" aria-pressed=${!!e.guess}>
-        ${e.guess?A(`check`):E}${m(`I guessed`,`我是猜的`)}
+        ${e.guess?j(`check`):D}${m(`I guessed`,`我是猜的`)}
       </button>
       <small
-        >${i===void 0?E:T`${A(`clock`)}${(i/1e3).toFixed(1)}${m(` s`,` 秒`)} · `}${m(`Score`,`得分`)}
+        >${i===void 0?D:T`${j(`clock`)}${(i/1e3).toFixed(1)}${m(` s`,` 秒`)} · `}${m(`Score`,`得分`)}
         ${e.points}/${e.attempts}</small
       >
     </div>
-    ${e.test?E:O(de(s,a))}
-    ${r?T`<p>${o(`30-day recall ·`)} ${n&&!e.guess?o(`Passed`):o(`Missed`)}</p>`:E}
-    ${e.guess&&e.test?T`<p>${m(`This word stays in your lessons.`,`这个词将保留在课程中。`)}</p>`:n&&e.guess&&(c||t.repeat)?T`<p>${m(`Correct guess. No practice point.`,`猜对了，本题不计分。`)}</p>`:n&&e.guess?T`<p>${o(`Correct guess. Your level stays the same. Due again within a day.`)}</p>`:E}
-    ${!e.test&&(!n||e.guess||t.spell&&y[s])?du(s):E}<button
+    ${e.test?D:k(et(s,a))}
+    ${r?T`<p>${o(`30-day recall ·`)} ${n&&!e.guess?o(`Passed`):o(`Missed`)}</p>`:D}
+    ${e.guess&&e.test?T`<p>${m(`This word stays in your lessons.`,`这个词将保留在课程中。`)}</p>`:n&&e.guess&&(c||t.repeat)?T`<p>${m(`Correct guess. No practice point.`,`猜对了，本题不计分。`)}</p>`:n&&e.guess?T`<p>${o(`Correct guess. Your level stays the same. Due again within a day.`)}</p>`:D}
+    ${!e.test&&(!n||e.guess||t.spell&&y[s])?du(s):D}<button
       data-a="next"
       class="primary"
     >
       ${o(`Continue`)}
-    </button>`}(t,a,e,r,c,B.drawings?.[n]),P(`#feedback`))},t.regrade()}document.addEventListener(`visibilitychange`,oy),window.addEventListener(`blur`,oy),function(e){let t;function n(){t=void 0,e.classList.remove(`dragging`),e.style.removeProperty(`--pull`),e.style.removeProperty(`--shade`)}e.addEventListener(`pointerdown`,n=>{let r=n.target;sg.matches&&n.isPrimary&&n.button===0&&r.closest(`.sheet-title`)&&!r.closest(`button`)&&(e.setPointerCapture(n.pointerId),t={id:n.pointerId,...ug(n.clientY,n.timeStamp,e.offsetHeight)})}),e.addEventListener(`pointermove`,n=>{t?.id===n.pointerId&&dg(e,t,n.clientY,n.timeStamp)}),e.addEventListener(`pointerup`,r=>{t?.id===r.pointerId&&(e_(e,t,r.clientY,r.timeStamp),n())}),e.addEventListener(`lostpointercapture`,e=>{t?.id===e.pointerId&&n()}),e.addEventListener(`close`,()=>{t_?.cancel(),n()}),e.addEventListener(`click`,t=>{let n=t.target.closest(`summary`)?.parentElement;n instanceof HTMLDetailsElement&&sg.matches&&!og.matches&&(t.preventDefault(),n_(e,()=>{n.open=!n.open}))}),document.addEventListener(`touchstart`,t=>{let r=t.target;if(!sg.matches||t.touches.length!==1||r.closest(`.sheet-title,input,textarea,select,.filters,form,.sketch`))return;let i=document.querySelector(`main`),a=e.open;if(a?!e.contains(r)||r===e:i.classList.contains(`lesson`)||!i.contains(r))return;let o=a?e.querySelector(`.sheet-body`):document.documentElement,s=o.scrollTop<=0,c=o.scrollTop+o.clientHeight>=o.scrollHeight-1;if(a?!s:!s&&!c)return;let l=t.touches[0],u=ug(l.clientY,t.timeStamp,a?e.offsetHeight:o.clientHeight),d;function f(t){if(t.touches.length!==1||!t.cancelable||a!==e.open)return p();let n=t.touches[0],r=n.clientY-u.y;if(!d){if(Math.abs(r)<4)return;if(Math.abs(n.clientX-l.clientX)>Math.abs(r)||(r>0?!s:a||!c)||(d=a?`sheet`:`bounce`)==`bounce`&&og.matches)return p()}if(t.preventDefault(),d===`sheet`)dg(e,u,n.clientY,t.timeStamp);else{let e=60*Math.tanh(r/135);i.classList.add(`stretching`),i.style.translate=`0 `+e+`px`}}function p(t){document.removeEventListener(`touchmove`,f),document.removeEventListener(`touchend`,p),document.removeEventListener(`touchcancel`,p),d===`sheet`?(t?.type===`touchend`&&e_(e,u,t.changedTouches[0].clientY,t.timeStamp),n()):d===`bounce`&&(i.classList.remove(`stretching`),i.style.removeProperty(`translate`))}document.addEventListener(`touchmove`,f,{passive:!1}),document.addEventListener(`touchend`,p,{passive:!0}),document.addEventListener(`touchcancel`,p,{passive:!0})},{passive:!0})}(I),I.addEventListener(`click`,e=>{if(e.target!==I)return;let t=I.getBoundingClientRect();(e.clientY<t.top||e.clientY>t.bottom||e.clientX<t.left||e.clientX>t.right)&&I.close()});function $(e,t){n_(I,()=>{I.setAttribute(`aria-label`,e),D(T`<div class="row sheet-title">
+    </button>`}(t,a,e,r,c,B.drawings?.[n]),P(`#feedback`))},t.regrade()}document.addEventListener(`visibilitychange`,sy),window.addEventListener(`blur`,sy),function(e){let t;function n(){t=void 0,e.classList.remove(`dragging`),e.style.removeProperty(`--pull`),e.style.removeProperty(`--shade`)}e.addEventListener(`pointerdown`,n=>{let r=n.target;cg.matches&&n.isPrimary&&n.button===0&&r.closest(`.sheet-title`)&&!r.closest(`button`)&&(e.setPointerCapture(n.pointerId),t={id:n.pointerId,...dg(n.clientY,n.timeStamp,e.offsetHeight)})}),e.addEventListener(`pointermove`,n=>{t?.id===n.pointerId&&e_(e,t,n.clientY,n.timeStamp)}),e.addEventListener(`pointerup`,r=>{t?.id===r.pointerId&&(t_(e,t,r.clientY,r.timeStamp),n())}),e.addEventListener(`lostpointercapture`,e=>{t?.id===e.pointerId&&n()}),e.addEventListener(`close`,()=>{n_?.cancel(),n()}),e.addEventListener(`click`,t=>{let n=t.target.closest(`summary`)?.parentElement;n instanceof HTMLDetailsElement&&cg.matches&&!sg.matches&&(t.preventDefault(),r_(e,()=>{n.open=!n.open}))}),document.addEventListener(`touchstart`,t=>{let r=t.target;if(!cg.matches||t.touches.length!==1||r.closest(`.sheet-title,input,textarea,select,.filters,form,.sketch`))return;let i=document.querySelector(`main`),a=e.open;if(a?!e.contains(r)||r===e:i.classList.contains(`lesson`)||!i.contains(r))return;let o=a?e.querySelector(`.sheet-body`):document.documentElement,s=o.scrollTop<=0,c=o.scrollTop+o.clientHeight>=o.scrollHeight-1;if(a?!s:!s&&!c)return;let l=t.touches[0],u=dg(l.clientY,t.timeStamp,a?e.offsetHeight:o.clientHeight),d;function f(t){if(t.touches.length!==1||!t.cancelable||a!==e.open)return p();let n=t.touches[0],r=n.clientY-u.y;if(!d){if(Math.abs(r)<4)return;if(Math.abs(n.clientX-l.clientX)>Math.abs(r)||(r>0?!s:a||!c)||(d=a?`sheet`:`bounce`)==`bounce`&&sg.matches)return p()}if(t.preventDefault(),d===`sheet`)e_(e,u,n.clientY,t.timeStamp);else{let e=60*Math.tanh(r/135);i.classList.add(`stretching`),i.style.translate=`0 `+e+`px`}}function p(t){document.removeEventListener(`touchmove`,f),document.removeEventListener(`touchend`,p),document.removeEventListener(`touchcancel`,p),d===`sheet`?(t?.type===`touchend`&&t_(e,u,t.changedTouches[0].clientY,t.timeStamp),n()):d===`bounce`&&(i.classList.remove(`stretching`),i.style.removeProperty(`translate`))}document.addEventListener(`touchmove`,f,{passive:!1}),document.addEventListener(`touchend`,p,{passive:!0}),document.addEventListener(`touchcancel`,p,{passive:!0})},{passive:!0})}(I),I.addEventListener(`click`,e=>{if(e.target!==I)return;let t=I.getBoundingClientRect();(e.clientY<t.top||e.clientY>t.bottom||e.clientX<t.left||e.clientX>t.right)&&I.close()});function $(e,t){r_(I,()=>{I.setAttribute(`aria-label`,e),O(T`<div class="row sheet-title">
           <h3 tabindex="-1" autofocus>${e}</h3>
-          <button data-a="close" aria-label=${o(`Close`)}>${A(`x`)}</button>
+          <button data-a="close" aria-label=${o(`Close`)}>${j(`x`)}</button>
         </div>
-        <div class="sheet-body">${O(t)}</div>`,I),I.open||I.showModal(),I.querySelector(`.sheet-body`).scrollTop=0,I.querySelector(`h3`).focus({preventScroll:!0})})}var cy=null;window.addEventListener(`beforeinstallprompt`,e=>{e.preventDefault(),cy=e}),window.addEventListener(`appinstalled`,()=>{cy=null,U(o(`Woord installed`))});var ly=()=>window.matchMedia(`(display-mode: standalone)`).matches||navigator.standalone;async function uy(){if(ly())return $(o(`Woord is installed`),`<p>`+m(`Open Woord online once to cache lessons and pronunciation for offline study.`,`联网打开一次 Woord，即可缓存课程和发音，供离线学习。`)+`</p>`);if(cy){let e=cy;cy=null;try{await e.prompt(),await e.userChoice;return}catch{}}$(o(`Install Woord`),`<h4>Android</h4><p>${m(`Open Woord in Chrome. Tap ⋮ → Add to Home screen → Install. On some phones choose Install app directly from the menu.`,`在 Chrome 打开 Woord，点按 ⋮ → 添加到主屏幕 → 安装。部分设备可直接选择安装应用。`)}</p>
+        <div class="sheet-body">${k(t)}</div>`,I),I.open||I.showModal(),I.querySelector(`.sheet-body`).scrollTop=0,I.querySelector(`h3`).focus({preventScroll:!0})})}var ly=null;window.addEventListener(`beforeinstallprompt`,e=>{e.preventDefault(),ly=e}),window.addEventListener(`appinstalled`,()=>{ly=null,U(o(`Woord installed`))});var uy=()=>window.matchMedia(`(display-mode: standalone)`).matches||navigator.standalone;async function dy(){if(uy())return $(o(`Woord is installed`),`<p>`+m(`Open Woord online once to cache lessons and pronunciation for offline study.`,`联网打开一次 Woord，即可缓存课程和发音，供离线学习。`)+`</p>`);if(ly){let e=ly;ly=null;try{await e.prompt(),await e.userChoice;return}catch{}}$(o(`Install Woord`),`<h4>Android</h4><p>${m(`Open Woord in Chrome. Tap ⋮ → Add to Home screen → Install. On some phones choose Install app directly from the menu.`,`在 Chrome 打开 Woord，点按 ⋮ → 添加到主屏幕 → 安装。部分设备可直接选择安装应用。`)}</p>
  <h4>${m(`iPhone or iPad`,`iPhone 或 iPad`)}</h4><p>${m(`In Safari, tap Share → Add to Home Screen. Enable Open as Web App if shown, then tap Add.`,`在 Safari 中点按分享 → 添加到主屏幕。如有“作为网页 App 打开”选项，请启用后点按添加。`)}</p>
- <p>${m(`Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.`,`切换浏览器或重新安装前请备份。主屏幕应用可能使用独立存储。请先联网打开一次，下载课程和录音。`)}</p>`)}function dy(e,t,n){return`<button data-a="${e}" role="switch" aria-checked="${n}">${k(e===`effects`?`bell`:`volume-2`)}<span>${t}</span><i class="effect-toggle" aria-hidden="true"></i></button>`}function e2(){let e=(e,t,n,r=``)=>R(e,k(n)+`<span>`+t+`</span>`+(r?`<small>`+r+`</small>`:``)+([`language`,`appearance`,`goal`,`voice`,`recovery`,`backupHelp`,`info`].includes(e)?k(`chevron-right`):``));$(o(`Settings`),`<section class="settings-group">`+e(`language`,m(`Language`,`语言`),`languages`,m(`English`,`简体中文`))+e(`appearance`,o(`Appearance`),`moon`,o(window.woordTheme.preference))+e(`goal`,o(`Study intensity`),`target`,id(Y().months))+e(`voice`,o(`Pronunciation`),`volume-2`,B.deviceVoice&&ih()?o(`Device`):o(`Offline`))+dy(`effects`,m(`Sound effects`,`练习音效`),sh.enabled)+e(`update`,o(`Update app`),`rotate-ccw`)+`</section><h4>`+o(`Backup & restore`)+`</h4><section class="settings-group">`+e(`shareFile`,o(`Save a backup`),`download`)+e(`import`,o(`Restore a backup`),`upload`)+e(`recovery`,o(`Find missing progress`),`search`)+e(`backupHelp`,o(`How backups work`),`info`)+`<input hidden type=file accept=".json,application/json"></section><h4>`+o(`About Woord`)+`</h4><section class="settings-group">`+(ly()?``:e(`install`,o(`Install Woord`),`smartphone`))+e(`info`,o(`Research & method`),`book-open`)+`</section>`),I.querySelector(`input`).onchange=r2}function t2(e){$(o(`Backup & restore`),`<p>`+e+`</p>`+R(`close`,o(`OK`),`primary`))}async function n2(){let e;try{let t=new Date().toISOString().replaceAll(`:`,`-`).slice(0,19);e=new File([up(B,f.length,f)],`woord-dutch-`+t+`Z.json`,{type:`application/json`})}catch{return t2(o(`Could not export Dutch progress.`))}if(window.showSaveFilePicker){let t;try{t=await window.showSaveFilePicker({id:`woord-progress`,suggestedName:e.name,types:[{description:`Woord JSON backup`,accept:{"application/json":[`.json`]}}]});let n=await t.createWritable();try{await n.write(e),await n.close()}catch(e){throw await n.abort().catch(()=>{}),e}U(o(`Backup saved`));return}catch(e){if(e instanceof Error&&e.name===`AbortError`)return;if(t)return t2(o(`Could not save this file. Try saving your backup in another folder.`))}}if(navigator.share)try{let t={files:[e]};if(navigator.canShare?.(t)){await navigator.share(t);return}}catch(e){if(e instanceof Error&&e.name===`AbortError`)return}let t=document.createElement(`a`);t.download=e.name,t.href=URL.createObjectURL(e),t.click(),setTimeout(()=>URL.revokeObjectURL(t.href),3e4)}async function r2(e){if(!(e.target instanceof HTMLInputElement)||!e.target.files)return;let t;try{let n=e.target.files[0];if(!n)return;e.target.value=``,t=dp(await n.text(),f.length)}catch{return t2(o(`Invalid Woord backup. Progress has not been changed.`))}i2(t)}function i2(e){$(o(`Restore progress?`),(d?`<p>文件中有 <b>${Object.keys(e.words).length} 个已学词</b>，另有 ${e.known?.length||0} 个已跳过。恢复将替换本机当前的学习记录。</p>`:`<p>This file contains <b>${Object.keys(e.words).length} words studied</b> and ${e.known?.length||0} set aside. Restoring replaces the current learning record on this device.</p>`)+R(`restoreNow`,o(`Replace progress`),`primary`)+R(K?`close`:`settings`,o(`Cancel`))),I.querySelector(`[data-a="restoreNow"]`).onclick=()=>function(e){try{W.replace(e)}catch{return t2(o(`Could not restore progress. Check available storage.`))}B=e,K&&e1(),G=``,P(`#storage-warning`)?.remove(),I.close(),Z(),U(o(`Backup restored`))}(e)}document.onclick=e=>{let t=e.target.closest(`button`);if(!t)return;let n=t.dataset.a||``,r=Number(n.match(/\d+$/)?.[0]);if(n===`language`)return $(m(`Language`,`语言`),R(`langEn`,`English`+(d?``:k(`check`)))+R(`langZh`,`简体中文`+(d?k(`check`):``)));if(n===`langEn`||n===`langZh`){let e=function(e){a(e);try{return localStorage.setItem(u,i()),!0}catch{return!1}}(n===`langZh`);ce(),ey=dv(),s_=``,Z(),K||e2(),e||U(m(`Language changed for this session only.`,`语言设置仅在本次使用中有效。`));return}if(n===`story`){I.close(),K=!0,d_=0,Z(),window.scrollTo(0,0);return}if(K&&/^panel[0-2]$/.test(n)){d_=r,Z(),window.scrollTo(0,0);return}if(n===`offline`)return e1();if(n===`startRestore`)return L.querySelector(`input`).click();if((/^p\d/.test(n)||n===`checks`)&&(n===`checks`&&(s_=``,V=df.indexOf(`30-day checks`),nv=60),cv(n===`checks`?1:r)),/^f\d/.test(n)){let e=V;V=r,nv=60,Z(!0),e!==V&&lg(P(`article`),V-e)}if(n===`guessed`&&H?.lock&&H.regrade){H.guess=!H.guess,H.regrade();return}if(n===`guess`){if(!H||H.lock)return;H.guess=!H.guess,t.setAttribute(`aria-pressed`,String(H.guess)),t.textContent=H.guess?H.item?.retry||H.item?.repeat?m(`✓ Guessing · No point`,`✓ 猜测 · 不计分`):o(`✓ Guessing · Review sooner`):o(`I’m guessing`)}if(n===`more`&&(nv+=60,iv()),n.startsWith(`hear`)&&(H?.mode===`Listening`&&!H.lock&&H.item?.i===r&&ev(r,`replay`),oy(),uv(r)),n.startsWith(`star`)&&(oy(),B.stars=o1(r)?B.stars.filter(e=>e!==r):[...B.stars,r],q(),H?(t.classList.toggle(`marked`,o1(r)),t.setAttribute(`aria-label`,o1(r)?o(`Unsave`):o(`Save word`))):iv()),n===`recovery`)return(H||c_)&&(c_=H=null,F.hidden=!1,L.className=``,Z()),i1();if(/^recover\d+$/.test(n))return i2(r1[r].value);if(n===`update`){try{if(W.current(),G)throw Error()}catch{return i1()}return ng(t,n1)}if(n===`placement`){let e=i_.find(e=>o0(e)<2);if(e===void 0)return U(o(`All words mastered or set aside.`));let t=Math.floor(e/100);$(o(`Vocabulary test`),m(`<p>Pick a frequency range. You’ll match up to 10 words to their meanings, then spell them in `,`<p>选择词频范围。先选择词义，再拼写荷兰语单词。每次最多测试 10 个词。两题都答对，即可在后续课程中跳过该词。`)+(d?``:p+`. Get both right to skip a word in future lessons.`)+`</p><select aria-label="`+o(`Frequency range`)+`">`+Array.from({length:20},(e,n)=>`<option value="`+n+`" `+(t===n?`selected`:``)+(a0(n).every(e=>o0(e)>1)?` disabled`:``)+`>`+m(`Words `,`单词 `)+(100*n+1)+`–`+(100*n+100)+`</option>`).join(``)+`</select>`+R(`begin`,o(`Start test`)+` `+k(`arrow-right`),`primary`));return}if(n===`begin`)return u0(+P(`select`).value);if(/^test\d/.test(n))return u0(r);if(/^band\d/.test(n))return l0(r);if(n.startsWith(`undo`)||n.startsWith(`restoreBand`)){let e=n.startsWith(`undo`)?[r]:a0(r);d0(e,!1),I.open?(Z(),l0(Math.floor(e[0]/100))):iv();return}if(n===`skipBand`)return d0(H.test.pool.filter(e=>!H.test.sample.includes(e)),!0),P(`[data-a="exit"]`).click();if(n===`criteria`)return $(o(`About your skill stats`),d?`<p>点按听力或语境填空，测试对应等级。两项练习分别完成至少 10 个不同单词，且各自正确率达到 ${ul*100}%，就能获得该等级。这里显示符合要求的最高等级。</p>
+ <p>${m(`Save your progress to a file before switching browsers or reinstalling. The Home Screen app may have separate storage. Open it online once to download lessons and audio.`,`切换浏览器或重新安装前请备份。主屏幕应用可能使用独立存储。请先联网打开一次，下载课程和录音。`)}</p>`)}function e2(e,t,n){return`<button data-a="${e}" role="switch" aria-checked="${n}">${A(e===`effects`?`bell`:`volume-2`)}<span>${t}</span><i class="effect-toggle" aria-hidden="true"></i></button>`}function t2(){let e=(e,t,n,r=``)=>R(e,A(n)+`<span>`+t+`</span>`+(r?`<small>`+r+`</small>`:``)+([`language`,`appearance`,`goal`,`voice`,`recovery`,`backupHelp`,`info`].includes(e)?A(`chevron-right`):``));$(o(`Settings`),`<section class="settings-group">`+e(`language`,m(`Language`,`语言`),`languages`,m(`English`,`简体中文`))+e(`appearance`,o(`Appearance`),`moon`,o(window.woordTheme.preference))+e(`goal`,o(`Study intensity`),`target`,id(Y().months))+e(`voice`,o(`Pronunciation`),`volume-2`,B.deviceVoice&&ah()?o(`Device`):o(`Offline`))+e2(`effects`,m(`Sound effects`,`练习音效`),ch.enabled)+e(`update`,o(`Update app`),`rotate-ccw`)+`</section><h4>`+o(`Backup & restore`)+`</h4><section class="settings-group">`+e(`shareFile`,o(`Save a backup`),`download`)+e(`import`,o(`Restore a backup`),`upload`)+e(`recovery`,o(`Find missing progress`),`search`)+e(`backupHelp`,o(`How backups work`),`info`)+`<input hidden type=file accept=".json,application/json"></section><h4>`+o(`About Woord`)+`</h4><section class="settings-group">`+(uy()?``:e(`install`,o(`Install Woord`),`smartphone`))+e(`info`,o(`Research & method`),`book-open`)+`</section>`),I.querySelector(`input`).onchange=i2}function n2(e){$(o(`Backup & restore`),`<p>`+e+`</p>`+R(`close`,o(`OK`),`primary`))}async function r2(){let e;try{let t=new Date().toISOString().replaceAll(`:`,`-`).slice(0,19);e=new File([up(B,f.length,f)],`woord-dutch-`+t+`Z.json`,{type:`application/json`})}catch{return n2(o(`Could not export Dutch progress.`))}if(window.showSaveFilePicker){let t;try{t=await window.showSaveFilePicker({id:`woord-progress`,suggestedName:e.name,types:[{description:`Woord JSON backup`,accept:{"application/json":[`.json`]}}]});let n=await t.createWritable();try{await n.write(e),await n.close()}catch(e){throw await n.abort().catch(()=>{}),e}U(o(`Backup saved`));return}catch(e){if(e instanceof Error&&e.name===`AbortError`)return;if(t)return n2(o(`Could not save this file. Try saving your backup in another folder.`))}}if(navigator.share)try{let t={files:[e]};if(navigator.canShare?.(t)){await navigator.share(t);return}}catch(e){if(e instanceof Error&&e.name===`AbortError`)return}let t=document.createElement(`a`);t.download=e.name,t.href=URL.createObjectURL(e),t.click(),setTimeout(()=>URL.revokeObjectURL(t.href),3e4)}async function i2(e){if(!(e.target instanceof HTMLInputElement)||!e.target.files)return;let t;try{let n=e.target.files[0];if(!n)return;e.target.value=``,t=dp(await n.text(),f.length)}catch{return n2(o(`Invalid Woord backup. Progress has not been changed.`))}a2(t)}function a2(e){$(o(`Restore progress?`),(d?`<p>文件中有 <b>${Object.keys(e.words).length} 个已学词</b>，另有 ${e.known?.length||0} 个已跳过。恢复将替换本机当前的学习记录。</p>`:`<p>This file contains <b>${Object.keys(e.words).length} words studied</b> and ${e.known?.length||0} set aside. Restoring replaces the current learning record on this device.</p>`)+R(`restoreNow`,o(`Replace progress`),`primary`)+R(K?`close`:`settings`,o(`Cancel`))),I.querySelector(`[data-a="restoreNow"]`).onclick=()=>function(e){try{W.replace(e)}catch{return n2(o(`Could not restore progress. Check available storage.`))}B=e,K&&t1(),G=``,P(`#storage-warning`)?.remove(),I.close(),Z(),U(o(`Backup restored`))}(e)}document.onclick=e=>{let t=e.target.closest(`button`);if(!t)return;let n=t.dataset.a||``,r=Number(n.match(/\d+$/)?.[0]);if(n===`language`)return $(m(`Language`,`语言`),R(`langEn`,`English`+(d?``:A(`check`)))+R(`langZh`,`简体中文`+(d?A(`check`):``)));if(n===`langEn`||n===`langZh`){let e=function(e){a(e);try{return localStorage.setItem(u,i()),!0}catch{return!1}}(n===`langZh`);ce(),ty=ey(),c_=``,Z(),K||t2(),e||U(m(`Language changed for this session only.`,`语言设置仅在本次使用中有效。`));return}if(n===`story`){I.close(),K=!0,e1=0,Z(),window.scrollTo(0,0);return}if(K&&/^panel[0-2]$/.test(n)){e1=r,Z(),window.scrollTo(0,0);return}if(n===`offline`)return t1();if(n===`startRestore`)return L.querySelector(`input`).click();if((/^p\d/.test(n)||n===`checks`)&&(n===`checks`&&(c_=``,V=df.indexOf(`30-day checks`),rv=60),lv(n===`checks`?1:r)),/^f\d/.test(n)){let e=V;V=r,rv=60,Z(!0),e!==V&&ug(P(`article`),V-e)}if(n===`guessed`&&H?.lock&&H.regrade){H.guess=!H.guess,H.regrade();return}if(n===`guess`){if(!H||H.lock)return;H.guess=!H.guess,t.setAttribute(`aria-pressed`,String(H.guess)),t.textContent=H.guess?H.item?.retry||H.item?.repeat?m(`✓ Guessing · No point`,`✓ 猜测 · 不计分`):o(`✓ Guessing · Review sooner`):o(`I’m guessing`)}if(n===`more`&&(rv+=60,av()),n.startsWith(`hear`)&&(H?.mode===`Listening`&&!H.lock&&H.item?.i===r&&tv(r,`replay`),sy(),dv(r)),n.startsWith(`star`)&&(sy(),B.stars=s1(r)?B.stars.filter(e=>e!==r):[...B.stars,r],q(),H?(t.classList.toggle(`marked`,s1(r)),t.setAttribute(`aria-label`,s1(r)?o(`Unsave`):o(`Save word`))):av()),n===`recovery`)return(H||l_)&&(l_=H=null,F.hidden=!1,L.className=``,Z()),a1();if(/^recover\d+$/.test(n))return a2(i1[r].value);if(n===`update`){try{if(W.current(),G)throw Error()}catch{return a1()}return rg(t,r1)}if(n===`placement`){let e=a_.find(e=>s0(e)<2);if(e===void 0)return U(o(`All words mastered or set aside.`));let t=Math.floor(e/100);$(o(`Vocabulary test`),m(`<p>Pick a frequency range. You’ll match up to 10 words to their meanings, then spell them in `,`<p>选择词频范围。先选择词义，再拼写荷兰语单词。每次最多测试 10 个词。两题都答对，即可在后续课程中跳过该词。`)+(d?``:p+`. Get both right to skip a word in future lessons.`)+`</p><select aria-label="`+o(`Frequency range`)+`">`+Array.from({length:20},(e,n)=>`<option value="`+n+`" `+(t===n?`selected`:``)+(o0(n).every(e=>s0(e)>1)?` disabled`:``)+`>`+m(`Words `,`单词 `)+(100*n+1)+`–`+(100*n+100)+`</option>`).join(``)+`</select>`+R(`begin`,o(`Start test`)+` `+A(`arrow-right`),`primary`));return}if(n===`begin`)return d0(+P(`select`).value);if(/^test\d/.test(n))return d0(r);if(/^band\d/.test(n))return u0(r);if(n.startsWith(`undo`)||n.startsWith(`restoreBand`)){let e=n.startsWith(`undo`)?[r]:o0(r);ev(e,!1),I.open?(Z(),u0(Math.floor(e[0]/100))):av();return}if(n===`skipBand`)return ev(H.test.pool.filter(e=>!H.test.sample.includes(e)),!0),P(`[data-a="exit"]`).click();if(n===`criteria`)return $(o(`About your skill stats`),d?`<p>点按听力或语境填空，测试对应等级。两项练习分别完成至少 10 个不同单词，且各自正确率达到 ${ul*100}%，就能获得该等级。这里显示符合要求的最高等级。</p>
 <p>听力考查单个词的辨认，语境填空结合句子、中文翻译和首字母提示，拼写则根据中文词义写出荷兰语单词。</p>
 <p>每个词的每项技能只计最近一次首答。猜测计为错误，即时重试和跳过的单词不计分。早期学习记录仍会保留。</p>
 <p>练习场景参考<a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">欧洲语言共同参考框架</a>。分数线是 Woord 的练习目标。完整的 CEFR 评估还涉及连续语音、对话、长文阅读和独立写作。</p>`:`<p>Tap Listening or In context to try a band. The highest band with at least 10 different words in each task and ${ul*100}% correct in both becomes your vocabulary benchmark.</p>
 <p>Listening measures recognition of isolated spoken words. Sentence completion combines reading and spelling with an English translation and a first-letter cue. Typing measures spelling from a meaning.</p>
 <p>Only the latest first attempt per word and skill counts. Guesses count as misses. Immediate retries and placement skips earn no credit. Earlier lessons without skill records stay in your learning history.</p>
-<p>Woord groups exercises by situations from the <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe CEFR scale</a>. The cutoffs are Woord’s practice goals. A full CEFR assessment also tests connected speech, conversation, longer texts and independent writing.</p>`);if(n===`context`)return ty(`context`);if(n.startsWith(`gapBand`))return ty(`context`,cl[r]);if(n.startsWith(`listenBand`))return ty(`listening`,cl[r]);if(n===`match`)return function(){let e=b.filter(e=>!X(e)),t=[],n=new Set,r=e.filter(e=>J(e)||o1(e));for(let i of[...Q(r),...Q(e.slice(0,20)),...e]){let e=lv(i);if(!e.some(e=>n.has(e))&&(t.push(i),e.forEach(e=>n.add(e)),t.length===4))break}if(t.length<2)return U(o(`Restore more words in the word bank to play.`));let i=Q(t);i.every((e,n)=>e===t[n])&&i.push(i.shift());let a=(e,t)=>e.map(e=>R(t+e,f[e][t===`nl`?0:1],`pair`)).join(``);c_={pairs:0,misses:0,total:t.length},F.hidden=!0,su(L,!0),D(O(`<div class="row">${R(`exit`,k(`x`),``,o(`End game`))}${l1(0)}<b id="score">0 / ${t.length}</b></div>
+<p>Woord groups exercises by situations from the <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe CEFR scale</a>. The cutoffs are Woord’s practice goals. A full CEFR assessment also tests connected speech, conversation, longer texts and independent writing.</p>`);if(n===`context`)return ny(`context`);if(n.startsWith(`gapBand`))return ny(`context`,cl[r]);if(n.startsWith(`listenBand`))return ny(`listening`,cl[r]);if(n===`match`)return function(){let e=b.filter(e=>!X(e)),t=[],n=new Set,r=e.filter(e=>J(e)||s1(e));for(let i of[...Q(r),...Q(e.slice(0,20)),...e]){let e=uv(i);if(!e.some(e=>n.has(e))&&(t.push(i),e.forEach(e=>n.add(e)),t.length===4))break}if(t.length<2)return U(o(`Restore more words in the word bank to play.`));let i=Q(t);i.every((e,n)=>e===t[n])&&i.push(i.shift());let a=(e,t)=>e.map(e=>R(t+e,f[e][t===`nl`?0:1],`pair`)).join(``);l_={pairs:0,misses:0,total:t.length},F.hidden=!0,su(L,!0),O(k(`<div class="row">${R(`exit`,A(`x`),``,o(`End game`))}${u1(0)}<b id="score">0 / ${t.length}</b></div>
  <h2>${o(`Quick match`)}</h2><p>${o(`Pair each Dutch word with its meaning.`)}</p>
  <div class="board"><section lang="nl">${a(t,`nl`)}</section><section>${a(i,`en`)}</section></div>
- <p class="verdict" aria-live="polite">${o(`Pick a card to start.`)}</p><div id="again"></div>`),L),document.querySelectorAll(`.pair`).forEach(e=>e.setAttribute(`aria-pressed`,`false`))}();if(t.classList.contains(`pair`))return function(e){let t=c_,n=t.pick,r=e=>P(`.verdict`).textContent=e;for(let e of document.querySelectorAll(`.pair.wrong`))e.classList.remove(`wrong`);if(n&&n.setAttribute(`aria-pressed`,`false`),t.pick=null,n===e)return r(o(`Pick a card to start.`));let i=e.dataset.a.slice(0,2);if(!n||n.dataset.a.startsWith(i))return t.pick=e,e.setAttribute(`aria-pressed`,`true`),r(o(i===`nl`?`Find the English meaning.`:`Find the Dutch word.`));let a=+e.dataset.a.slice(2),s=+n.dataset.a.slice(2);if(tm(B,s,`match`,s===a)(!1),q(),s!==a){dh(`incorrect`),t.misses++;for(let t of[n,e])t.classList.add(`wrong`);return r(o(`Give that pair another try.`))}for(let t of[n,e])t.disabled=!0,t.classList.add(`matched`);t.pairs++,dh(t.pairs===t.total?`complete`:`correct`),P(`.meter div`).style.width=t.pairs/t.total*100+`%`,P(`#score`).textContent=t.pairs+` / `+t.total,r(`Goed zo! `+f[a][0]+` · `+f[a][1]),t.pairs===t.total&&(r(t.misses?o(`Lekker bezig! You found every pair.`):o(`Perfect round! Every pair on the first try.`)),P(`#again`).innerHTML=R(`match`,o(`Play again`)+` `+k(`rotate-ccw`),`primary`)+R(`exit`,o(`Back to lessons`),`small`))}(t);if(n===`daily`&&ny(`Daily lesson`,c1()),n.startsWith(`mode`)){let e=i0().filter(e=>J(e)||o1(e));ny(a_[r],Q(e.length?e:b.filter(e=>!X(e)).slice(0,10)).slice(0,10))}if(n===`custom`&&ny(`Flashcards`,Q(rv().filter(e=>!X(e))).slice(0,10)),n===`exit`&&(rh(),c_=H=null,F.hidden=!1,L.className=``,Z(),lg(L,-1),window.scrollTo(0,0)),n===`next`&&ay(),n===`flip`&&(ev(H.item.i,`flip`),P(`#actions`).innerHTML=`<h3>`+f[H.item.i][1]+`</h3>`+de(H.item.i,B.drawings?.[H.item.i])+ry(H.item.i)+`<div class="opts">`+R(`miss`,o(`Again`),`secondary`)+R(`hit`,o(`Got it`),`primary`)+`</div>`),(n===`hit`||n===`miss`)&&sy(n===`hit`),n.startsWith(`answer`)&&(r!==H.item.i&&t.classList.add(`wrong`),sy(r===H.item.i)),n===`close`&&I.close(),n===`guide`&&$(o(`Dutch starter lessons`),`<p>`+m(`Start with 100 words in everyday situations. Daily lessons introduce the remaining words in subtitle frequency order. Due reviews always come first in daily lessons.`,`从日常场景的 100 个单词开始，其他词按字幕词频学习。每日课程优先复习到期单词。`)+`</p><section class="settings-group">`+v.map(({title:e,ids:t},n)=>{let r=t.filter(e=>J(e)||X(e)).length;return R(`topic`+n,String(n+1).padStart(2,`0`)+` · `+e+`<small>`+r+m(` / 10 seen</small>`,` / 10 已学</small>`))}).join(``)+`</section>`),n.startsWith(`topic`)){let e=v[r].ids.filter(e=>!X(e));if(!e.length)return $(v[r].title,`<p>`+m(`All ten words are set aside. Restore them in the word bank to practice again.`,`十个词均已跳过。可在词库恢复后练习。`)+`</p>`);I.close(),ny(`Daily lesson`,e)}if(/^draw\d+$/.test(n)){let e=B.drawings?.[r]??``;$(f[r][0],((e,t)=>`<p>${f[e][1]} · ${m(`Draw something that brings this word to mind.`,`画一幅让你想起这个词的图。`)}</p>${ue(t)}
+ <p class="verdict" aria-live="polite">${o(`Pick a card to start.`)}</p><div id="again"></div>`),L),document.querySelectorAll(`.pair`).forEach(e=>e.setAttribute(`aria-pressed`,`false`))}();if(t.classList.contains(`pair`))return function(e){let t=l_,n=t.pick,r=e=>P(`.verdict`).textContent=e;for(let e of document.querySelectorAll(`.pair.wrong`))e.classList.remove(`wrong`);if(n&&n.setAttribute(`aria-pressed`,`false`),t.pick=null,n===e)return r(o(`Pick a card to start.`));let i=e.dataset.a.slice(0,2);if(!n||n.dataset.a.startsWith(i))return t.pick=e,e.setAttribute(`aria-pressed`,`true`),r(o(i===`nl`?`Find the English meaning.`:`Find the Dutch word.`));let a=+e.dataset.a.slice(2),s=+n.dataset.a.slice(2);if(tm(B,s,`match`,s===a)(!1),q(),s!==a){eg(`incorrect`),t.misses++;for(let t of[n,e])t.classList.add(`wrong`);return r(o(`Give that pair another try.`))}for(let t of[n,e])t.disabled=!0,t.classList.add(`matched`);t.pairs++,eg(t.pairs===t.total?`complete`:`correct`),P(`.meter div`).style.width=t.pairs/t.total*100+`%`,P(`#score`).textContent=t.pairs+` / `+t.total,r(`Goed zo! `+f[a][0]+` · `+f[a][1]),t.pairs===t.total&&(r(t.misses?o(`Lekker bezig! You found every pair.`):o(`Perfect round! Every pair on the first try.`)),P(`#again`).innerHTML=R(`match`,o(`Play again`)+` `+A(`rotate-ccw`),`primary`)+R(`exit`,o(`Back to lessons`),`small`))}(t);if(n===`daily`&&ry(`Daily lesson`,l1()),n.startsWith(`mode`)){let e=a0().filter(e=>J(e)||s1(e));ry(o_[r],Q(e.length?e:b.filter(e=>!X(e)).slice(0,10)).slice(0,10))}if(n===`custom`&&ry(`Flashcards`,Q(iv().filter(e=>!X(e))).slice(0,10)),n===`exit`&&(ih(),l_=H=null,F.hidden=!1,L.className=``,Z(),ug(L,-1),window.scrollTo(0,0)),n===`next`&&oy(),n===`flip`&&(tv(H.item.i,`flip`),P(`#actions`).innerHTML=`<h3>`+f[H.item.i][1]+`</h3>`+et(H.item.i,B.drawings?.[H.item.i])+iy(H.item.i)+`<div class="opts">`+R(`miss`,o(`Again`),`secondary`)+R(`hit`,o(`Got it`),`primary`)+`</div>`),(n===`hit`||n===`miss`)&&cy(n===`hit`),n.startsWith(`answer`)&&(r!==H.item.i&&t.classList.add(`wrong`),cy(r===H.item.i)),n===`close`&&I.close(),n===`guide`&&$(o(`Dutch starter lessons`),`<p>`+m(`Start with 100 words in everyday situations. Daily lessons introduce the remaining words in subtitle frequency order. Due reviews always come first in daily lessons.`,`从日常场景的 100 个单词开始，其他词按字幕词频学习。每日课程优先复习到期单词。`)+`</p><section class="settings-group">`+v.map(({title:e,ids:t},n)=>{let r=t.filter(e=>J(e)||X(e)).length;return R(`topic`+n,String(n+1).padStart(2,`0`)+` · `+e+`<small>`+r+m(` / 10 seen</small>`,` / 10 已学</small>`))}).join(``)+`</section>`),n.startsWith(`topic`)){let e=v[r].ids.filter(e=>!X(e));if(!e.length)return $(v[r].title,`<p>`+m(`All ten words are set aside. Restore them in the word bank to practice again.`,`十个词均已跳过。可在词库恢复后练习。`)+`</p>`);I.close(),ry(`Daily lesson`,e)}if(/^draw\d+$/.test(n)){let e=B.drawings?.[r]??``;$(f[r][0],((e,t)=>`<p>${f[e][1]} · ${m(`Draw something that brings this word to mind.`,`画一幅让你想起这个词的图。`)}</p>${de(t)}
 <small class="draw-limit" hidden>${m(`Sketch full. Undo a stroke or clear to start again.`,`画布已满，请撤销一笔或清空重画。`)}</small>
 <div class="row"><button class="undo-stroke">${m(`Undo`,`撤销`)}</button><button class="clear-sketch">${m(`Clear`,`清空`)}</button></div>
-<button class="primary save-sketch">${m(`Save drawing`,`保存图画`)}</button>`)(r,e)),function(e,t,n){let r=e.querySelector(`.sketch`),i=r.querySelector(`path`),a=t.split(/(?=M)/).filter(Boolean),o,s=e.querySelector(`.undo-stroke`),c=e.querySelector(`.clear-sketch`),l=e.querySelector(`.save-sketch`);function u(){let n=a.join(``);i.setAttribute(`d`,n),c.disabled=s.disabled=!n,l.disabled=n===t,e.querySelector(`.draw-limit`).toggleAttribute(`hidden`,n.length<2035)}function d(e,t=!1){if(e.pointerId!==o)return;let n=r.getBoundingClientRect(),i=Math.round(Math.max(0,Math.min(180,(e.clientX-n.left)*180/n.width))),s=Math.round(Math.max(0,Math.min(120,(e.clientY-n.top)*120/n.height))),c=i+`,`+s;a.join(``).length>=2035||(t?a.push(`M`+c+`l0,0`):a.at(-1)?.endsWith(`L`+c)||(a[a.length-1]+=`L`+c),u())}r.onpointerdown=e=>{e.isPrimary&&e.button===0&&(r.setPointerCapture(e.pointerId),o=e.pointerId,d(e,!0))},r.onpointermove=e=>d(e),r.onlostpointercapture=()=>{o=void 0},s.onclick=()=>{a.pop(),u()},c.onclick=()=>{a.length=0,u()},l.onclick=()=>n(a.join(``)),u()}(I,e,e=>{e?(B.drawings??={})[r]=e:B.drawings&&delete B.drawings[r],q(),H?.item?.intro&&H.item.i===r?(I.close(),D(ed(H,H.item,o1(r),()=>iy(r),B.drawings?.[r]),L)):s(r)});return}if(n.startsWith(`detail`)){ev(r,`lookup`),s(r);return}function s(e){let t=nm(B,e);$(f[e][0],`<div class="row"><b>`+f[e][1]+`</b>`+tv(e)+`</div>`+de(e,B.drawings?.[e],!0)+`<p class="row">${m(`Practice score`,`练习得分`)}<b>${t.correct} / ${t.attempts}</b></p>
-        <small>${t.guesses} ${m(`guesses`,`次猜测`)} · ${t.exposures} ${m(`views`,`次浏览`)} · ${t.replays} ${m(`listening replays`,`次听力重播`)}</small><details class="estimate-help"><summary>${m(`Study effort`,`学习用时系数`)} · ${(u1.weights[e]/20).toLocaleString(`en-US`,{maximumFractionDigits:2})+`×`} ${k(`chevron-right`)}</summary><p>${m(`Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.`,`五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。`)}</p></details>`+ry(e)+(C[e]?`<h4>`+o(`Related verb forms`)+`</h4>`+C[e].map(e=>`<div class="entry">`+tv(e)+`<span><strong>`+f[e][0]+`</strong> · `+f[e][1]+`</span></div>`).join(``):``))}if(n===`effects`||n===`autoplay`){let e=n===`effects`?sh:ch,r=e.toggle();t.setAttribute(`aria-checked`,String(e.enabled)),n===`effects`&&e.enabled?dh(`correct`):rh(),r||U(m(`Audio preference changed for this session only.`,`声音设置仅在本次使用中有效。`))}else if(n===`voice`){let e=b[0],t=ih();$(m(p+` pronunciation`,`荷兰语发音`),`<section class="settings-group">`+dy(`autoplay`,m(`Autoplay words`,`自动播放单词`),ch.enabled)+`</section><p>`+m(`Play each word when it appears. In spelling exercises, hear it after answering. Listening always plays audio.`,`显示单词时自动朗读，拼写题在回答后朗读。听力练习始终播放发音。`)+`</p><p>`+m(`Supertonic 3 generated 1,990 Dutch pronunciations with AI. The other 10 are human recordings. Offline audio uses media volume. Device speech can depend on Silent Mode and installed voices.`,`离线发音中有 1,990 个由 Supertonic 3 人工智能合成，另有 10 个为真人录音。离线发音使用媒体音量，系统语音可能受静音模式和已安装语音包影响。`)+`</p>`+R(`offlineVoice`,o(`Offline audio`)+(!B.deviceVoice||!t?k(`check`):``))+(t?R(`systemVoice`,o(`Device voice`)+(B.deviceVoice?k(`check`):``)):`<small>`+o(`No matching device voice found.`)+`</small>`)+R(`hear`+e,m(`Play “`,`播放“`)+f[e][0]+`” `+k(`volume-2`)))}else if(n===`offlineVoice`||n===`systemVoice`)B.deviceVoice=n===`systemVoice`,q(),uv(b[0]),e2();else{if(n===`appearance`){let{options:e,preference:t}=window.woordTheme;return $(o(`Appearance`),`<div class="scheme">${e.map((e,n)=>`<button data-a="theme${n}" aria-pressed="${t===e}">${o(e)}</button>`).join(``)}</div>
-        <p>${o(`System follows the light or dark setting on this device.`)}</p>`)}if(/^theme[0-2]$/.test(n)){let e=window.woordTheme;try{e.choose(e.options[r])}catch{return $(o(`Appearance`),`<p>`+o(`Appearance changed for this session only.`)+`</p>`+R(`settings`,o(`Back to Settings`),`primary`))}return e2()}if(n===`settings`&&e2(),n===`backupHelp`&&$(o(`How backups work`),(d?`<p>一份 JSON 备份包含荷兰语学习计划、练习历史、记忆图、复习进度、收藏、词汇测试结果和智能复习模型。</p>
+<button class="primary save-sketch">${m(`Save drawing`,`保存图画`)}</button>`)(r,e)),function(e,t,n){let r=e.querySelector(`.sketch`),i=r.querySelector(`path`),a=t.split(/(?=M)/).filter(Boolean),o,s=e.querySelector(`.undo-stroke`),c=e.querySelector(`.clear-sketch`),l=e.querySelector(`.save-sketch`);function u(){let n=a.join(``);i.setAttribute(`d`,n),c.disabled=s.disabled=!n,l.disabled=n===t,e.querySelector(`.draw-limit`).toggleAttribute(`hidden`,n.length<2035)}function d(e,t=!1){if(e.pointerId!==o)return;let n=r.getBoundingClientRect(),i=Math.round(Math.max(0,Math.min(180,(e.clientX-n.left)*180/n.width))),s=Math.round(Math.max(0,Math.min(120,(e.clientY-n.top)*120/n.height))),c=i+`,`+s;a.join(``).length>=2035||(t?a.push(`M`+c+`l0,0`):a.at(-1)?.endsWith(`L`+c)||(a[a.length-1]+=`L`+c),u())}r.onpointerdown=e=>{e.isPrimary&&e.button===0&&(r.setPointerCapture(e.pointerId),o=e.pointerId,d(e,!0))},r.onpointermove=e=>d(e),r.onlostpointercapture=()=>{o=void 0},s.onclick=()=>{a.pop(),u()},c.onclick=()=>{a.length=0,u()},l.onclick=()=>n(a.join(``)),u()}(I,e,e=>{e?(B.drawings??={})[r]=e:B.drawings&&delete B.drawings[r],q(),H?.item?.intro&&H.item.i===r?(I.close(),O(ed(H,H.item,s1(r),()=>ay(r),B.drawings?.[r]),L)):s(r)});return}if(n.startsWith(`detail`)){tv(r,`lookup`),s(r);return}function s(e){let t=nm(B,e);$(f[e][0],`<div class="row"><b>`+f[e][1]+`</b>`+nv(e)+`</div>`+et(e,B.drawings?.[e],!0)+`<p class="row">${m(`Practice score`,`练习得分`)}<b>${t.correct} / ${t.attempts}</b></p>
+        <small>${t.guesses} ${m(`guesses`,`次猜测`)} · ${t.exposures} ${m(`views`,`次浏览`)} · ${t.replays} ${m(`listening replays`,`次听力重播`)}</small><details class="estimate-help"><summary>${m(`Study effort`,`学习用时系数`)} · ${(d1.weights[e]/20).toLocaleString(`en-US`,{maximumFractionDigits:2})+`×`} ${A(`chevron-right`)}</summary><p>${m(`Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.`,`五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。`)}</p></details>`+iy(e)+(C[e]?`<h4>`+o(`Related verb forms`)+`</h4>`+C[e].map(e=>`<div class="entry">`+nv(e)+`<span><strong>`+f[e][0]+`</strong> · `+f[e][1]+`</span></div>`).join(``):``))}if(n===`effects`||n===`autoplay`){let e=n===`effects`?ch:lh,r=e.toggle();t.setAttribute(`aria-checked`,String(e.enabled)),n===`effects`&&e.enabled?eg(`correct`):ih(),r||U(m(`Audio preference changed for this session only.`,`声音设置仅在本次使用中有效。`))}else if(n===`voice`){let e=b[0],t=ah();$(m(p+` pronunciation`,`荷兰语发音`),`<section class="settings-group">`+e2(`autoplay`,m(`Autoplay words`,`自动播放单词`),lh.enabled)+`</section><p>`+m(`Play each word when it appears. In spelling exercises, hear it after answering. Listening always plays audio.`,`显示单词时自动朗读，拼写题在回答后朗读。听力练习始终播放发音。`)+`</p><p>`+m(`Supertonic 3 generated 1,990 Dutch pronunciations with AI. The other 10 are human recordings. Offline audio uses media volume. Device speech can depend on Silent Mode and installed voices.`,`离线发音中有 1,990 个由 Supertonic 3 人工智能合成，另有 10 个为真人录音。离线发音使用媒体音量，系统语音可能受静音模式和已安装语音包影响。`)+`</p>`+R(`offlineVoice`,o(`Offline audio`)+(!B.deviceVoice||!t?A(`check`):``))+(t?R(`systemVoice`,o(`Device voice`)+(B.deviceVoice?A(`check`):``)):`<small>`+o(`No matching device voice found.`)+`</small>`)+R(`hear`+e,m(`Play “`,`播放“`)+f[e][0]+`” `+A(`volume-2`)))}else if(n===`offlineVoice`||n===`systemVoice`)B.deviceVoice=n===`systemVoice`,q(),dv(b[0]),t2();else{if(n===`appearance`){let{options:e,preference:t}=window.woordTheme;return $(o(`Appearance`),`<div class="scheme">${e.map((e,n)=>`<button data-a="theme${n}" aria-pressed="${t===e}">${o(e)}</button>`).join(``)}</div>
+        <p>${o(`System follows the light or dark setting on this device.`)}</p>`)}if(/^theme[0-2]$/.test(n)){let e=window.woordTheme;try{e.choose(e.options[r])}catch{return $(o(`Appearance`),`<p>`+o(`Appearance changed for this session only.`)+`</p>`+R(`settings`,o(`Back to Settings`),`primary`))}return t2()}if(n===`settings`&&t2(),n===`backupHelp`&&$(o(`How backups work`),(d?`<p>一份 JSON 备份包含荷兰语学习计划、练习历史、记忆图、复习进度、收藏、词汇测试结果和智能复习模型。</p>
 <h4>保存到手机</h4><p>在这里或课程结束后点按“保存备份”，选择文件夹或存储应用。未出现选择器时，请查看下载文件夹。</p>
 <p>Android 可在保存或分享菜单选择文件管理器或云盘。iPhone 可选择“存储到文件 → iCloud 云盘 → 存储”。文件名包含日期和时间。</p>
 <h4>恢复学习记录</h4><p>点按“从备份恢复”，选择文件并确认。恢复会替换当前记录。如需保留两份记录，请先保存新备份。</p>
@@ -837,7 +1233,7 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
  <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
  <p>Only choose a destination you trust. Your JSON file is readable and contains your study history. You choose where the file goes.</p>
  <p>To restore, tap <b>Restore a backup</b>, choose the file and confirm. This replaces your Dutch progress. Export a fresh copy first if you want to keep both versions.</p>
- <p>Woord saves progress only on this device. Save a new backup after studying to keep your external copy current.</p>`)+R(`settings`,o(`Back to Settings`),`primary`)),n===`garden`)return t0();if(n===`milestones`&&t0(),(n===`timeline`||n===`forecast`)&&function(){let e=Y(),t=ud(B,e),n=(e,t)=>`<div><span>${e}</span><b>${t}</b></div>`,r=Math.abs(t.difference),i=d?r?(t.difference<0?`提前 `:`晚于目标 `)+r+` 天`:`符合目标`:r?r+(r===1?` day `:` days `)+(t.difference<0?`ahead of target`:`behind target`):`On target`,a=rf(e);$(o(`Mastery timeline`),`<section class="forecast-summary">
+ <p>Woord saves progress only on this device. Save a new backup after studying to keep your external copy current.</p>`)+R(`settings`,o(`Back to Settings`),`primary`)),n===`garden`)return n0();if(n===`milestones`&&n0(),(n===`timeline`||n===`forecast`)&&function(){let e=Y(),t=ud(B,e),n=(e,t)=>`<div><span>${e}</span><b>${t}</b></div>`,r=Math.abs(t.difference),i=d?r?(t.difference<0?`提前 `:`晚于目标 `)+r+` 天`:`符合目标`:r?r+(r===1?` day `:` days `)+(t.difference<0?`ahead of target`:`behind target`):`On target`,a=rf(e);$(o(`Mastery timeline`),`<section class="forecast-summary">
  <span>${id(e.months)} · ${t.started?d?`第 `+t.dayNumber+` 天`:`Day `+t.dayNumber:m(`Starts with your first answer`,`首次答题后开始`)}</span>
  <h3>${t.estimated?nf(t.estimated):t.active?o(`Plan complete`):o(`No active words`)}</h3>
  <p>${t.estimated?t.history?o(`At your pace`)+` · `+i:o(`Plan estimate`)+` · `+(t.days?d?`还剩 `+t.days+` 天`:t.days+` day`+(t.days===1?``:`s`)+` left`:o(`Today`)):``}</p>
@@ -852,13 +1248,13 @@ hulp 🛟|A lifebuoy arrives just in time.|救生圈及时送到。`.split(`
  </div>
  ${t.estimated&&!t.history&&t.span>=3?d?`<p>近期学习数据不足，暂时按计划估算。</p>`:`<p>Showing the plan until there’s recent study activity`+(e.unseen?` with new words`:``)+`.</p>`:``}
  <p>${t.active?`<b>${e.steps.toLocaleString(`en-US`)} / ${e.stepGoal.toLocaleString(`en-US`)}</b> ${m(`mastery steps`,`个掌握步骤`)} · ${e.unseen.toLocaleString(`en-US`)}${m(` unseen`,` 个未学`)}`:``}${f.length-t.active?(t.active?` · `:``)+(f.length-t.active)+m(` set aside`,` 个已跳过`):``}</p>
- <details class="estimate-help"><summary>${o(`How the dates are calculated`)} ${k(`chevron-right`)}</summary>
+ <details class="estimate-help"><summary>${o(`How the dates are calculated`)} ${A(`chevron-right`)}</summary>
  <p>${m(`Each word has five steps. Gold shows mastered words. Teal shows steps earned on words you’re learning. Each correct scheduled answer adds one step up to five. A miss resets that word’s steps. Guesses and extra practice earn no steps. Words set aside are excluded.`,`每个词分五步掌握。金色代表已掌握的词，青色代表学习中已完成的步骤。按计划每答对一次前进一步，最多五步。答错会重置该词的进度。猜测与额外练习不增加步数，已跳过的词不计入总数。`)}</p>
  <p>${m(`After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.`,`完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。`)}</p>
  <p>${m(`Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.`,`近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。`)}</p>
  <p>${m(`Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.`,`每日目标按课程词序分配。长词预计最多需要短词的 1.5 倍学习时间，因此每天的词数可能不同。`)}</p>
  <p>${m(`A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.`,`每个新词需按计划答对五次，四次复习间隔共 25 天。每日新词目标随剩余时间调整，上限为 60 个。缺勤、猜测和答错都会影响预计日期。`)}</p></details>
- ${R(`goal`,o(`Change study intensity`),`primary`)}`)}(),n===`goal`&&function(){let e=Y();$(o(`Study intensity`),`<p>`+o(`Choose your target. Longer words take more of today’s study budget. Reviews are extra.`)+`</p>`+nd.map((t,n)=>{let r=Y(t),i=e.months===t;return R(`set`+t,`<div><b>${id(t)}</b> · ${o(rd[n])} ${i?k(`check`):``}</div><div>${r.quota?d?`今日 `+r.quota+` 个新词`:r.quota+` new today`:o(`Reviews only`)}<small>${r.behind?o(`Replan from today`):ad(r.end)}</small></div>`,`plan`+(i?` chosen`:``))}).join(``)+R(`timeline`,o(`View mastery timeline`)+` `+k(`arrow-right`)))}(),/^set\d/.test(n)&&((!B.plan||B.plan.months!==r||Y().behind)&&(B.plan={months:r,start:Date.now()}),q(),I.close(),Z()),n===`install`)return uy();if(n===`info`&&$(o(`Research & method`),`<article class="research">
+ ${R(`goal`,o(`Change study intensity`),`primary`)}`)}(),n===`goal`&&function(){let e=Y();$(o(`Study intensity`),`<p>`+o(`Choose your target. Longer words take more of today’s study budget. Reviews are extra.`)+`</p>`+nd.map((t,n)=>{let r=Y(t),i=e.months===t;return R(`set`+t,`<div><b>${id(t)}</b> · ${o(rd[n])} ${i?A(`check`):``}</div><div>${r.quota?d?`今日 `+r.quota+` 个新词`:r.quota+` new today`:o(`Reviews only`)}<small>${r.behind?o(`Replan from today`):ad(r.end)}</small></div>`,`plan`+(i?` chosen`:``))}).join(``)+R(`timeline`,o(`View mastery timeline`)+` `+A(`arrow-right`)))}(),/^set\d/.test(n)&&((!B.plan||B.plan.months!==r||Y().behind)&&(B.plan={months:r,start:Date.now()}),q(),I.close(),Z()),n===`install`)return dy();if(n===`info`&&$(o(`Research & method`),`<article class="research">
 ${d?`<section class="research-intro"><span>Woord 的科学依据</span><h3>从“我认识”到“我会用”</h3><p>通过主动回忆、间隔复习和即时反馈，记住 2,000 个荷兰语词形。</p></section>
 <div class="evidence"><strong>80%</strong><p>反复测试组一周后能回忆约八成词义，答对一次就停止测试的组为 <b>33–36%</b>。</p><small>斯瓦希里语词汇实验 · Karpicke & Roediger, 2008</small></div>
 <h4>课程背后的 ${cm.length} 项研究</h4>`:`<section class="research-intro"><span>The science of Woord</span><h3>From “I know this” to “I can say it.”</h3>
@@ -888,4 +1284,4 @@ ${d?`<h4>学习计划</h4>
 <p><b>Progress.</b> Inflections such as <i>ben</i> and <i>zijn</i> count separately. Placement skips stay separate from mastery. Recall milestones count each word once, on a first-try success without a marked guess.</p></details>
 <details><summary>Materials & licensing</summary>
 <p>The filtered deck and English glosses adapt <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave’s FrequencyWords</a> from OpenSubtitles 2018 under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Meanings depend on context. The deck includes slang and adult language.</p>
-<p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`}<button class="secondary" data-a="story">${d?`重看咖啡馆故事`:`Replay the café story`}</button></article>`),n===`shareFile`)return n2();n===`import`&&I.querySelector(`input`).click()}};var a2=!G&&!Object.keys(B.words).length&&W.candidates().length>0;if(!G&&!a2)try{K=localStorage.getItem(`woord-v1`)===null&&!localStorage.getItem(u_)}catch{}function o2(){document.hidden||H||c_||I.open||o_===1||Z()}Z(),G?t1(G):a2&&i1(),document.addEventListener(`visibilitychange`,o2),window.addEventListener(`pageshow`,o2),setInterval(()=>{ov!==z()&&o2()},6e4);
+<p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`}<button class="secondary" data-a="story">${d?`重看咖啡馆故事`:`Replay the café story`}</button></article>`),n===`shareFile`)return r2();n===`import`&&I.querySelector(`input`).click()}};var o2=!G&&!Object.keys(B.words).length&&W.candidates().length>0;if(!G&&!o2)try{K=localStorage.getItem(`woord-v1`)===null&&!localStorage.getItem(d_)}catch{}function s2(){document.hidden||H||l_||I.open||s_===1||Z()}Z(),G?n1(G):o2&&a1(),document.addEventListener(`visibilitychange`,s2),window.addEventListener(`pageshow`,s2),setInterval(()=>{sv!==z()&&s2()},6e4);
