@@ -73,6 +73,24 @@ const studies = [
     "Behavior Research Methods",
     "10.3758/BRM.42.3.643",
   ],
+  [
+    "Picture the meaning",
+    "Chun & Plass · 1996",
+    "In three studies of students reading German, words with text and picture annotations were recalled better than words with text alone or text and video annotations.",
+    "Imagine sailing down a canal in a cup of <i>koffie</i>. Look at the picture as you learn the word. During recall the picture disappears so you can test your memory.",
+    "Effects of Multimedia Annotations on Vocabulary Acquisition",
+    "The Modern Language Journal",
+    "10.1111/j.1540-4781.1996.tb01159.x",
+  ],
+  [
+    "Draw a reminder of your own",
+    "Wammes, Meade & Fernandes · 2016",
+    "In free-recall experiments, participants remembered more words they had drawn than words they had written. Even quick sketches helped.",
+    "Open a word in the Word bank and draw something that reminds you of it. For <i>boek</i>, try an open book with wings.",
+    "The drawing effect: Evidence for reliable and robust memory benefits in free recall",
+    "Quarterly Journal of Experimental Psychology",
+    "10.1080/17470218.2015.1094494",
+  ],
 ];
 const chineseStudies = [
   [
@@ -115,13 +133,23 @@ const chineseStudies = [
     "一项涵盖 14,000 个荷兰语单词的研究发现，字幕词频比传统书面语词频更能预测辨认表现。语境多样性比单纯的出现次数预测得更好。",
     "先学 100 个日常场景词，再按 OpenSubtitles 2018 影视字幕中的词频学习。",
   ],
+  [
+    "把词义变成画面",
+    "三项德语阅读研究发现，与仅有文字或文字搭配视频的注释相比，文字配图更有助于学生回忆单词。",
+    "想象坐在一杯 koffie（咖啡）里沿运河漂流。学新词时先看图，答题时图片会隐藏，让你自己回忆。",
+  ],
+  [
+    "亲手画出记忆线索",
+    "在自由回忆实验中，参与者记住的手绘单词多于抄写的单词。简单速写也有帮助。",
+    "在词库里打开单词，画一幅能让你想起它的图。比如为 boek（书）画一本长着翅膀的书。",
+  ],
 ];
 export const research = () => `<article class="research">
 ${
   zh
     ? `<section class="research-intro"><span>Woord 的科学依据</span><h3>从“我认识”到“我会用”</h3><p>通过主动回忆、间隔复习和即时反馈，记住 2,000 个荷兰语词形。</p></section>
 <div class="evidence"><strong>80%</strong><p>反复测试组一周后能回忆约八成词义，答对一次就停止测试的组为 <b>33–36%</b>。</p><small>斯瓦希里语词汇实验 · Karpicke & Roediger, 2008</small></div>
-<h4>课程背后的 8 项研究</h4>`
+<h4>课程背后的 ${studies.length} 项研究</h4>`
     : `<section class="research-intro"><span>The science of Woord</span><h3>From “I know this” to “I can say it.”</h3>
 <p>Woord combines retrieval practice, spaced reviews and immediate feedback to help you remember 2,000 Dutch word forms.</p></section>
 <div class="evidence"><strong>80%</strong><p>of translations recalled a week later with repeated testing, compared with <b>33–36%</b> when testing stopped after one success.</p>
@@ -161,4 +189,4 @@ ${
 <details><summary>Materials & licensing</summary>
 <p>The filtered deck and English glosses adapt <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave’s FrequencyWords</a> from OpenSubtitles 2018 under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Meanings depend on context. The deck includes slang and adult language.</p>
 <p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`
-}</article>`;
+}<button class="secondary" data-a="story">${zh ? "重看咖啡馆故事" : "Replay the café story"}</button></article>`;

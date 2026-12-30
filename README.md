@@ -4,6 +4,16 @@
 
 [Try Woord](https://kallesi.github.io/woord/) · [Study design and engineering](DEVELOPMENT.md) · [Ownership and release checklist](HANDOFF.md)
 
+## From a café order to everyday Dutch
+
+| Hear the choice | Picture the word | Recognize it in a video |
+| --- | --- | --- |
+| <img src="docs/images/start.png" width="240" alt="Noor hears Koffie of thee at the café"> | <img src="docs/images/strip1.png" width="240" alt="Noor imagines sailing in a giant coffee cup"> | <img src="docs/images/strip2.png" width="240" alt="Noor recognizes koffie in a Dutch coffee tutorial"> |
+
+The opening comic introduces a simple habit. Learn a few frequent words, picture what they mean, then watch a short Dutch video whose actions make the speech easy to follow. Replay it in **Research & method**.
+
+[New-word cards](docs/images/illustration.png) pair all 100 starter words with a picture or symbol and a short memory prompt. The pictures disappear during recall. Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
+
 ## A learner can see where to spend the next ten minutes
 
 | A plan that adjusts | A profile that guides practice |

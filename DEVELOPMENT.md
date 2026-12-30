@@ -43,6 +43,12 @@ Daily sessions prioritize due words. The first 100 introductions use short every
 
 After an introduction, learners choose the meaning. At review levels 1, 3, 5, 6 and 7 and after a marked correct guess, daily lessons ask for typed Dutch using a sentence gap for the 140 words with prompts or the selected language’s gloss elsewhere. If the gloss, first letter and length together identify multiple entries, gloss-based daily reviews stay multiple choice. Typed answers submit on an exact match. A full-length mismatch allows 1.2 seconds for correction. Enter checks a shorter response immediately. Each new word receives a second shuffled meaning question after the first pass. Misses receive feedback and one retry. Five successful scheduled answers mark mastery. This threshold, the intervals, the balance of question types, the lesson sequence and forecast are design choices. They have not been independently validated for Woord.
 
+### Illustrated vocabulary
+
+The bilingual starter prompts live in `data/pictures.txt`. Further picture associations are grouped by symbol in `data/symbols.txt`. The two WebP sheets in `public/` are original AI-generated comic art prepared for Woord. CSS positions select panels and portraits. The service worker caches both files for offline use.
+
+A personal sketch replaces the built-in cue until cleared. Only numeric pen strokes in a restricted path format are saved, with a 2,048-character limit per word. Backups include sketches keyed by the original word IDs. Drawing does not change a word’s score.
+
 ### Skill stats
 
 The 100 starter sentences and 40 additional prompts in `data/context.txt` cover familiar expressions, routine situations and reasons or opinions. The [Council of Europe global scale](https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale) informs the A1, A2 and B1 practice themes. The items and thresholds are Woord’s design. They have not been calibrated against an external exam.
@@ -61,7 +67,10 @@ The vocabulary benchmark shows the highest band with at least ten distinct words
 - [Butler et al., 2008](https://doi.org/10.1037/0278-7393.34.4.918) found that feedback helped low-confidence correct responses in general knowledge tests. A correct marked guess counts toward accuracy and is treated as uncertain for scheduling and model training. It holds the level and brings the word back within a day.
 - [Webb, 2005](https://doi.org/10.1017/S0272263105050023) compared reading and writing under different time constraints. Woord uses both recognition and production, without assuming that typing a word replicates sentence writing.
 
-The Research & method sheet includes all eight references offline. Progress reports the last qualifying typed check for each word at level 5 or above after at least 30 days since its last logged attempt, when due. It does not infer retention for other words. A correct guess fails the check. Word-level results and uncertainty are included in JSON exports.
+- [Chun & Plass, 1996](https://doi.org/10.1111/j.1540-4781.1996.tb01159.x) studied vocabulary annotations with pictures during reading.
+- [Wammes, Meade & Fernandes, 2016](https://doi.org/10.1080/17470218.2015.1094494) compared drawing and writing in free recall.
+
+The Research & method sheet includes all ten references offline. Progress reports the last qualifying typed check for each word at level 5 or above after at least 30 days since its last logged attempt, when due. It does not infer retention for other words. A correct guess fails the check. Word-level results and uncertainty are included in JSON exports.
 
 ## Audio, placement and personalization
 

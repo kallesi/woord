@@ -10,6 +10,20 @@ export function validate(s: Progress, size: number): Progress {
   const valid = (i: number) => Number.isInteger(i) && i >= 0 && i < size;
   const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
+    (s.drawings !== undefined &&
+      (!s.drawings ||
+        typeof s.drawings !== "object" ||
+        Array.isArray(s.drawings) ||
+        !Object.entries(s.drawings).every(
+          ([id, path]) =>
+            valid(+id) &&
+            String(+id) === id &&
+            typeof path === "string" &&
+            path.length <= 2048 &&
+            /^(?:M[0-9]{1,3},[0-9]{1,3}l0,0(?:L[0-9]{1,3},[0-9]{1,3})*)+$/.test(
+              path,
+            ),
+        ))) ||
     (s.activity !== undefined &&
       (!s.activity ||
         typeof s.activity !== "object" ||
@@ -99,6 +113,7 @@ export function validate(s: Progress, size: number): Progress {
     model,
     deviceVoice,
     activity: s.activity,
+    drawings: s.drawings,
   };
 }
 export function makeBackup(state: Progress, size: number, deck?: Deck) {
@@ -115,6 +130,7 @@ export function makeBackup(state: Progress, size: number, deck?: Deck) {
               ...new Set([
                 ...Object.keys(state.words).map(Number),
                 ...Object.keys(state.activity ?? {}).map(Number),
+                ...Object.keys(state.drawings ?? {}).map(Number),
                 ...state.stars,
                 ...(state.known || []),
               ]),

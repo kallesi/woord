@@ -11,6 +11,8 @@ import {
   language,
 } from "../course.ts";
 import type { Lesson, Question } from "../session.ts";
+import { picture } from "./picture.ts";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { glyph } from "./icons.ts";
 
 const speaker = (i: number) =>
@@ -29,6 +31,7 @@ export function question(
   item: Question,
   saved: boolean,
   options: () => number[],
+  drawing?: string,
 ) {
   const { i, intro, spell, retry } = item,
     [nl, en] = deck[i];
@@ -66,6 +69,7 @@ export function question(
             >#${i + 1} ·
             ${((intro || context) && topic[i]) || (retry ? text("Retry", "再试一次") : item.repeat ? text("Second round", "第二轮") : t(r.mode))}</small
           >
+          ${intro ? html`<button class="draw-link" data-a="draw${i}" aria-label=${text("Draw a memory cue", "画一幅记忆图")}>${glyph("pencil")}</button>` : nothing}
           <button
             data-a="star${i}"
             class=${saved ? "marked" : ""}
@@ -84,6 +88,7 @@ export function question(
         ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
           intro
             ? html`<h3>${en}</h3>
+                ${unsafeHTML(picture(i, drawing) || `<button class="small" data-a="draw${i}">${text("Draw a memory cue", "画一幅记忆图")}</button>`)}
                 ${example(i)}`
             : nothing
         }
@@ -128,6 +133,7 @@ export function feedback(
   ok: boolean,
   delayed: boolean,
   ms?: number,
+  drawing?: string,
 ) {
   const { i, retry } = item;
   return html`<div class="row">
@@ -148,6 +154,7 @@ export function feedback(
         ${r.points}/${r.attempts}</small
       >
     </div>
+    ${!r.test ? unsafeHTML(picture(i, drawing)) : nothing}
     ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
     ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess && (retry || item.repeat) ? html`<p>${text("Correct guess. No practice point.", "猜对了，本题不计分。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button

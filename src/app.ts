@@ -7,6 +7,7 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
+import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
 import { bindAnswer } from "./typing.ts";
@@ -116,7 +117,8 @@ try {
 try {
   sessionStorage.removeItem("woord-update-ticket");
 } catch {}
-let starting = false;
+let starting = false,
+  storyPage = 0;
 function enterApp() {
   try {
     localStorage.setItem(startedKey, "1");
@@ -548,7 +550,7 @@ function render(animateFilter = false) {
   if (starting) {
     head.hidden = true;
     main.className = "welcome";
-    mount(welcome(restore), main);
+    mount(welcome(restore, storyPage), main);
     return;
   }
   mount(navigation(page, streak()), head);
@@ -852,7 +854,7 @@ function next() {
   r.lock = false;
   r.guess = false;
   mount(
-    question(r, r.item, star(i), () => choices(i)),
+    question(r, r.item, star(i), () => choices(i), state.drawings?.[i]),
     main,
   );
   if (r.item.intro) exposure(i, "intro");
@@ -970,7 +972,10 @@ function answer(ok: boolean) {
     practice?.(!!r.guess);
     r.points = points + Number(ok && !r.guess);
     save();
-    mount(feedback(r, item, ok, delayed, ms), $("#feedback"));
+    mount(
+      feedback(r, item, ok, delayed, ms, state.drawings?.[i]),
+      $("#feedback"),
+    );
   };
   r.regrade();
 }
@@ -1255,6 +1260,20 @@ document.onclick = (e) => {
       );
     return;
   }
+  if (a === "story") {
+    modal.close();
+    starting = true;
+    storyPage = 0;
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
+  if (starting && /^panel[0-2]$/.test(a)) {
+    storyPage = n;
+    render();
+    window.scrollTo(0, 0);
+    return;
+  }
   if (a === "offline") return enterApp();
   if (a === "startRestore") return main.querySelector("input")!.click();
   if (/^p\d/.test(a) || a === "checks") {
@@ -1422,6 +1441,7 @@ document.onclick = (e) => {
       "<h3>" +
       deck[round!.item!.i][1] +
       "</h3>" +
+      picture(round!.item!.i, state.drawings?.[round!.item!.i]) +
       example(round!.item!.i) +
       '<div class="opts">' +
       btn("miss", t("Again"), "secondary") +
@@ -1475,8 +1495,35 @@ document.onclick = (e) => {
     modal.close();
     start("Daily lesson", list);
   }
+  if (/^draw\d+$/.test(a)) {
+    const initial = state.drawings?.[n] ?? "";
+    popup(deck[n][0], sketchForm(n, initial));
+    sketchEditor(modal, initial, (path) => {
+      if (path) (state.drawings ??= {})[n] = path;
+      else if (state.drawings) delete state.drawings[n];
+      save();
+      if (round?.item?.intro && round.item.i === n) {
+        modal.close();
+        mount(
+          question(
+            round,
+            round.item,
+            star(n),
+            () => choices(n),
+            state.drawings?.[n],
+          ),
+          main,
+        );
+      } else showWord(n);
+    });
+    return;
+  }
   if (a.startsWith("detail")) {
     exposure(n, "lookup");
+    showWord(n);
+    return;
+  }
+  function showWord(n: number) {
     const score = totals(state, n);
     popup(
       deck[n][0],
@@ -1485,6 +1532,7 @@ document.onclick = (e) => {
         "</b>" +
         hear(n) +
         "</div>" +
+        picture(n, state.drawings?.[n], true) +
         `<p class="row">${text("Practice score", "练习得分")}<b>${score.correct} / ${score.attempts}</b></p>
         <small>${score.guesses} ${text("guesses", "次猜测")} · ${score.exposures} ${text("views", "次浏览")} · ${score.replays} ${text("listening replays", "次听力重播")}</small>` +
         `<details class="estimate-help"><summary>${text("Study effort", "学习用时系数")} · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>${text("Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.", "五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。")}</p></details>` +
@@ -1597,12 +1645,12 @@ document.onclick = (e) => {
     popup(
       t("How backups work"),
       (zh
-        ? `<p>一份 JSON 备份包含荷兰语学习计划、练习历史、复习进度、收藏、词汇测试结果和智能复习模型。</p>
+        ? `<p>一份 JSON 备份包含荷兰语学习计划、练习历史、记忆图、复习进度、收藏、词汇测试结果和智能复习模型。</p>
 <h4>保存到手机</h4><p>在这里或课程结束后点按“保存备份”，选择文件夹或存储应用。未出现选择器时，请查看下载文件夹。</p>
 <p>Android 可在保存或分享菜单选择文件管理器或云盘。iPhone 可选择“存储到文件 → iCloud 云盘 → 存储”。文件名包含日期和时间。</p>
 <h4>恢复学习记录</h4><p>点按“从备份恢复”，选择文件并确认。恢复会替换当前记录。如需保留两份记录，请先保存新备份。</p>
 <p>Woord 仅在本机自动保存。学习后请重新备份。文件内的记录可直接读取，请保存在可信的位置。</p>`
-        : `<p>One JSON file contains your Dutch study plan, practice history, review schedule, bookmarks, placement results and smart review model.</p>
+        : `<p>One JSON file contains your Dutch study plan, practice history, drawings, review schedule, bookmarks, placement results and smart review model.</p>
  <h4>Save on your phone</h4><p>Tap <b>Save a backup</b> here or after a lesson. Choose a folder or storage app. If no picker opens, look in Downloads.</p>
  <p><b>Android</b> · Choose Files or a cloud drive in the save or share menu. You can also move the JSON file from Downloads.</p>
  <h4>In Files or iCloud Drive</h4><p><b>iPhone</b> · Choose Save to Files → iCloud Drive → Save. Each filename includes the date and time.</p>
@@ -1631,7 +1679,7 @@ const recoverable =
   !blocked &&
   !Object.keys(state.words).length &&
   progressStore.candidates().length > 0;
-if (!blocked && !recoverable && !native) {
+if (!blocked && !recoverable) {
   try {
     starting =
       localStorage.getItem(key) === null && !localStorage.getItem(startedKey);

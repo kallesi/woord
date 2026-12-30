@@ -149,7 +149,7 @@ await click("set2");
 assert.notEqual(await p.innerText(".forecast-card strong"), initialDate);
 await click("settings");
 await p.locator("dialog [data-a=info]").click();
-assert.equal(await p.locator(".study a[href^='https://doi.org/']").count(), 8);
+assert.equal(await p.locator(".study a[href^='https://doi.org/']").count(), 10);
 await p.locator(".study summary").first().click();
 assert.match(await p.innerText(".study[open]"), /80%/);
 assert.ok(

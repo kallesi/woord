@@ -18,6 +18,8 @@ for (const nl of [
   { ...data, plan: { months: 13 } },
   { ...data, model: {} },
   { ...data, words: { 1: {} } },
+  { ...data, drawings: { 2000: "M1,1l0,0" } },
+  { ...data, drawings: { 1: "not a path" } },
 ]) {
   file.courses.nl = nl;
   assert.throws(() => parseBackup(JSON.stringify(file), 2000));

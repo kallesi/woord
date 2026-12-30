@@ -35,6 +35,7 @@ export interface Activity {
   replay?: number;
 }
 export interface Progress {
+  drawings?: Record<number, string>;
   activity?: Record<number, Activity>;
   words: Record<number, Word>;
   stars: number[];

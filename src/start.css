@@ -6,90 +6,152 @@ main.welcome {
   display: flex;
   flex-direction: column;
   justify-content: center;
-  gap: clamp(16px, 4vh, 42px);
+  gap: clamp(16px, 3.8svh, 38px);
   text-align: center;
   min-height: 100svh;
-  padding: calc(20px + env(safe-area-inset-top)) 0
-    calc(24px + env(safe-area-inset-bottom));
+  padding: calc(16px + env(safe-area-inset-top)) 0
+    calc(14px + env(safe-area-inset-bottom));
 }
-.start-logo {
+.story-top,
+.start-logo,
+.language-switch,
+.dialogue,
+.story-links,
+.story-index {
   display: flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  font: 700 33px var(--serif);
+}
+.story-top {
+  justify-content: space-between;
+}
+.start-logo {
+  gap: 7px;
+  font: 700 clamp(23px, 7vw, 31px) var(--serif);
   letter-spacing: -0.04em;
 }
 .start-logo img {
-  width: 34px;
-}
-.start-art {
-  background: #bcecff url(/canal.svg) center bottom / 100% auto no-repeat;
-  border-radius: 28px;
-  aspect-ratio: 1.75;
-  overflow: hidden;
-}
-.start-art h1 {
-  font-size: clamp(30px, 9vw, 44px);
-  color: #12334b;
-  margin: 6%;
-  text-align: left;
-}
-.start-page h2 {
-  font-size: clamp(33px, 9vw, 44px);
-  margin: 0;
-}
-.start-page p {
-  color: var(--muted);
-  max-width: 310px;
-  margin: 12px auto 0;
-}
-.start-actions {
-  display: grid;
-  gap: 10px;
-}
-.start-actions button {
-  width: 100%;
-  margin: 0;
-  min-height: 48px;
-}
-.start-actions small {
-  color: var(--muted);
-  font-size: 13px;
+  width: clamp(24px, 7vw, 32px);
 }
 .language-switch {
-  display: flex;
-  align-self: center;
-  border-radius: 30px;
-  padding: 4px;
-  background: color-mix(in srgb, var(--ink) 7%, transparent);
+  border-radius: 24px;
+  padding: 3px;
+  background: var(--wash);
 }
 :root .language-switch button {
-  min-height: 36px;
-  font-size: 14px;
-  border-radius: 26px;
-  padding: 6px 19px;
+  min-height: 38px;
+  font-size: 13px;
+  border-radius: 22px;
+  padding: 5px clamp(6px, 2.4vw, 14px);
   color: var(--muted);
 }
 :root .language-switch button[aria-pressed="true"] {
   background: var(--surface);
   color: var(--ink);
-  box-shadow: 0 2px 6px #0f364617;
 }
-:root .start-actions button:not(.primary) {
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 16px;
+.strip {
+  border-radius: 21px;
+  overflow: hidden;
+  border: 2px solid #142e46;
+  background: #142e46;
+  box-shadow: 0 4px #142e4620;
 }
-:root:lang(zh) .start-page h2 {
-  font-size: clamp(25px, 7vw, 34px);
-  line-height: 1.35;
+.comic {
+  aspect-ratio: 2.06;
+  background: url(/cafe.webp) center 0.6%/100% auto no-repeat;
 }
-@media (max-height: 820px) {
-  :root .start-page {
-    gap: 16px;
+.scene-1 {
+  background-position: center 50%;
+}
+.scene-2 {
+  background-position: center 99.4%;
+}
+.dialogue {
+  gap: 5px 13px;
+  padding: 12px 6px;
+  flex-wrap: wrap;
+  color: white;
+}
+.dialogue b {
+  font: 650 21px var(--serif);
+  color: #ffda8b;
+}
+.dialogue span {
+  font-size: 14px;
+}
+.story-index button {
+  width: 35px;
+  padding: 0;
+}
+.story-index button:before {
+  content: "";
+  width: 22px;
+  height: 5px;
+  border-radius: 12px;
+  background: var(--line);
+}
+.story-index button[aria-current]:before {
+  background: var(--seal);
+}
+:root .chapter h1 {
+  font-size: clamp(25px, 7.4vw, 34px);
+  font-weight: 690;
+  margin: 0;
+}
+.chapter p {
+  font-size: 16px;
+  line-height: 1.45;
+  color: var(--muted);
+  max-width: 380px;
+  margin: 12px auto 0;
+  min-height: 7.25em;
+  text-wrap: pretty;
+}
+.start-actions .primary {
+  width: 100%;
+  margin: 0;
+  min-height: 50px;
+}
+.story-links {
+  margin-top: 8px;
+  justify-content: space-around;
+}
+.story-links button {
+  font-size: 14px;
+  color: var(--seal);
+  font-weight: 700;
+}
+.start-actions small {
+  color: var(--muted);
+  font-size: 12px;
+}
+@media (max-height: 710px) {
+  .start-page {
+    gap: 12px;
   }
-  .start-art {
-    aspect-ratio: 2.1;
+  .chapter p {
+    font-size: 14px;
+    min-height: auto;
+  }
+  .dialogue {
+    padding-block: 7px;
+  }
+  .story-index button {
+    min-height: 35px;
+  }
+  .start-page .strip {
+    max-width: 330px;
+    margin: auto;
+  }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .chapter {
+    animation: page-in 0.24s ease-out;
+  }
+  @keyframes page-in {
+    from {
+      opacity: 0.5;
+      translate: 0 5px;
+    }
   }
 }

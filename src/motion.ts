@@ -146,7 +146,9 @@ export function draggableSheet(sheet: HTMLDialogElement) {
       if (
         !mobile.matches ||
         e.touches.length !== 1 ||
-        target.closest(".sheet-title,input,textarea,select,.filters,form")
+        target.closest(
+          ".sheet-title,input,textarea,select,.filters,form,.sketch",
+        )
       )
         return;
       const main = document.querySelector("main")!;
