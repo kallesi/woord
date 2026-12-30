@@ -15,6 +15,7 @@ Use Node 24 or newer. From the repository root, run `npm ci` and `npm run dev`. 
 | `npm test` | Run unit and browser tests after building |
 | `npm run build:native` | Prepare assets for Capacitor in `dist-native/` |
 | `npm run screenshots` | Refresh the four product images from a production build using synthetic data |
+| `node scripts/recall-screenshots.ts` | Capture the two offline recall views after `npm run build` using synthetic attempts scored by the Rust engine |
 | `npm run art` | Regenerate the illustration, logo and installation icons |
 
 Browser tests use `CHROMIUM_PATH`, then `/usr/bin/chromium`, then Playwright’s browser. Run `npx playwright install chromium` if needed. Test screenshots go to the ignored `test-results/` directory.

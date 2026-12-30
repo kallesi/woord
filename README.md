@@ -1,6 +1,6 @@
 # Woord
 
-**A Dutch vocabulary course with a finish line.** Woord helps English and Chinese speakers learn 2,000 frequent Dutch word forms. It shows when they’re likely to finish and which words they can still recall a month later.
+**A Dutch vocabulary course with a finish line.** Woord helps English and Chinese speakers learn 2,000 frequent Dutch word forms. It shows when they’re likely to finish and which words they can still recall a month later. Its Rust memory engine runs entirely on the learner’s device, even offline.
 
 [Try Woord](https://kallesi.github.io/woord/) · [Study design and engineering](DEVELOPMENT.md) · [Ownership and release checklist](HANDOFF.md)
 
@@ -25,6 +25,19 @@ Learners can sketch a personal cue for any of the 2,000 words and take their dra
 
 Choose **System**, **Light**, or [**Dark**](docs/images/night.png) in **Settings → Appearance**. Woord remembers the choice offline.
 
+## How the memory engine estimates recall
+
+Woord uses [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2), the Rust library behind Anki’s FSRS scoring. Woord compiles it to WebAssembly and bundles it with the app. Each word’s memory history stays on the device and travels with the learner’s backup.
+
+| Progress across the course | Inside one word |
+| --- | --- |
+| <img src="docs/images/recall.png" width="300" alt="Progress showing 93% estimated recall in seven days across 600 words and 26 of 29 words passed after 30 days"> | <img src="docs/images/word-memory.png" width="300" alt="Word bank entry for koffie showing 93% estimated recall, 24.7 days of stability and difficulty of 8.7 out of 10"> |
+| **93%** is the average predicted chance of recalling 600 scored words in a week without more practice. The 30-day check shows what the learner actually typed correctly after at least a month away from each word, **26 of 29**. | For *koffie*, the engine estimates that recall will fall to 90% **24.7 days** after the last attempt. That interval is called stability. The word’s difficulty score of **8.7/10** reflects this learner’s answers. |
+
+*Both screenshots were captured offline using a synthetic review history.*
+
+On a graded first attempt, FSRS-6 counts a confident correct answer as **Good** and a miss or a guess as **Again**. Immediate retries don’t inflate the estimate. Woord’s own rules still determine lesson order, review dates and mastery. [See how the Rust engine is built](DEVELOPMENT.md#rust-memory-scoring).
+
 ## Learn Dutch in English or Simplified Chinese
 
 <img src="docs/images/zh.png" align="right" width="180" alt="Simplified Chinese home screen with the same learner’s Dutch mastery forecast">
@@ -47,8 +60,6 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 ## What a buyer can build on
 
 **A course with measurable follow-through.** A two-way placement test lets experienced learners set familiar words aside. Five successful scheduled answers earn mastery. A separate 30-day check records whether the learner can still type the word after a long gap. The [scoring guide](DEVELOPMENT.md#skill-stats) explains the A1–B1 vocabulary benchmarks.
-
-**A view of memory over time.** Progress estimates how much a learner could recall in seven days without more practice. Each scored word shows its FSRS-6 stability and difficulty in the Word bank. The [Rust engine](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) runs offline on the device through WebAssembly. The separate 30-day check measures actual recall.
 
 **Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Learners can export their progress and model in one file. Woord keeps study records on the device and runs from static hosting.
 
