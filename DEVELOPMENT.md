@@ -19,6 +19,14 @@ Use Node 24 or newer. From the repository root, run `npm ci` and `npm run dev`. 
 
 Browser tests use `CHROMIUM_PATH`, then `/usr/bin/chromium`, then Playwright’s browser. Run `npx playwright install chromium` if needed. Test screenshots go to the ignored `test-results/` directory.
 
+## Rust memory scoring
+
+The PWA and Capacitor builds embed the same WebAssembly bytes in the JavaScript bundle. Ordinary builds use the checked-in `src/recall-wasm.ts` and only need Node. The module has zero host imports, runs on device and needs no server, worker pool or cross-origin isolation.
+
+To rebuild the engine, install rustup and run `npm run build:recall` followed by `npm run build` and `npm run test:unit`. Commit the generated module with any changes to `rust/`. The Rust toolchain, WebAssembly target, FSRS crate and dependencies are pinned. The build script checks the exported functions and rejects host imports. Scoring uses FSRS’s default weights, with no optimizer or random sampling.
+
+Woord reads the previous stability and difficulty directly. Rust returns two 32-bit floats packed into a single 64-bit value. The stored JSON uses the existing numeric fields. On devices where WebAssembly is disabled, lessons and backups remain available, the estimate is hidden and the optional `fsrs.at` timestamp preserves the last scored observation until scoring resumes.
+
 ## Mobile interactions
 
 Woord’s tab implementation in `src/tabs.ts` renders a single adjacent screen after the gesture has a clear horizontal direction. Both panels translate together. The destination stays inert until release. Cancelling leaves the current page and its scroll position intact. Horizontal word filters, text fields, lessons and system edge gestures have their own controls. Reduced Motion keeps swipe navigation available without the slide.
@@ -80,7 +88,7 @@ Autoplay and feedback sounds default to on. Settings → Pronunciation controls 
 
 Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
 
-The offline [FSRS-6 model](https://github.com/open-spaced-repetition/ts-fsrs) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, matching and passive views do not train this score.
+The offline [FSRS-6 model](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, matching and passive views do not train this score.
 
 The Word bank shows stability (days to 90% recall), difficulty (1–10), and predicted recall seven days from the time of viewing. Progress averages these probabilities across scored words that have not been set aside. This estimate is distinct from observed 30-day recall. Backups preserve the optional per-word memory state and last attempt time. Words without a state start on the next graded first attempt. No lesson or scheduling code reads FSRS estimates.
 

@@ -59,6 +59,7 @@ try {
             right: 4,
             level: 3,
             last: 100000,
+            fsrs: { stability: 19.83347414, difficulty: 2.1043314 },
             due: 123456,
           },
         },
@@ -112,6 +113,9 @@ try {
   await page.reload();
   await page.waitForSelector(".hero");
   assert.equal(await raw(), original);
+  await page.click('[data-a="p2"]');
+  await page.waitForSelector(".recall-summary strong");
+  assert.match(await page.innerText(".recall-summary"), /1 word scored/);
   console.log(
     "Both service-worker updates and offline relaunch preserved the original record",
   );

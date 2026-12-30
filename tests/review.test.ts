@@ -184,3 +184,32 @@ assert.deepEqual(
 assert.deepEqual(parseBackup(makeBackup(scored, 2), 2).words, scored.words);
 scored.words[0].fsrs!.stability = 0;
 assert.throws(() => makeBackup(scored, 2));
+
+// Compare an existing TypeScript backup with Rust across a lapse, a same-day
+// success and a spaced success. Rust stores f32, so compare to measured tolerance.
+const migrated = emptyProgress();
+migrated.words[0] = {
+  count: 3,
+  right: 3,
+  level: 3,
+  due: 11 * day,
+  last: 4 * day,
+  fsrs: { stability: 19.83347414, difficulty: 2.1043314 },
+};
+for (const [date, ok, stability, difficulty, recall] of [
+  [11, false, 1.86424555, 7.38997579, 0.78819328],
+  [11, true, 1.88014422, 7.37781382, 0.78900459],
+  [17, true, 8.62530383, 7.36566474, 0.91369301],
+] as const) {
+  const card = migrated.words[0];
+  recordAttempt(
+    migrated,
+    card,
+    "huis",
+    { ok, guessed: false, typed: true },
+    date * day,
+  );
+  assert.ok(Math.abs(card.fsrs!.stability - stability) < 0.0001);
+  assert.ok(Math.abs(card.fsrs!.difficulty - difficulty) < 0.0001);
+  assert.ok(Math.abs(weekRecall(card, date * day)! - recall) < 0.00001);
+}

@@ -1,6 +1,6 @@
 import { text } from "../locale.ts";
 import type { Progress, Word } from "../model.ts";
-import { weekRecall } from "../recall.ts";
+import { weekRecall, recallEnabled } from "../recall.ts";
 const percent = (n: number) =>
   n > 0.99 ? "&gt;99%" : Math.round(100 * n) + "%";
 const heading = () => text("Estimated recall in 7 days", "7 天后预计回忆率");
@@ -23,6 +23,7 @@ export function wordRecall(word?: Word) {
 }
 
 export function recallSummary(state: Progress) {
+  if (!recallEnabled) return "";
   const now = Date.now(),
     skipped = new Set(state.known);
   let sum = 0,

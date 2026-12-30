@@ -1,48 +1,73 @@
-import { Rating } from "ts-fsrs";
-import {
-  FSRS6Algorithm,
-  FSRS6_DEFAULT_WEIGHTS,
-  FSRS6_MODEL_BOUNDS,
-} from "ts-fsrs/models/fsrs-6";
+import wasm from "./recall-wasm.ts";
 import type { Word } from "./model.ts";
 
-// Use the memory model alone. The lesson planner never reads these estimates.
-const model = new FSRS6Algorithm(
-  [...FSRS6_DEFAULT_WEIGHTS],
-  true,
-  FSRS6_MODEL_BOUNDS,
-);
+interface Engine {
+  score(
+    stability: number,
+    difficulty: number,
+    days: number,
+    success: number,
+  ): bigint;
+  recall(stability: number, days: number): number;
+}
+function load(): Engine | undefined {
+  try {
+    const bytes = Uint8Array.from(atob(wasm), (c) => c.charCodeAt(0));
+    const module = new WebAssembly.Module(bytes);
+    return new WebAssembly.Instance(module).exports as unknown as Engine;
+  } catch {
+    // A device policy can disable WebAssembly. Lessons must still work.
+    return undefined;
+  }
+}
+const engine = load();
+export const recallEnabled = !!engine;
 const day = 86400000;
 function age(word: Word, now: number) {
-  return Math.max(0, now - (word.last ?? now)) / day;
+  return Math.max(0, now - (word.fsrs?.at ?? word.last ?? now)) / day;
 }
-export function scoreRecall(word: Word, success: boolean, now: number) {
-  return model.next_state(
-    word.fsrs ?? null,
-    Math.floor(age(word, now)),
-    success ? Rating.Good : Rating.Again,
+export function scoreRecall(
+  word: Word,
+  success: boolean,
+  now: number,
+): Word["fsrs"] {
+  const prior = word.fsrs;
+  const bits = engine?.score(
+    prior?.stability ?? 0,
+    prior?.difficulty ?? 0,
+    Math.min(0xffffffff, Math.floor(age(word, now))),
+    Number(success),
   );
+  // Preserve the timestamp of the last scored answer if scoring is unavailable.
+  if (!bits) return prior && { ...prior, at: prior.at ?? word.last };
+  const pair = new DataView(new ArrayBuffer(8));
+  pair.setBigUint64(0, bits, true);
+  return {
+    stability: pair.getFloat32(0, true),
+    difficulty: pair.getFloat32(4, true),
+  };
 }
 
 // A fixed future horizon avoids showing 100% immediately after every answer.
 export function weekRecall(word: Word, now: number) {
   return word.fsrs
-    ? model.forgetting_curve(age(word, now) + 7, word.fsrs.stability)
+    ? engine?.recall(word.fsrs.stability, age(word, now) + 7)
     : undefined;
 }
 
 export function validRecall(word: Word) {
   const m = word.fsrs;
-  const { sMin, sMax, dMin, dMax } = FSRS6_MODEL_BOUNDS;
+  // Same bounds as fsrs-rs 6.6.2 and the previous backup format.
   return (
     m === undefined ||
     (!!m &&
       Number.isFinite(word.last) &&
+      (m.at === undefined || Number.isFinite(m.at)) &&
       Number.isFinite(m.stability) &&
-      m.stability >= sMin &&
-      m.stability <= sMax &&
+      m.stability >= 0.001 &&
+      m.stability <= 36500 &&
       Number.isFinite(m.difficulty) &&
-      m.difficulty >= dMin &&
-      m.difficulty <= dMax)
+      m.difficulty >= 1 &&
+      m.difficulty <= 10)
   );
 }

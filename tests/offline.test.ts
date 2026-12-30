@@ -79,6 +79,13 @@ try {
   await tap("flip");
   await tap("miss");
   await heard("incorrect.wav");
+  assert.ok(
+    await page.evaluate(() =>
+      Object.values<{ fsrs?: { stability: number } }>(
+        JSON.parse(localStorage["woord-v1"]).words,
+      ).some((w) => w.fsrs?.stability === Math.fround(0.212)),
+    ),
+  );
   for (let i = 0; i < 2; i++) {
     await tap("next");
     await tap("flip");
