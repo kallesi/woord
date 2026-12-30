@@ -69,7 +69,6 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
-import "./skins.css";
 import { tabNavigation } from "./tabs.ts";
 import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
@@ -989,8 +988,6 @@ function soundSwitch(
 ) {
   return `<button data-a="${action}" role="switch" aria-checked="${enabled}">${icon(action === "effects" ? "bell" : "volume-2")}<span>${label}</span><i class="effect-toggle" aria-hidden="true"></i></button>`;
 }
-const styleName = (value: string) =>
-  value === "playful" ? text("Playful", "活力") : text("Classic", "经典");
 function settings() {
   const item = (
     action: string,
@@ -1030,9 +1027,7 @@ function settings() {
         "appearance",
         t("Appearance"),
         "moon",
-        styleName(window.woordTheme.style) +
-          " · " +
-          t(window.woordTheme.preference),
+        t(window.woordTheme.preference),
       ) +
       item("goal", t("Study intensity"), "target", duration(plan().months)) +
       item(
@@ -1503,37 +1498,17 @@ document.onclick = (e) => {
     return;
   }
   if (a === "appearance") {
-    const { options, preference, styles, style } = window.woordTheme;
+    const { options, preference } = window.woordTheme;
     return popup(
       t("Appearance"),
-      `<div class="look-picker"><h4>${text("Visual style", "界面风格")}</h4>
-        <div class="looks">${styles
-          .map(
-            (
-              value,
-              i,
-            ) => `<button data-a="skin${i}" aria-pressed="${style === value}">
-        <span aria-hidden="true" class="swatch ${value}">Woord</span>
-        <span>${styleName(value)}${icon("check")}</span></button>`,
-          )
-          .join("")}</div>
-        <h4>${text("Color mode", "颜色模式")}</h4>
-        <div class="scheme">${options.map((value, i) => `<button data-a="theme${i}" aria-pressed="${preference === value}">${t(value)}</button>`).join("")}</div>
-        <p>${t("System follows the light or dark setting on this device.")}</p>
-        ${btn("settings", text("Done", "完成"), "primary")}</div>`,
+      `<div class="scheme">${options.map((value, i) => `<button data-a="theme${i}" aria-pressed="${preference === value}">${t(value)}</button>`).join("")}</div>
+        <p>${t("System follows the light or dark setting on this device.")}</p>`,
     );
   }
-  if (/^(theme[0-2]|skin[01])$/.test(a)) {
+  if (/^theme[0-2]$/.test(a)) {
     const theme = window.woordTheme;
     try {
-      const skin = a.startsWith("skin");
-      if (skin) theme.chooseStyle(theme.styles[n]);
-      else theme.choose(theme.options[n]);
-      modal
-        .querySelectorAll(skin ? ".looks button" : ".scheme button")
-        .forEach((button, i) => {
-          button.setAttribute("aria-pressed", String(n === i));
-        });
+      theme.choose(theme.options[n]);
     } catch {
       return popup(
         t("Appearance"),
@@ -1543,7 +1518,7 @@ document.onclick = (e) => {
           btn("settings", t("Back to Settings"), "primary"),
       );
     }
-    return;
+    return settings();
   }
   if (a === "settings") settings();
   if (a === "backupHelp")

@@ -84,6 +84,11 @@ try {
   };
   const click = (action: string) => page.click('[data-a="' + action + '"]');
   await shot("plan");
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.waitForSelector('html[data-theme="dark"]');
+  await shot("night");
+  await page.emulateMedia({ colorScheme: "light" });
+  await page.waitForSelector('html[data-theme="light"]');
   await click("p2");
   await page
     .locator(".skills")
@@ -108,14 +113,6 @@ try {
   await page.reload();
   await page.waitForSelector(".hero");
   await shot("zh");
-  await page.evaluate(() => localStorage.setItem("woord-language", "en"));
-  await page.reload();
-  await click("settings");
-  await click("appearance");
-  await shot("appearance");
-  await click("skin1");
-  await click("close");
-  await shot("playful");
 } finally {
   await browser.close();
   await server.close();

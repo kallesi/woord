@@ -69,11 +69,11 @@ try {
   await tap("settings");
   await snap("zh-settings");
   await tap("appearance");
-  assert.match(await p.innerText(".looks"), /经典/);
-  await tap("skin1");
-  assert.equal(await p.getAttribute("html", "data-style"), "playful");
-  await tap("close");
-  await tap("settings");
+  assert.equal(await p.locator(".scheme button").count(), 3);
+  await tap("theme2");
+  assert.equal(await p.getAttribute("html", "data-theme"), "dark");
+  await tap("appearance");
+  await tap("theme0");
   await tap("language");
   await tap("langEn");
   assert.equal(await record(), before);

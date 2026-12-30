@@ -542,25 +542,16 @@ button,
   gap: 12px;
 }
 :root .modes button {
-  border: none;
-  background: #d7f6e8;
-  color: #08594d;
-  border-radius: 18px;
-  gap: 12px;
-  padding: 20px;
-  align-items: flex-start;
+  --tint: #19b598;
 }
 :root .modes button:nth-child(2) {
-  background: #ffe5b6;
-  color: #7e410b;
+  --tint: #edaa20;
 }
 :root .modes button:nth-child(3) {
-  background: #e8e1ff;
-  color: #523d9a;
+  --tint: #9172ed;
 }
 :root .modes button:nth-child(4) {
-  background: #ffdfda;
-  color: #9e342b;
+  --tint: #f16c51;
 }
 :root .modes button svg:first-child {
   width: 32px;
@@ -1033,7 +1024,7 @@ button,
   display: block;
   height: 100%;
   border-radius: inherit;
-  background: linear-gradient(90deg, var(--fill), var(--finish));
+  background: var(--fill);
 }
 .mastery-line:after {
   content: "";
@@ -1333,48 +1324,18 @@ button,
   }
 }
 
-/* Light falls from the upper left. Keep the edges outside the hit areas. */
-:root {
-  --glint: #fff;
-  --rim: #d8cfc0;
-  --shade: #5234171f;
-  --key-face: linear-gradient(155deg, #fffefa 15%, #faf3e9);
-  --key-depth:
-    inset 0 2px 1px var(--glint), inset 0 -2px 3px #71481b0b,
-    0 3px 0 var(--rim), 0 6px 9px var(--shade);
-  --well: inset 0 2px 4px #41261426, 0 1px 0 var(--glint);
-  --card-depth:
-    inset 0 1px 1px var(--glint), 0 1px 2px var(--shade),
-    0 5px 12px var(--shade);
-}
-:root[data-theme="dark"] {
-  --glint: #ffffff21;
-  --rim: #08161c;
-  --shade: #0004;
-  --key-face: linear-gradient(155deg, #2c424a, #1a2c33);
-  --well: inset 0 2px 4px #0006, 0 1px 0 #ffffff20;
-}
-/* A canal postcard with the study forecast along its lower edge. */
+/* The course cover and the study record share a navy and gold palette. */
 :root .hero {
-  border-radius: 26px 26px 0 0;
-  box-shadow:
-    inset 0 2px 2px #ffffff57,
-    inset 0 0 0 1px #13395d14;
+  border-radius: 24px 24px 0 0;
 }
 :root :is(.primary, .primary:hover) {
+  background: #c83c27;
   color: white;
-  font-weight: 700;
-  background: linear-gradient(180deg, #e55233, #c63921 52%, #b22e19);
-  text-shadow: 0 1px 2px #7923129c;
-  box-shadow:
-    inset 0 2px 1px #ffb79b9e,
-    inset 0 0 0 1px #9f271c66,
-    0 4px 0 #8e2918,
-    0 7px 10px #6122103b;
-  border-radius: 16px;
+  font-weight: 780;
+  border-radius: 15px;
+  box-shadow: 0 4px #992d1e;
 }
 :root .hero .primary {
-  border-radius: 24px;
   padding-inline: 18px;
   gap: 12px;
 }
@@ -1383,35 +1344,18 @@ button,
 }
 :root :is(.forecast-card, .forecast-summary) {
   --rail: #ffffff36;
-  --fill: #efae47;
-  --finish: #ffe29e;
-  color: #fff9ec;
-  background:
-    radial-gradient(ellipse at 94% 130%, #2d6368, transparent 74%),
-    linear-gradient(120deg, #132f47, #17445b);
-  border-radius: 22px;
+  --fill: #ffce60;
+  --finish: #ffce60;
+  color: #fffaf0;
+  background: #173654;
+  border-radius: 20px;
 }
 :root .hero + .forecast-card {
   margin-top: 0;
-  border-radius: 0 0 26px 26px;
-  box-shadow:
-    inset 0 1px 0 #ffffff40,
-    inset 0 -1px 1px #ffffff1a,
-    0 3px 0 #0f293a,
-    0 8px 14px var(--shade);
-  position: relative;
+  border-radius: 0 0 24px 24px;
 }
-:root .hero + .forecast-card::before {
-  content: "";
-  position: absolute;
-  inset: 5px 10px auto;
-  height: 1px;
-  background: repeating-linear-gradient(
-    90deg,
-    #ffdfa34d 0 4px,
-    transparent 4px 8px
-  );
-  pointer-events: none;
+:root[data-theme="dark"] :is(.forecast-card, .forecast-summary) {
+  background: #152e47;
 }
 :root .forecast-card {
   padding: 15px 20px;
@@ -1422,11 +1366,8 @@ button,
   color: #ffd58b;
 }
 :root .countdown {
-  color: #eefbf8;
-  background: #0a263859;
-  box-shadow:
-    inset 0 2px 3px #041e3066,
-    0 1px 0 #ffffff33;
+  color: #f5fbff;
+  background: #ffffff19;
   padding: 4px 9px;
 }
 .forecast-card strong {
@@ -1435,25 +1376,12 @@ button,
 }
 .mastery-line {
   height: 9px;
-  background: #0b283b;
-  box-shadow:
-    inset 0 2px 3px #021522b3,
-    0 1px 1px #ffffff47;
 }
 .mastery-line:after {
   opacity: 0.55;
 }
 .mastery-line > span {
-  background: linear-gradient(#fff5b8, #f2b546 60%, #e39628);
-  box-shadow: inset 0 1px 0 #fff8;
-}
-:is(.meter, .growth, .track) {
-  box-shadow: var(--well);
-}
-:is(.meter, .growth, .track) > :first-child {
-  box-shadow:
-    inset 0 2px 1px #ffffff57,
-    inset 0 -1px 1px #0002;
+  background: var(--fill);
 }
 .mastery-numbers {
   color: #dfefee;
@@ -1470,11 +1398,11 @@ button,
   margin: 20px 0 9px;
 }
 :root .modes button:nth-child(n) {
-  background: var(--key-face);
+  background: color-mix(in srgb, var(--tint) 14%, var(--surface));
   color: var(--ink);
-  border: 1px solid var(--line);
-  border-radius: 19px;
-  box-shadow: var(--key-depth);
+  border: 1px solid color-mix(in srgb, var(--tint) 32%, var(--surface));
+  box-shadow: 0 3px color-mix(in srgb, var(--tint) 33%, var(--surface));
+  border-radius: 18px;
   flex-direction: column;
   align-items: center;
   text-align: center;
@@ -1489,7 +1417,6 @@ button,
   color: #17374a;
   overflow: visible;
   stroke-width: 2.6;
-  filter: drop-shadow(0 2px 0 white) drop-shadow(0 2px 2px #19233238);
 }
 :root .modes h3 {
   margin: 0;
@@ -1500,8 +1427,8 @@ button,
 }
 :root .context-start {
   margin-top: 15px;
-  box-shadow: var(--key-depth);
-  background: var(--key-face);
+  box-shadow: 0 3px var(--line);
+  background: var(--surface);
   border: 1px solid var(--line);
   color: var(--ink);
   border-radius: 19px;
@@ -1524,7 +1451,6 @@ button,
 }
 :root[data-theme="dark"] .modes button svg.practice-art {
   color: #0a2335;
-  filter: drop-shadow(0 -1px 0 #fff6) drop-shadow(0 3px 2px #0006);
 }
 :root[data-theme="dark"] .forecast-card {
   border: 1px solid #ffffff12;
@@ -1617,20 +1543,13 @@ button,
   }
 }
 :root main.lesson .box.prompt {
-  border-radius: 24px;
+  border-radius: 22px;
   border: 1px solid color-mix(in srgb, var(--ink) 9%, transparent);
-  background: linear-gradient(
-    140deg,
-    color-mix(in srgb, var(--surface) 72%, #65cde8),
-    var(--surface) 92%
-  );
-  box-shadow:
-    var(--card-depth),
-    0 3px 0 -1px var(--rim);
+  background: color-mix(in srgb, var(--surface) 85%, #65cde8);
   color: var(--ink);
 }
 :root[data-theme="dark"] main.lesson .box.prompt {
-  background: linear-gradient(130deg, #21455d, #193244);
+  background: #203d54;
 }
 :root main.lesson .prompt[data-intro="yes"] h1 {
   font-size: clamp(34px, 10vw, 58px);
@@ -1665,104 +1584,82 @@ button,
   font-size: 16px;
 }
 
-:root
-  :is(
-    .settings-group,
-    .panel,
-    .start-art,
-    .garden,
-    .record .goal,
-    .record .tracker
-  ) {
-  box-shadow: var(--card-depth);
+.scheme {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 4px;
+  padding: 4px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
 }
-:root
-  :is(
-    .language-switch,
-    .context-start > svg:first-child,
-    .bank-search,
-    .filters .active,
-    .week b
-  ) {
-  box-shadow: var(--well);
+.scheme button {
+  font-weight: 680;
+  font-size: 14px;
+  padding: 5px;
+  border-radius: 12px;
 }
-:root .language-switch button[aria-pressed="true"],
+.scheme button[aria-pressed="true"] {
+  color: white;
+  background: #23507c;
+}
+:root[data-theme="dark"] .scheme button[aria-pressed="true"] {
+  background: #adddfc;
+  color: #10273c;
+}
+:root :is(.settings-group, .panel, .garden, .record .goal) {
+  border: 1px solid var(--line);
+}
 :root
   :is(
     .sheet-title button,
     aside button[data-a="settings"],
     .lesson .prompt .sound
   ) {
-  background: var(--key-face);
+  background: var(--surface);
   color: var(--ink);
-  box-shadow:
-    inset 0 1px 1px var(--glint),
-    0 0 0 1px var(--line),
-    0 2px 0 var(--rim),
-    0 4px 6px var(--shade);
-}
-:root aside button[data-a="settings"] {
+  border: 1px solid var(--line);
   border-radius: 50%;
 }
 :root .lesson .opts .box:enabled,
 .pair[aria-pressed="false"]:enabled:not(.wrong) {
-  background: var(--key-face);
-  border: 1px solid var(--line);
-  box-shadow: var(--key-depth);
+  background: var(--surface);
+  border: 2px solid var(--line);
+  box-shadow: 0 3px var(--line);
 }
-:root .settings-group button + button:before {
-  box-shadow: 0 1px 0 var(--glint);
+:root nav .active {
+  color: var(--seal);
+  background: var(--wash);
 }
-:root .sheet-title:before {
-  box-shadow: var(--well);
-}
-:root :is(.logo, .start-logo) img {
-  filter: drop-shadow(0 2px 1px var(--shade));
-}
-:root aside .fire:before {
-  box-shadow:
-    inset 0 1px 2px #71210e55,
-    0 1px 0 var(--glint);
-  width: 8px;
-  height: 8px;
+:root nav .active svg {
+  stroke-width: 2.5;
 }
 @media (max-width: 760px) {
   :root nav {
-    box-shadow:
-      inset 0 1px 1px var(--glint),
-      0 -3px 12px #0616250a;
+    background: var(--paper);
+    border-top: 1px solid var(--line);
+  }
+  :root nav .active {
+    background: transparent;
   }
   :root nav::before {
-    background: linear-gradient(
-      180deg,
-      color-mix(in srgb, var(--seal) 15%, var(--paper)),
-      color-mix(in srgb, var(--seal) 6%, var(--paper))
-    );
-    box-shadow: var(--well);
-    border-radius: 20px;
-    /* Keep the moving indicator's full tab width for swipe calculations. */
-    scale: 0.75 1;
+    background: var(--wash);
+    border-radius: 16px;
+    scale: 0.76 1;
   }
 }
 :root
   :is(
+    .primary,
     .modes button,
     .context-start,
-    aside button[data-a="settings"],
-    .sheet-title button,
     .lesson .opts .box,
-    .lesson .prompt .sound,
     .board .pair
   ):enabled:active {
-  box-shadow: var(--well);
+  box-shadow: none;
   opacity: 1;
 }
-:root button.primary:enabled:active {
-  box-shadow:
-    inset 0 2px 5px #7f1e1480,
-    0 1px 0 #8e2918;
-  opacity: 1;
-}
+
 @media (prefers-reduced-motion: no-preference) {
   :root
     :is(
@@ -1781,7 +1678,7 @@ button,
   height: 26px;
   border-radius: 20px;
   background: color-mix(in srgb, var(--ink) 24%, var(--surface));
-  box-shadow: var(--well);
+
   padding: 3px;
   flex-shrink: 0;
 }
@@ -1791,7 +1688,7 @@ button,
   width: 20px;
   height: 20px;
   border-radius: 50%;
-  background: linear-gradient(145deg, #fff, #fbf4e7);
+  background: white;
   box-shadow: 0 1px 3px #16263366;
 }
 [aria-checked="true"] .effect-toggle {
@@ -1833,14 +1730,13 @@ button,
   font-size: 15px;
   border-radius: 24px;
   color: var(--ink);
-  background: var(--key-face);
+  background: var(--surface);
   border: 1px solid var(--line);
-  box-shadow: var(--key-depth);
+  box-shadow: 0 3px var(--line);
 }
 :root .confidence-row button[aria-pressed="true"] {
   background: var(--wash);
   color: var(--seal);
-  box-shadow: var(--well);
 }
 .response-times {
   margin: 12px 0;
@@ -1853,7 +1749,6 @@ button,
   background: var(--wash);
   border-radius: 13px;
   font-size: 14px;
-  box-shadow: var(--well);
 }
 .response-times b {
   display: block;

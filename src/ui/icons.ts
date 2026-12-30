@@ -1,6 +1,7 @@
 import {
   createElement,
   Bell,
+  GraduationCap,
   Languages,
   Moon,
   House,
@@ -29,6 +30,7 @@ import {
 import { unsafeHTML } from "lit/directives/unsafe-html.js";
 const paths = {
   bell: Bell,
+  "graduation-cap": GraduationCap,
   languages: Languages,
   moon: Moon,
   house: House,

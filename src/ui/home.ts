@@ -41,7 +41,7 @@ export function hero(
   return html`<div class="dateline">
       <span>${date}</span
       ><button data-a="info" class="small">
-        ${t("Research")} ${glyph("arrow-up-right")}
+        ${glyph("graduation-cap")} ${t("Research")}
       </button>
     </div>
     <section class="hero">

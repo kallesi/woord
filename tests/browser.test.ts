@@ -115,24 +115,15 @@ assert.equal(
   "solid",
 );
 await click("appearance");
-assert.equal(await p.getAttribute("html", "data-style"), "classic");
-await click("skin1");
-assert.equal(await p.getAttribute("html", "data-style"), "playful");
-assert.equal(await theme(), "dark");
+assert.equal(await p.locator(".scheme button").count(), 3);
+assert.equal(await p.getAttribute("[data-a=theme0]", "aria-pressed"), "true");
 await click("theme1");
-await p.click("dialog [data-a=settings]");
 assert.equal(await theme(), "light");
 await click("appearance");
 await click("theme2");
 await p.emulateMedia({ colorScheme: "light" });
 await p.reload();
 assert.equal(await theme(), "dark");
-assert.equal(await p.getAttribute("html", "data-style"), "playful");
-await click("settings");
-await click("appearance");
-await click("skin0");
-await click("close");
-assert.equal(await p.getAttribute("html", "data-style"), "classic");
 await click("p1");
 await p.screenshot({ path: "test-results/wordsdark.png" });
 await click("p0");
