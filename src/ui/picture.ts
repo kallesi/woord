@@ -28,7 +28,7 @@ function illustration(symbol: string) {
     .split("+")
     .map((id) => `<svg viewBox="0 0 24 24"><use href="${atlas}#${id}"/></svg>`)
     .join("");
-  return `<span class="memory-art motif"><span>${glyphs}</span></span>`;
+  return `<span class="memory-art motif${symbol === "MoneyBag" ? " money" : ""}">${glyphs}</span>`;
 }
 const sketch = (path: string) =>
   `<svg viewBox="0 0 180 120" class="sketch" aria-hidden="true"><path d="${path}" /></svg>`;

@@ -3,6 +3,18 @@ import * as icons from "lucide";
 
 // Bundle just the pictograms referenced by the course, outside the JS bundle.
 const custom: Record<string, string> = {
+  MoneyBag: `<g stroke-width="1.1">
+    <path fill="#65bfae" d="M14 8Q13 4 9 2C4 0 0 7 2 12Q4 17 12 13L15 17L19 9Z"/>
+    <path d="M11 13L14 8M9 10L12 11M11 6L13 9"/>
+    <ellipse cx="17" cy="13" rx="2.1" ry="4.6" transform="rotate(28 17 13)" fill="#21435a"/>
+    <g fill="#ffc442">
+      <circle cx="18" cy="15" r="2.6"/>
+      <circle cx="12" cy="19" r="2.7"/>
+      <ellipse cx="19" cy="21" rx="3.7" ry="1.45"/>
+    </g>
+    <path stroke="#fff4af" d="M17 15Q17 14 18 14M11 19Q11 18 12 18"/>
+    <path stroke="#ffce56" d="M19 2V6M17 4H21"/>
+  </g>`,
   Tooth:
     '<path d="M12 4C1-2 2 9 5 13Q7 29 10 17Q12 10 14 17Q17 29 19 13C22 9 23-2 12 4Z"/>',
   Lips: '<path d="M2 12Q9 4 12 8Q15 4 22 12Q12 25 2 12ZM2 12Q12 15 22 12"/>',

@@ -98,6 +98,7 @@ try {
   await tap("p1");
   for (const [word, visual] of [
     ["tussen", ".vignette"],
+    ["geld", ".motif"],
     ["snelheid", ".motif"],
     ["of", ".motif"],
   ]) {
@@ -111,6 +112,15 @@ try {
         ),
       );
     else assert.match(await p.innerText(".memory-cue"), /elephants/);
+    if (visual === ".motif") {
+      const tiles = p.locator(".memory-cue .motif > svg");
+      assert.equal(await tiles.count(), word === "of" ? 2 : 1);
+      if (word === "geld")
+        assert.match(
+          (await tiles.locator("use").getAttribute("href"))!,
+          /#MoneyBag$/,
+        );
+    }
     await snap("picture-" + word);
     await tap("close");
   }

@@ -110,60 +110,34 @@
   background-size: 400% 400%;
 }
 .memory-art.motif {
-  position: relative;
-  width: clamp(122px, 20svh, 178px);
-  aspect-ratio: 1.8;
-  border-radius: 16px;
-  overflow: hidden;
-  background: linear-gradient(130deg, #d9ccea 35%, #b8e4ed);
-}
-.motif::before {
-  content: "";
-  position: absolute;
-  inset: 0 55% 0 0;
-  background: url(/scenes.webp) 57.87% 69.7% / 741% 600%;
-  mask-image: linear-gradient(to right, black 93%, transparent);
-}
-.motif > span {
-  position: absolute;
-  right: 4%;
-  top: 5%;
-  height: 76%;
-  min-width: 44%;
+  --tile: clamp(66px, 11svh, 92px);
   display: flex;
   align-items: center;
   justify-content: center;
-  border: 2px solid #142c47;
-  border-radius: 50%;
-  background: #fff8df;
-  box-shadow: 0 3px #19344a22;
+  gap: 5px;
+  height: var(--tile);
+  min-width: var(--tile);
+  background: #fff1d9;
+  border-radius: 16px;
+  padding-inline: 8px;
 }
-.motif > span::before {
-  content: "";
-  position: absolute;
-  width: 10%;
-  height: 10%;
-  bottom: -14%;
-  left: 9%;
-  border-radius: 50%;
-  background: #fff8df;
-  border: 1.6px solid #142c47;
+:root .motif > svg {
+  width: calc(var(--tile) * 0.59);
+  height: calc(var(--tile) * 0.59);
+  flex: none;
 }
-:root .motif svg {
-  width: 70%;
-  height: 70%;
+:root .motif > svg:not(:only-child) {
+  width: calc(var(--tile) * 0.51);
 }
-.motif > span:has(svg + svg) {
-  width: 58%;
-}
-:root .motif svg:not(:only-child) {
-  width: 41%;
+:root .motif.money > svg {
+  width: calc(var(--tile) * 0.85);
+  height: calc(var(--tile) * 0.85);
 }
 #feedback .motif {
-  width: 98px;
+  --tile: 54px;
 }
 @media (max-height: 700px) {
   .prompt .motif {
-    width: 98px;
+    --tile: 58px;
   }
 }

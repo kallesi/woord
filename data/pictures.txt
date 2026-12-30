@@ -64,7 +64,7 @@ u Handshake|Greet a customer formally.|礼貌地向顾客问好。
 dat ArrowRight|Point to that bag across the shop.|指向商店另一头的那个包。
 hoeveel Calculator|How many coins are in your hand?|手里有多少枚硬币？
 kost Tag|A price tag says what it costs.|价签上写着要花多少钱。
-geld Coins|A bag spills gold coins.|一袋金币撒了出来。
+geld MoneyBag|A bag spills gold coins.|一袋金币撒了出来。
 geen Coins+Ban|An empty pocket. No money.|口袋空空，没有钱。
 betalen CreditCard|Tap your card to pay.|刷卡付款。
 kaart CreditCard|A bank card as big as a door.|一张门那么大的银行卡。
