@@ -24,7 +24,8 @@
     "@fontsource-variable/dm-sans": "^6.0.1",
     "@fontsource-variable/source-serif-4": "^6.0.2",
     "lit": "^3.3.3",
-    "lucide": "^1.96.0"
+    "lucide": "^1.96.0",
+    "ts-fsrs": "6.0.1"
   },
   "devDependencies": {
     "@capacitor/cli": "^9.2.1",

@@ -1,4 +1,5 @@
 import type { Deck, Progress } from "./model.ts";
+import { validRecall } from "./recall.ts";
 import { validModel } from "./memory.ts";
 import { plans } from "./forecast.ts";
 export const emptyProgress = (): Progress => ({
@@ -65,6 +66,7 @@ export function validate(s: Progress, size: number): Progress {
         valid(+i) &&
         String(+i) === i &&
         Number.isFinite(w.due) &&
+        validRecall(w) &&
         [w.context, w.listening, w.typing].every(
           (v) => v === undefined || typeof v === "boolean",
         ) &&

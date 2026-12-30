@@ -80,6 +80,10 @@ Autoplay and feedback sounds default to on. Settings → Pronunciation controls 
 
 Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
 
+The offline [FSRS-6 model](https://github.com/open-spaced-repetition/ts-fsrs) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, matching and passive views do not train this score.
+
+The Word bank shows stability (days to 90% recall), difficulty (1–10), and predicted recall seven days from the time of viewing. Progress averages these probabilities across scored words that have not been set aside. This estimate is distinct from observed 30-day recall. Backups preserve the optional per-word memory state and last attempt time. Words without a state start on the next graded first attempt. No lesson or scheduling code reads FSRS estimates.
+
 Smart review fits a logistic regression online from first attempts separated by at least 10 minutes, using elapsed time, review level, prior misses, word length and lapse status. After 20 qualifying reviews the model ranks due words alongside an overdue bonus. It does not change the intervals. Weights and answer counts stay local and transfer with a backup. This is a learning heuristic with no validated accuracy claim.
 
 Settings → Save a backup exports the Dutch plan, practice history, placement, bookmarks, voice preference, review schedule and model. Keep this manual backup outside Woord, for example in iCloud Drive. Settings → Restore a backup validates the Dutch data before offering to replace local progress.

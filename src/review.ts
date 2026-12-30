@@ -1,5 +1,6 @@
 import type { Progress, Word } from "./model.ts";
 import { intervals } from "./forecast.ts";
+import { scoreRecall } from "./recall.ts";
 import { observe } from "./memory.ts";
 const day = 86400000;
 
@@ -22,6 +23,7 @@ export function recordAttempt(
     now - w.last! >= 30 * day;
   if (delayed) w.check30 = { at: now, passed: success };
   if (w.level >= 5) w.reached = true;
+  w.fsrs = scoreRecall(w, success, now);
   observe(state, w, word, success, now);
   w.count++;
   if (ok) w.right++;

@@ -11,6 +11,7 @@ import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
 import { bindAnswer } from "./typing.ts";
+import { wordRecall, recallSummary } from "./ui/recall.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
@@ -515,7 +516,7 @@ function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
   return html`<h2>${t("Progress")}</h2>
-    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
+    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}
     <section class="box panel">
       <h3>${t("Learning history")}</h3>
       ${[
@@ -1558,6 +1559,7 @@ document.onclick = (e) => {
         picture(n, state.drawings?.[n], true) +
         `<p class="row">${text("Practice score", "练习得分")}<b>${score.correct} / ${score.attempts}</b></p>
         <small>${score.guesses} ${text("guesses", "次猜测")} · ${score.exposures} ${text("views", "次浏览")} · ${score.replays} ${text("listening replays", "次听力重播")}</small>` +
+        wordRecall(rec(n)) +
         `<details class="estimate-help"><summary>${text("Study effort", "学习用时系数")} · ${effortLabel(workload.weights[n])} ${icon("chevron-right")}</summary><p>${text("Up to five letters counts as 1×. Each extra letter adds 5% to the planned time, up to 1.5×. Every word still earns one mastery credit.", "五个字母以内按 1 倍计算，之后每个字母增加 5%，最高 1.5 倍。每个词仍只计一次掌握。")}</p></details>` +
         example(n) +
         (family[n]

@@ -3,6 +3,7 @@ export interface Model {
   weights: number[];
 }
 export interface Word {
+  fsrs?: { stability: number; difficulty: number };
   context?: boolean;
   listening?: boolean;
   typing?: boolean;

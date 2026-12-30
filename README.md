@@ -48,6 +48,8 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 
 **A course with measurable follow-through.** A two-way placement test lets experienced learners set familiar words aside. Five successful scheduled answers earn mastery. A separate 30-day check records whether the learner can still type the word after a long gap. The [scoring guide](DEVELOPMENT.md#skill-stats) explains the A1–B1 vocabulary benchmarks.
 
+**A view of memory over time.** Progress estimates how much a learner could recall in seven days without more practice. Each scored word shows its FSRS-6 stability and difficulty in the Word bank. The separate 30-day check measures actual recall.
+
 **Personalization without a learner backend.** After 20 qualifying reviews, an on-device model uses the learner’s own results to prioritize words at risk of being forgotten. Audio and study materials work offline after installation. Learners can export their progress and model in one file. Woord keeps study records on the device and runs from static hosting.
 
 **A working distribution channel.** The installable web app runs on iPhone and Android. The same TypeScript and Lit codebase produces assets for Capacitor. The repository includes reproducible builds, upgrade tests, course data, pronunciation packs and artwork generation tools. Native signing, device testing and store distribution remain open.

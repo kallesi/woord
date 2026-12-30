@@ -20,6 +20,7 @@ const browser = await launchBrowser();
 const p = await browser.newPage();
 p.on("pageerror", console.error);
 p.setDefaultTimeout(2500);
+p.setDefaultNavigationTimeout(15000);
 await p.addInitScript(() => {
   // Exercise the file sharing and download paths even after a reload.
   Object.defineProperty(window, "showSaveFilePicker", {
@@ -266,6 +267,11 @@ await click("close");
 assert.equal(Object.keys((await state()).words).length, 10);
 await click("exit");
 await click("p1");
+await p.fill("input", "hallo");
+await p.locator(".detail").first().click();
+await p.click(".word-recall summary");
+assert.match(await p.innerText(".word-recall"), /Stability/);
+await click("close");
 await p.fill("input", "slim");
 await p.locator(".detail").first().click();
 assert.match(await p.innerText("dialog"), /slank/);
@@ -475,6 +481,7 @@ assert.equal((await state()).words[reviewId].check30.passed, true);
 await click("exit");
 await click("p2");
 assert.match(await p.innerText(".retention"), /1 of 1/);
+assert.match(await p.innerText(".recall-summary"), /1 word scored/);
 await click("checks");
 assert.match(await p.innerText(".entry"), /Passed/);
 await click("p0");

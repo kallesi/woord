@@ -120,3 +120,67 @@ assert.deepEqual(reloadedActivity.words, {});
 assert.equal(milestone(reloadedActivity).count, 0);
 activity(reloadedActivity, 4).retry!.correct = 2;
 assert.throws(() => makeBackup(reloadedActivity, 10));
+
+// A model state begins at the next graded attempt without reconstructing history.
+import { weekRecall } from "../src/recall.ts";
+import { reviewOrder } from "../src/memory.ts";
+import { pace } from "../src/forecast.ts";
+const scored = emptyProgress();
+scored.words[0] = { level: 2, count: 4, right: 3, last: now - day, due: now };
+assert.equal(weekRecall(scored.words[0], now), undefined);
+const grade = gradeableAttempt(
+  scored,
+  0,
+  "huis",
+  "2026-01-01",
+  now,
+  true,
+  "typing",
+);
+grade(false);
+const good = structuredClone(scored.words[0]);
+assert.equal(good.due, now + 7 * day);
+assert.equal(good.level, 3);
+assert.ok(weekRecall(good, now)! > weekRecall(good, now + day)!);
+grade(true);
+assert.ok(weekRecall(scored.words[0], now)! < weekRecall(good, now)!);
+assert.equal(scored.words[0].level, 2);
+grade(false);
+assert.deepEqual(scored.words[0], good);
+gradeableAttempt(
+  scored,
+  0,
+  "huis",
+  "2026-01-08",
+  now + 7 * day,
+  true,
+  undefined,
+)(false);
+assert.ok(scored.words[0].fsrs!.stability > good.fsrs!.stability);
+assert.equal(scored.words[0].due, now + 21 * day);
+gradeableAttempt(
+  scored,
+  1,
+  "trein",
+  "2026-01-08",
+  now + 7 * day,
+  false,
+  undefined,
+)(false);
+const plain = structuredClone(scored);
+for (const word of Object.values(plain.words)) delete word.fsrs;
+const words: import("../src/model.ts").Deck = [
+  ["huis", "house", 1, 1],
+  ["trein", "train", 2, 1],
+];
+const later = now + 25 * day;
+const planFor = (s: typeof scored) =>
+  pace(s, 2, "2026-01-26", 6, new Date(later));
+assert.deepEqual(planFor(scored), planFor(plain));
+assert.deepEqual(
+  reviewOrder(scored, words, [0, 1], later),
+  reviewOrder(plain, words, [0, 1], later),
+);
+assert.deepEqual(parseBackup(makeBackup(scored, 2), 2).words, scored.words);
+scored.words[0].fsrs!.stability = 0;
+assert.throws(() => makeBackup(scored, 2));
