@@ -147,9 +147,10 @@ function warn(message: string) {
   $("#storage-warning").textContent =
     t(message) + text(" Tap for recovery.", " 点按恢复。");
 }
-function save() {
+function save(id?: number, today?: string) {
   try {
-    progressStore.save(state);
+    if (id === undefined) progressStore.save(state);
+    else progressStore.saveInteraction(state, id, today);
   } catch {
     warn(t("Progress could not be saved. Save a backup before closing."));
   }
@@ -385,14 +386,22 @@ function stageLabels() {
     t("Set aside"),
   ];
 }
+// Learn and Progress share the same 2,000-cell map. Compare the compact
+// stage vector before rebuilding thousands of SVG path segments.
+let atlas: { zh: boolean; stages: Uint8Array; markup: string } | undefined;
 function stats() {
+  const stages = Uint8Array.from(ids, stage);
+  const previous = atlas;
+  if (previous && previous.zh === zh &&
+      stages.every((level, i) => level === previous.stages[i]))
+    return previous.markup;
   // One SVG path per stage within each block.
   const labels = stageLabels();
   const counts = labels.map(() => 0);
   const tiles = Array.from({ length: 20 }, (_, band) => {
     const paths = labels.map(() => "");
     for (let n = 0; n < 100; n++) {
-      const group = stage(band * 100 + n);
+      const group = stages[band * 100 + n];
       counts[group]++;
       paths[group] += `M${(n % 10) * 5} ${Math.floor(n / 10) * 5}h4v4h-4Z`;
     }
@@ -408,10 +417,12 @@ function stats() {
   }).join("");
   const total = counts[6],
     percent = +(total / 20).toFixed(2);
-  return `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>${t("Words mastered")}</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
+  const markup = `<section class="box atlas"><div class="row"><div><strong>${total.toLocaleString("en-US")} <small>/ 2,000</small></strong><div>${t("Words mastered")}</div></div><b style="--pct:${percent}%"><span>${percent}%</span></b></div>
  <div class="map">${tiles}</div>
  <div class="legend">${labels.map((l, k) => '<span><i class="c' + k + '"></i>' + l + " <b>" + counts[k] + "</b></span>").join("")}</div>
  <small>${t("Each square is one word, grouped by frequency. Tap a block to explore 100 words.")}</small></section>`;
+  atlas = { zh, stages, markup };
+  return markup;
 }
 function band(b: number) {
   const group = bandIds(b);
@@ -510,7 +521,7 @@ function retention() {
 function exposure(i: number, kind: "intro" | "flip" | "lookup" | "replay") {
   const record = activity(state, i);
   record[kind] = (record[kind] ?? 0) + 1;
-  save();
+  save(i);
 }
 function progress() {
   const score = totals(state);
@@ -583,8 +594,9 @@ function renderPage(target: HTMLElement, index: number, animateFilter = false) {
   if (index === 1) {
     const chips = target.querySelector<HTMLElement>(".filters")!;
     const chip = chips.querySelector<HTMLElement>(".active")!;
+    // Opening the default filter needs no layout read before rendering rows.
     chips.scrollTo({
-      left: chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2,
+      left: filter ? chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2 : 0,
       behavior:
         animateFilter &&
         matchMedia("(prefers-reduced-motion:no-preference)").matches
@@ -678,7 +690,7 @@ function pickPair(b: HTMLButtonElement) {
   const i = +b.dataset.a!.slice(2);
   const source = +first.dataset.a!.slice(2);
   practiceAttempt(state, source, "match", source === i)(false);
-  save();
+  save(source);
   if (source !== i) {
     effect("incorrect");
     r.misses++;
@@ -916,6 +928,7 @@ function answer(ok: boolean) {
     r.shownAt === undefined ? 0 : Math.round(performance.now() - r.shownAt);
   const ms = elapsed >= 200 && elapsed <= 30000 ? elapsed : undefined;
   $(".guess")?.remove();
+  let answeredDay: string | undefined;
   let grade: (guessed: boolean) => boolean = () => false;
   if (r.test) {
     const test = r.test;
@@ -958,6 +971,7 @@ function answer(ok: boolean) {
       ms,
     );
     const score = r.score;
+    answeredDay = today;
     const answered = (state.days[today] ??= []);
     if (!answered.includes(i)) answered.push(i);
     grade = (guessed) => {
@@ -998,7 +1012,7 @@ function answer(ok: boolean) {
     const delayed = grade(!!r.guess);
     practice?.(!!r.guess);
     r.points = points + Number(ok && !r.guess);
-    save();
+    save(i, answeredDay);
     mount(
       feedback(r, item, ok, delayed, ms, state.drawings?.[i]),
       $("#feedback"),

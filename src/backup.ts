@@ -29,8 +29,9 @@ export function validate(s: Progress, size: number): Progress {
       (!s.activity ||
         typeof s.activity !== "object" ||
         Array.isArray(s.activity) ||
-        !Object.entries(s.activity).every(
-          ([id, a]) =>
+        !Object.keys(s.activity).every((id) => {
+          const a = s.activity![+id];
+          return (
             valid(+id) &&
             String(+id) === id &&
             a &&
@@ -47,8 +48,9 @@ export function validate(s: Progress, size: number): Progress {
                   count(r.correct) &&
                   count(r.guesses) &&
                   r.correct + r.guesses <= r.attempts),
-            ),
-        ))) ||
+            )
+          );
+        }))) ||
     [s.days, s.words].some(
       (x) => !x || typeof x !== "object" || Array.isArray(x),
     ) ||
@@ -61,8 +63,9 @@ export function validate(s: Progress, size: number): Progress {
         !Number.isFinite(new Date(s.plan.start).getTime()))) ||
     (s.deviceVoice !== undefined && typeof s.deviceVoice !== "boolean") ||
     !s.stars.every(valid) ||
-    !Object.entries(s.words).every(
-      ([i, w]) =>
+    !Object.keys(s.words).every((i) => {
+      const w = s.words[+i];
+      return (
         valid(+i) &&
         String(+i) === i &&
         Number.isFinite(w.due) &&
@@ -97,8 +100,9 @@ export function validate(s: Progress, size: number): Progress {
         w.level >= 0 &&
         w.level <= 7 &&
         Number.isInteger(w.count) &&
-        Number.isInteger(w.right),
-    ) ||
+        Number.isInteger(w.right)
+      );
+    }) ||
     !Object.entries(s.days).every(
       ([d, v]) => /^\d{4}-\d{1,2}-\d{1,2}$/.test(d) && v.every(valid),
     )

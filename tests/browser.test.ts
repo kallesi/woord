@@ -538,19 +538,20 @@ await mobile.evaluate(() => navigator.serviceWorker.ready);
 const tap = (a: string) => mobile.tap('[data-a="' + a + '"]');
 assert.deepEqual(
   await mobile.evaluate(() =>
-    [1, 2].map((n) =>
-      document.dispatchEvent(
-        new TouchEvent("touchmove", {
-          cancelable: true,
-          touches: Array.from(
-            { length: n },
-            (_, identifier) => new Touch({ target: document.body, identifier }),
-          ),
-        }),
-      ),
-    ),
+    [1, 2, 1, 0].map((n, index) => {
+      const touches = Array.from(
+        { length: n },
+        (_, identifier) => new Touch({ target: document.body, identifier }),
+      );
+      document.body.dispatchEvent(
+        new TouchEvent(index < 2 ? "touchstart" : "touchend", { touches }),
+      );
+      return document.body.dispatchEvent(
+        new TouchEvent("touchmove", { cancelable: true, touches }),
+      );
+    }),
   ),
-  [true, false],
+  [true, false, true, true],
 );
 await tap("settings");
 assert.equal(

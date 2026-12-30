@@ -120,6 +120,7 @@ Run `npm run check` for strict TypeScript checks. Both production builds run thi
 - Edit Lit templates in `src/ui/home.ts`, `src/ui/bank.ts`, `src/ui/forecast.ts` and `src/ui/lesson.ts`. The app uses light DOM with the existing stylesheets. Keep untrusted values in Lit bindings. The remaining HTML fragments in `src/app.ts` are for trusted app markup only.
 - `src/app.ts` coordinates navigation, sessions and device APIs. `src/model.ts` and `src/session.ts` define the shared types. Scheduling, recall prediction and mastery estimates live in `src/review.ts`, `src/memory.ts` and `src/forecast.ts`.
 - Preserve the storage key, deck order and JSON format. Run `node tests/update.test.ts path/to/previous/dist` before publishing.
+- Run `node scripts/interaction-benchmark.ts path/to/previous/dist dist` to compare tab navigation and lesson interactions on a simulated phone with all 2,000 words due. It times synchronous click handling through layout with reduced motion and audio off. Continue excludes lesson completion. Use a quiet machine and repeat with the build order reversed.
 - Run `npm run benchmark -- path/to/previous/dist dist` to compare word-bank search in Chromium. It measures typing “water” one letter at a time and clearing the field, including synchronous layout. The median covers ten runs after two warm-ups. It excludes network and frame presentation time.
 
 ## iOS and Android

@@ -18,18 +18,25 @@
   });
 })();
 
-// Safari can ignore viewport zoom limits. Suppress multi-touch zoom only,
-// leaving scrolling, taps and keyboard zoom intact.
-for (const type of ["gesturestart", "gesturechange", "touchmove", "wheel"]) {
+// Keep one-finger scrolling on the compositor. Safari's zoom fallback
+// needs a blocking touchmove listener only while two fingers are down.
+function blockPinch(event: TouchEvent) {
+  if (event.touches.length > 1 && event.cancelable) event.preventDefault();
+}
+function watchPinch(event: TouchEvent) {
+  if (event.touches.length > 1)
+    document.addEventListener("touchmove", blockPinch, {
+      capture: true,
+      passive: false,
+    });
+  else document.removeEventListener("touchmove", blockPinch, true);
+}
+for (const type of ["touchstart", "touchend", "touchcancel"] as const)
+  document.addEventListener(type, watchPinch, { capture: true, passive: true });
+for (const type of ["gesturestart", "gesturechange", "wheel"]) {
   document.addEventListener(
     type,
     (event) => {
-      if (
-        type === "touchmove" &&
-        "touches" in event &&
-        (event as TouchEvent).touches.length < 2
-      )
-        return;
       if (event instanceof WheelEvent && !event.ctrlKey) return;
       if (event.cancelable) event.preventDefault();
     },

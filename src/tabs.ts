@@ -9,13 +9,21 @@ export function tabNavigation(
   renderPage: (target: HTMLElement, index: number) => void,
   activate: (target: HTMLElement, index: number) => void,
 ) {
+  // Keep at most one detached Lit tree per inactive tab. Always render fresh
+  // state into it before showing it, including after a cancelled swipe.
+  const inactive = new Map<number, HTMLElement>();
+  function take(index: number) {
+    const node = inactive.get(index) ?? document.createElement("main");
+    inactive.delete(index);
+    return node;
+  }
   let cleanup: (() => void) | undefined;
   function start(next: number) {
     cleanup?.();
     const from = document.querySelector("main")!;
     const sign = Math.sign(next - current());
     const width = innerWidth;
-    const incoming = document.createElement("main");
+    const incoming = take(next);
     const nav = document.querySelector("nav")!;
     const offset = from.getBoundingClientRect().top;
     incoming.className = "tab-layer";
@@ -32,6 +40,10 @@ export function tabNavigation(
       cancelAnimationFrame(frame);
       for (const animation of animations) animation.cancel();
       discard.remove();
+      discard.style.removeProperty("top");
+      discard.className = "";
+      discard.inert = false;
+      inactive.set(discard === from ? origin : next, discard);
       from.style.removeProperty("transform");
       incoming.style.removeProperty("transform");
       nav.style.removeProperty("--tab-position");
@@ -68,7 +80,7 @@ export function tabNavigation(
       nav.classList.remove("scrubbing");
       nav.style.removeProperty("--tab-position");
       const end = commit ? -width * sign : 0;
-      const duration = Math.min(290, 120 + (170 * Math.abs(end - x)) / width);
+      const duration = 95 + (125 * Math.abs(end - x)) / width;
       for (const [element, shift] of [
         [from, 0],
         [incoming, width * sign],
@@ -165,7 +177,13 @@ export function tabNavigation(
     if (next !== current() && mobile.matches && !reduced.matches) {
       start(next).finish(true);
     } else {
-      const main = document.querySelector("main")!;
+      const origin = current();
+      const from = document.querySelector("main")!;
+      const main = next === origin ? from : take(next);
+      if (main !== from) {
+        from.replaceWith(main);
+        inactive.set(origin, from);
+      }
       renderPage(main, next);
       activate(main, next);
       scrollTo(0, 0);

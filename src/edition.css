@@ -2056,3 +2056,18 @@ main.lesson {
     }
   }
 }
+
+/* Navigation already has an opaque paper background. Avoid re-blurring
+   scrolling content underneath the fixed bar on every frame. */
+:root nav {
+  -webkit-backdrop-filter: none;
+  backdrop-filter: none;
+}
+article .entry {
+  content-visibility: auto;
+  contain-intrinsic-block-size: auto 52px;
+}
+
+html {
+  touch-action: pan-x pan-y;
+}

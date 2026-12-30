@@ -39,6 +39,9 @@ export function targetDate(months: number, start = new Date()) {
   return end;
 }
 // Leave time after the last introduction for the four scheduled reviews.
+const remainingGaps = intervals
+  .slice(0, 5)
+  .map((_, level) => intervals.slice(level + 1, 5).reduce((a, b) => a + b, 0));
 const reserve = intervals.slice(1, 5).reduce((a, b) => a + b, 0);
 export function pace(
   state: Progress,
@@ -178,7 +181,8 @@ export function forecast(
   }
   let points = 0,
     count = 0;
-  for (const [id, w] of Object.entries(state.words)) {
+  for (const id in state.words) {
+    const w = state.words[+id];
     if (w.first && recent.has(w.first)) {
       points += p.weights?.[+id] ?? unit;
       count++;
@@ -186,7 +190,8 @@ export function forecast(
   }
   const history = span >= 3 && sessions > 0 && (!p.unseen || points > 0);
   const reviewWait = history ? missedWait / span : 0;
-  for (const [id, w] of Object.entries(state.words)) {
+  for (const id in state.words) {
+    const w = state.words[+id];
     if (skip.has(+id) || w.level >= 5) continue;
     const due = new Date(w.due);
     const wait = Number.isFinite(+due)
@@ -196,7 +201,7 @@ export function forecast(
     add(
       wait +
         Math.round(reviewWait * (5 - w.level)) +
-        intervals.slice((w.level ?? 0) + 1, 5).reduce((a, b) => a + b, 0),
+        remainingGaps[w.level ?? 0],
       1,
     );
   }

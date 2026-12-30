@@ -12,6 +12,7 @@ export function openProgress(key: string, size: number) {
     validate(value, size);
     return value;
   }
+  let validated: Progress | undefined;
   let original: string | null | undefined,
     data = emptyProgress(),
     issue = "",
@@ -19,6 +20,7 @@ export function openProgress(key: string, size: number) {
   try {
     original = read();
     if (original !== null) data = decode(original);
+    validated = data;
   } catch {
     issue =
       "Woord couldn’t read this device’s record. Saving and updates are paused to protect it.";
@@ -41,12 +43,20 @@ export function openProgress(key: string, size: number) {
       issue ||=
         "Woord couldn’t finish transferring progress. Save a JSON file before leaving.";
   }
-  function write(value: Progress) {
+  function write(value: Progress, changed: Progress = value) {
+    // Validate the live record directly. Decoding the entire serialized history
+    // on every tap duplicates the word and activity trees just before paint.
+    // A replacement or a previous failed write requires a complete check.
+    const check = validated === value ? changed : value;
+    validated = undefined;
+    validate(check, size);
     const raw = JSON.stringify(value);
-    decode(raw);
-    localStorage.setItem(key, raw);
-    if (read() !== raw) throw Error();
-    original = raw;
+    if (raw !== original) {
+      localStorage.setItem(key, raw);
+      if (read() !== raw) throw Error();
+      original = raw;
+    }
+    validated = value;
   }
   function current() {
     if (issue || original === undefined || read() !== original) throw Error();
@@ -54,6 +64,21 @@ export function openProgress(key: string, size: number) {
   function save(value: Progress) {
     current();
     write(value);
+  }
+  // Loaded/restored records are fully validated. A lesson action mutates
+  // only one word, its practice counters, today's log and small metadata.
+  // Keep the entire snapshot synchronous and atomic, including on iOS exit.
+  function saveInteraction(value: Progress, id: number, today?: string) {
+    current();
+    const word = value.words[id],
+      counters = value.activity?.[id];
+    write(value, {
+      ...value,
+      words: word ? { [id]: word } : {},
+      activity: counters ? { [id]: counters } : undefined,
+      days: today && value.days[today] ? { [today]: value.days[today] } : {},
+      drawings: undefined,
+    });
   }
   function prepare(value: Progress, stage = true) {
     if (original === undefined) throw Error();
@@ -101,5 +126,14 @@ export function openProgress(key: string, size: number) {
     }
     return found;
   }
-  return { data, issue, save, prepare, replace, candidates, current };
+  return {
+    data,
+    issue,
+    save,
+    saveInteraction,
+    prepare,
+    replace,
+    candidates,
+    current,
+  };
 }

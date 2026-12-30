@@ -55,3 +55,16 @@ localStorage.setItem("woord-backup-all-v2", makeBackup(data, 2000));
 assert.deepEqual(broken.candidates()[0].value.words, data.words);
 broken.replace(data);
 assert.deepEqual(open().data, data);
+
+// A fast lesson save still checks the modified record and rejects stale tabs.
+const active = open();
+const stale = open();
+const card = active.data.words[1];
+card.right = 4;
+active.saveInteraction(active.data, 1, "2026-2-2");
+assert.equal(open().data.words[1].right, 4);
+assert.throws(() => stale.saveInteraction(stale.data, 1));
+card.right = 5;
+assert.throws(() => active.saveInteraction(active.data, 1));
+assert.throws(() => active.saveInteraction(active.data, 2));
+assert.equal(open().data.words[1].right, 4);

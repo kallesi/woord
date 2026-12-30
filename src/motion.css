@@ -30,7 +30,7 @@
 }
 @media (prefers-reduced-motion: no-preference) {
   nav::before {
-    transition: translate 290ms var(--settle);
+    transition: translate 220ms var(--settle);
   }
   nav button.active svg,
   button.marked svg {
@@ -46,7 +46,7 @@
   }
   button {
     transition:
-      transform 230ms var(--settle),
+      transform 150ms var(--settle),
       opacity 150ms,
       color 160ms,
       background-color 160ms,
@@ -62,15 +62,15 @@
   .board,
   #actions > h3,
   [role="status"]:not(:empty) {
-    animation: lift 250ms var(--settle);
+    animation: lift 165ms var(--settle);
   }
   .lesson #actions:not(:has(form)) {
-    animation: lift 290ms var(--settle);
+    animation: lift 175ms var(--settle);
   }
   @keyframes lift {
     from {
-      opacity: 0.3;
-      translate: 0 12px;
+      opacity: 0.65;
+      translate: 0 6px;
     }
   }
   .lesson .meter div {
@@ -98,7 +98,7 @@
   dialog[open] {
     opacity: 1;
     translate: 0 var(--pull, 0px);
-    transition-duration: 300ms, 170ms, 300ms, 300ms;
+    transition-duration: 225ms, 145ms, 225ms, 225ms;
     transition-timing-function: var(--settle);
   }
   dialog[open]::backdrop {
