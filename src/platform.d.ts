@@ -12,6 +12,9 @@ interface Navigator {
 interface Window {
   woordTheme: {
     options: string[];
+    styles: string[];
+    style: string;
+    chooseStyle(value: string): void;
     preference: string;
     choose(value: string): void;
   };

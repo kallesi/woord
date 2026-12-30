@@ -68,6 +68,12 @@ try {
   assert.ok(before);
   await tap("settings");
   await snap("zh-settings");
+  await tap("appearance");
+  assert.match(await p.innerText(".looks"), /经典/);
+  await tap("skin1");
+  assert.equal(await p.getAttribute("html", "data-style"), "playful");
+  await tap("close");
+  await tap("settings");
   await tap("language");
   await tap("langEn");
   assert.equal(await record(), before);

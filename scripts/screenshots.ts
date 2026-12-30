@@ -108,6 +108,14 @@ try {
   await page.reload();
   await page.waitForSelector(".hero");
   await shot("zh");
+  await page.evaluate(() => localStorage.setItem("woord-language", "en"));
+  await page.reload();
+  await click("settings");
+  await click("appearance");
+  await shot("appearance");
+  await click("skin1");
+  await click("close");
+  await shot("playful");
 } finally {
   await browser.close();
   await server.close();

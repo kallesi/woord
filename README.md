@@ -13,6 +13,14 @@
 
 *Mobile screenshots from the working app. The learner record is synthetic. These figures illustrate the product experience.*
 
+## Two visual styles
+
+In **Settings → Appearance**, choose **Classic** for a textured, stitched study planner or **Playful** for bold colors and rounded controls. Switch between System, Light and Dark independently. Woord remembers both choices on this device, including offline.
+
+| Classic (default) | Appearance | Playful |
+| --- | --- | --- |
+| <img src="docs/images/plan.png" width="245" alt="Classic study planner"> | <img src="docs/images/appearance.png" width="245" alt="Visual style and color mode controls"> | <img src="docs/images/playful.png" width="245" alt="The same study plan in Playful"> |
+
 ## Learn Dutch in English or Simplified Chinese
 
 <img src="docs/images/zh.png" align="right" width="180" alt="Simplified Chinese home screen with the same learner’s Dutch mastery forecast">
