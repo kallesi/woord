@@ -3,15 +3,19 @@ import { html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
 import { glyph } from "./icons.ts";
 
-export function welcome(restore: (e: Event) => void, page: number) {
+export function welcome(
+  restore: (e: Event) => void,
+  page: number,
+  choice?: string,
+) {
   const panels = [
     [
       "Koffie of thee?",
       text("Coffee or tea?", "咖啡还是茶？"),
-      text("Three words, one decision", "三个词，一个选择"),
+      text("Your first Dutch order", "第一次用荷兰语点单"),
       text(
-        "Noor freezes at the café. Then she hears koffie. Starting with the words you hear most is a fast way to grasp the basics. Woord teaches 2,000 of them.",
-        "咖啡馆里，诺尔一时没听懂，直到她听见了 koffie。先学最常听到的词，就能快速入门。Woord 带你掌握 2,000 个荷兰语高频词。",
+        "Noor catches one word in a busy café. Koffie. That’s enough to start. Learn 2,000 common Dutch words, a few at a time.",
+        "在热闹的咖啡馆里，诺尔听懂了一个词：koffie（咖啡）。这就是开始。每天学几个词，逐步掌握 2,000 个荷兰语高频词。",
       ),
       text(
         "A barista offers Noor coffee and tea.",
@@ -19,13 +23,10 @@ export function welcome(restore: (e: Event) => void, page: number) {
       ),
     ],
     [
-      "Een koffie, graag.",
+      choice === "koffie" ? "Een koffie, graag." : "Een ___, graag.",
       text("A coffee, please.", "请来一杯咖啡。"),
-      text("Give the word a picture", "给单词配个画面"),
-      text(
-        "Noor imagines sailing down a canal in a giant cup of coffee. Now look away. Can you say what she ordered in Dutch?",
-        "诺尔想象自己坐在巨大的咖啡杯里，沿着运河漂流。现在移开视线，你能用荷兰语说出她点了什么吗？",
-      ),
+      text("What’s missing?", "空格里填什么？"),
+      text("Help Noor order a coffee.", "帮诺尔点一杯咖啡。"),
       text(
         "Noor sails in a giant coffee cup.",
         "诺尔坐着巨大的咖啡杯在运河上航行。",
@@ -34,9 +35,9 @@ export function welcome(restore: (e: Event) => void, page: number) {
     [
       "Ik zet koffie.",
       text("I’m making coffee.", "我在煮咖啡。"),
-      text("Follow the story", "跟着画面听懂荷兰语"),
+      text("Listen for familiar words", "跟着画面听懂荷兰语"),
       text(
-        "At home, Noor hears koffie again. Once you know a few words, try beginner Dutch videos you can follow from the action. That’s comprehensible input. Start with a coffee tutorial.",
+        "Noor hears koffie again in a video. Try a short Dutch tutorial where the actions help you follow the words. That’s comprehensible input.",
         "回到家，诺尔又听到了 koffie。学会几个词后，试着看能靠画面和动作听懂的荷兰语入门视频。这就是「可理解输入」。先看一段煮咖啡的教程吧。",
       ),
       text("Noor watches a Dutch coffee tutorial.", "诺尔在看荷兰语咖啡教程。"),
@@ -68,7 +69,28 @@ export function welcome(restore: (e: Event) => void, page: number) {
             ${panels.map((_, n) => html`<button data-a="panel${n}" aria-current=${n === page ? "step" : nothing} aria-label=${text("Panel ", "画面 ") + (n + 1)}></button>`)}
           </div>
           <h1>${title}</h1>
-          <p>${copy}</p>
+          ${
+            page === 1
+              ? html`<div class="story-try">
+                  <div class="story-options">
+                    ${(["thee", "koffie"] as const).map(
+                      (word) =>
+                        html`<button
+                          lang="nl"
+                          data-a=${"try-" + word}
+                          ?disabled=${choice === "koffie"}
+                          data-result=${choice === word ? (word === "koffie" ? "hit" : "miss") : nothing}
+                        >
+                          ${choice === word ? glyph(word === "koffie" ? "check" : "x") : nothing}${word}
+                        </button>`,
+                    )}
+                  </div>
+                  <div aria-live="polite">
+                    ${choice === "koffie" ? text("Correct! Koffie means coffee.", "答对了！koffie 就是咖啡。") : choice === "thee" ? text("Thee means tea. Try again.", "thee 是茶。再试一次。") : copy}
+                  </div>
+                </div>`
+              : html`<p>${copy}</p>`
+          }
         </div>`,
       )}
     </div>

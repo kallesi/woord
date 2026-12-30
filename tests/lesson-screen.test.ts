@@ -55,6 +55,7 @@ try {
   await check(".opts");
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
   await p.tap('.opts button:not([data-a="answer' + id + '"])');
+  await p.waitForSelector('#feedback [data-result="miss"]');
   await tap("guessed");
   await check("#feedback .primary");
   await p.screenshot({ path: "test-results/locked.png" });

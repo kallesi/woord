@@ -35,6 +35,15 @@ try {
     if (i) await p.tap(".start-actions .primary");
     await p.waitForSelector(".scene-" + i);
     await snap("strip" + i);
+    if (i === 1) {
+      const before = await p.evaluate(() => localStorage["woord-v1"]);
+      await tap("try-thee");
+      await p.waitForSelector('.story-options [data-result="miss"]');
+      await tap("try-koffie");
+      await p.waitForSelector('.story-options [data-result="hit"]');
+      assert.equal(await p.evaluate(() => localStorage["woord-v1"]), before);
+      await snap("intro-hit");
+    }
   }
   assert.match(await p.innerText(".chapter"), /comprehensible input/);
   await tap("langZh");
@@ -61,6 +70,7 @@ try {
   await tap("answer" + id);
   await p.waitForSelector("#feedback .primary");
   assert.equal(await p.locator("#feedback .memory-cue").count(), 0);
+  await p.waitForSelector('#feedback [data-result="hit"]');
   await snap("cue-result");
   await tap("exit");
   await tap("p1");

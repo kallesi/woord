@@ -40,16 +40,22 @@ function tap(t: number, hz: number, decay: number, glide: number) {
   const edge = 0.12 * Math.sin(3.47 * phase) * Math.exp(-t * 44);
   return (body + edge) * (1 - Math.exp(-t * 580)) * Math.exp(-t / decay);
 }
+// Keep the tail short so the queued Dutch pronunciation starts promptly.
 render(
   "correct",
   0.38,
   (t) =>
-    0.48 * tap(t, 688, 0.057, -125) + 0.43 * tap(t - 0.067, 1036, 0.084, -86),
+    0.78 * tap(t, 715, 0.072, -190) +
+    0.84 * tap(t - 0.096, 1140, 0.105, -150) +
+    0.18 * tap(t - 0.098, 2280, 0.07, -220),
 );
 render(
   "incorrect",
   0.32,
-  (t) => 0.52 * tap(t, 321, 0.052, 84) + 0.52 * tap(t - 0.084, 221, 0.062, 60),
+  (t) =>
+    0.82 * tap(t, 380, 0.075, 115) +
+    0.91 * tap(t - 0.11, 243, 0.09, 92) +
+    0.26 * tap(t - 0.11, 486, 0.08, 184),
 );
 render(
   "complete",

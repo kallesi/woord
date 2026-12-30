@@ -1884,3 +1884,76 @@ main.lesson {
   color: var(--ink);
   font: 650 22px var(--serif);
 }
+
+/* The first practice and scored attempts share the same result palette. */
+#feedback:has([data-result="hit"]), .story-options [data-result="hit"] {
+  --result: #087452;
+  --result-edge: #04543e;
+  --result-wash: #e1f8ed;
+  --result-text: #076546;
+}
+#feedback:has([data-result="miss"]), .story-options [data-result="miss"] {
+  --result: #bb3929;
+  --result-edge: #912618;
+  --result-wash: #ffebe6;
+  --result-text: #a52e20;
+}
+:root[data-theme="dark"] :is(#feedback:has([data-result="hit"]), .story-options [data-result="hit"]) {
+  --result-wash: #12392f;
+  --result-text: #83edc0;
+}
+:root[data-theme="dark"] :is(#feedback:has([data-result="miss"]), .story-options [data-result="miss"]) {
+  --result-wash: #482824;
+  --result-text: #ffab99;
+}
+:root main.lesson #feedback:not(:empty), :root .story-options button[data-result] {
+  border-radius: 18px;
+  background: var(--result-wash);
+  box-shadow: inset 0 0 0 2px var(--result);
+}
+@media (min-width: 561px) {
+  main.lesson #feedback:not(:empty) {padding: 16px;}
+}
+#feedback .answer-result {
+  justify-content: flex-start;
+  gap: 10px;
+}
+.result-copy { flex: 1; min-width: 0; }
+#feedback .answer-result h3 { color: var(--result-text); margin: 0 0 2px; }
+.result-mark {
+  display: grid;
+  place-items: center;
+  width: 38px;
+  height: 38px;
+  flex: none;
+  border-radius: 50%;
+  color: white;
+  background: var(--result);
+  box-shadow: 0 3px var(--result-edge);
+}
+.result-mark svg { width: 25px; height: 25px; stroke-width: 3.5; }
+:root #feedback .primary {
+  background: var(--result);
+  box-shadow: 0 4px var(--result-edge);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .lesson #feedback:not(:empty) { animation: result-in 190ms ease-out; }
+  [data-result="hit"] .result-mark, .story-options [data-result="hit"], .opts .correct {
+    animation: result-pop 390ms ease-out;
+  }
+  [data-result="miss"] .result-mark, .story-options [data-result="miss"], .opts .wrong, .pair.wrong {
+    animation: result-shake 330ms ease-out;
+  }
+  @keyframes result-in { from { opacity: 0.4; translate: 0 10px; } }
+  @keyframes result-pop {
+    0% { transform: scale(.85); }
+    48% { transform: scale(1.08); }
+    76% { transform: scale(.98); }
+  }
+  @keyframes result-shake {
+    18% { transform: translateX(-6px); }
+    38% { transform: translateX(5px); }
+    58% { transform: translateX(-4px); }
+    78% { transform: translateX(2px); }
+  }
+}

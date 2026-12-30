@@ -88,8 +88,7 @@ export function question(
         ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
           intro
             ? html`<h3>${en}</h3>
-                ${unsafeHTML(picture(i, drawing))}
-                ${example(i)}`
+                ${unsafeHTML(picture(i, drawing))} ${example(i)}`
             : nothing
         }
       </section>
@@ -136,8 +135,13 @@ export function feedback(
   drawing?: string,
 ) {
   const { i, retry } = item;
-  return html`<div class="row">
-      <div>
+  return html`<div
+      class="row answer-result"
+      data-result=${ok ? "hit" : "miss"}
+      aria-live="polite"
+    >
+      <span class="result-mark">${glyph(ok ? "check" : "x")}</span>
+      <div class="result-copy">
         <h3>
           ${ok ? t("Correct!") : r.test ? t("Keep practicing") : retry ? t("Review again later") : t("Let’s revisit this")}
         </h3>

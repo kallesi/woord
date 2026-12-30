@@ -6,11 +6,11 @@
 
 ## From a café order to everyday Dutch
 
-| Hear the choice | Picture the word | Recognize it in a video |
+| Hear the choice | Complete the order | Recognize it in a video |
 | --- | --- | --- |
 | <img src="docs/images/start.png" width="240" alt="Noor hears Koffie of thee at the café"> | <img src="docs/images/strip1.png" width="240" alt="Noor imagines sailing in a giant coffee cup"> | <img src="docs/images/strip2.png" width="240" alt="Noor recognizes koffie in a Dutch coffee tutorial"> |
 
-The opening comic introduces a simple habit. Learn a few frequent words, picture what they mean, then watch a short Dutch video whose actions make the speech easy to follow. Replay it in **Research & method**.
+The opening comic lets learners try a Dutch café order with immediate feedback. This first practice is unscored. The final panel shows how to follow familiar words in a short Dutch video. Replay it in **Research & method**.
 
 Learners can sketch a personal cue for any of the 2,000 words and take their drawings with them in a backup.
 

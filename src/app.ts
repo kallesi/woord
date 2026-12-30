@@ -119,6 +119,7 @@ try {
 } catch {}
 let starting = false,
   storyPage = 0;
+let storyChoice: string | undefined;
 function enterApp() {
   try {
     localStorage.setItem(startedKey, "1");
@@ -550,7 +551,7 @@ function render(animateFilter = false) {
   if (starting) {
     head.hidden = true;
     main.className = "welcome";
-    mount(welcome(restore, storyPage), main);
+    mount(welcome(restore, storyPage, storyChoice), main);
     return;
   }
   mount(navigation(page, streak()), head);
@@ -1268,7 +1269,14 @@ document.onclick = (e) => {
     window.scrollTo(0, 0);
     return;
   }
+  if (starting && storyPage === 1 && (a === "try-koffie" || a === "try-thee")) {
+    storyChoice = a.slice(4);
+    effect(storyChoice === "koffie" ? "correct" : "incorrect");
+    render();
+    return;
+  }
   if (starting && /^panel[0-2]$/.test(a)) {
+    storyChoice = undefined;
     storyPage = n;
     render();
     window.scrollTo(0, 0);
