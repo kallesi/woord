@@ -15,6 +15,8 @@ export interface Lesson {
   score: number;
   lock?: boolean;
   guess?: boolean;
+  shownAt?: number;
+  regrade?: () => void;
   test?: {
     pool: number[];
     sample: number[];

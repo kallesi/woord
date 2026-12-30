@@ -49,10 +49,10 @@ import {
   key,
 } from "./course.ts";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
-import { recordAttempt } from "./review.ts";
+import { gradeableAttempt } from "./review.ts";
 import { garden } from "./garden.ts";
 import { research } from "./research.ts";
-import { reviewOrder, threshold } from "./memory.ts";
+import { reviewOrder, threshold, selectionMedians } from "./memory.ts";
 import {
   deviceVoice,
   preload,
@@ -449,7 +449,12 @@ function setKnown(list: number[], known: boolean) {
 }
 function adaptive() {
   const n = state.model?.n || 0;
+  const medians = selectionMedians(state);
+  const seconds = (value?: number) =>
+    value ? (value / 1000).toFixed(1) + text(" s", " 秒") : "—";
   return `<section class="box panel adaptive"><div class="row"><h3>${t("Smart review")}</h3><b>${n >= threshold ? t("Active") : t("Learning")}</b></div>
+ <div class="response-times"><span>${text("Reading", "阅读")} <b>${seconds(medians.reading)}</b></span><span>${t("Listening")} <b>${seconds(medians.listening)}</b></span></div>
+ <small>${text("Median choice time after five different words per mode. Slower correct answers move up the due list. Guesses don’t count.", "每种模式答对五个不同的词后显示选择用时中位数。答对但用时较长的词会优先复习。猜测不计入。")}</small>
  <p>${n >= threshold ? text("Your model prioritizes likely misses among due words. Very overdue words still get a turn.", "智能复习优先安排到期且容易忘记的词，也会安排过期较久的词。") : text("Review previously studied words at least 10 minutes later to personalize your review order.", "学习后至少间隔十分钟再复习，帮助系统为你调整复习顺序。")}</p>
  ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} ${text("spaced answers · Trained on this device", "次间隔答题 · 本机训练")}</small></section>`;
 }
@@ -477,8 +482,11 @@ function progress() {
         [
           t("First try accuracy"),
           total
-            ? Math.round((all.reduce((a, r) => a + r.right, 0) * 100) / total) +
-              "%"
+            ? Math.round(
+                (all.reduce((a, r) => a + r.right - (r.guessedRight ?? 0), 0) *
+                  100) /
+                  total,
+              ) + "%"
             : "—",
         ],
         [t("Due now"), ids.filter(due).length],
@@ -763,6 +771,8 @@ function next() {
   stop();
   window.scrollTo(0, 0);
   const r = round!;
+  r.regrade = undefined;
+  r.shownAt = undefined;
   r.item = r.queue.shift();
   if (!r.item) {
     effect("complete");
@@ -806,8 +816,20 @@ function next() {
   main.scrollTop = 0;
   const input = main.querySelector("input");
   if (input) bindAnswer(input, deck[i][0], answer);
+  if (
+    !r.test &&
+    !r.item.retry &&
+    main.querySelector("[data-a^=answer]") &&
+    !document.hidden
+  )
+    r.shownAt = performance.now();
   if (r.mode === "Listening" || (autoplay.enabled && !input)) speak(i);
 }
+function interruptTiming() {
+  if (round) round.shownAt = undefined;
+}
+document.addEventListener("visibilitychange", interruptTiming);
+window.addEventListener("blur", interruptTiming);
 function answer(ok: boolean) {
   const r = round!;
   if (r.lock) return;
@@ -816,36 +838,61 @@ function answer(ok: boolean) {
   const { i, retry } = r.item;
   const revealWord = autoplay.enabled && !!main.querySelector("#actions input");
   effect(ok ? "correct" : "incorrect", revealWord ? () => speak(i) : undefined);
-  const guessed = !!r.guess;
-  let delayed = false;
+  const item = r.item;
+  const elapsed =
+    r.shownAt === undefined ? 0 : Math.round(performance.now() - r.shownAt);
+  const ms = elapsed >= 200 && elapsed <= 30000 ? elapsed : undefined;
   $(".guess")?.remove();
+  let grade: (guessed: boolean) => boolean = () => false;
   if (r.test) {
-    if (ok && !r.item.spell) r.test.correct.push(i);
-    if (ok && r.item.spell && r.test.correct.includes(i)) {
-      r.test.passed.push(i);
-      setKnown([i], true);
-    }
+    const test = r.test;
+    grade = (guessed) => {
+      if (ok) {
+        const accepted = !guessed;
+        if (!item.spell) {
+          test.correct = test.correct.filter((id) => id !== i);
+          if (accepted) test.correct.push(i);
+        } else if (test.correct.includes(i)) {
+          test.passed = test.passed.filter((id) => id !== i);
+          if (accepted) test.passed.push(i);
+          setKnown([i], accepted);
+        }
+      }
+      return false;
+    };
     r.done++;
     $(".unsure")?.remove();
   } else if (!retry) {
-    state.plan ??= { months: defaultMonths, start: Date.now() };
-    const w = rec(i) || { first: day(), level: 0, count: 0, right: 0, due: 0 };
-    const independent = ok && !guessed;
-    if (r.mode === "Listening") w.listening = independent;
-    else if (r.item.spell && gaps[i]) w.context = independent;
-    else if (r.mode === "Typing" || r.item.spell) w.typing = independent;
-    delayed = recordAttempt(
+    const now = Date.now(),
+      today = day();
+    state.plan ??= { months: defaultMonths, start: now };
+    const skill =
+      r.mode === "Listening"
+        ? "listening"
+        : item.spell && gaps[i]
+          ? "context"
+          : r.mode === "Typing" || item.spell
+            ? "typing"
+            : undefined;
+    const apply = gradeableAttempt(
       state,
-      w,
+      i,
       deck[i][0],
-      { ok, guessed, typed: !!r.item.spell || r.mode === "Typing" },
-      Date.now(),
+      today,
+      now,
+      ok,
+      skill,
+      ms,
     );
-    if (ok) r.score++;
-    state.words[i] = w;
-    let d = (state.days[day()] ??= []);
-    if (!d.includes(i)) d.push(i);
-    save();
+    const score = r.score;
+    const answered = (state.days[today] ??= []);
+    if (!answered.includes(i)) answered.push(i);
+    grade = (guessed) => {
+      const delayed = apply(guessed);
+      r.score = score + Number(ok && !guessed);
+      save();
+      return delayed;
+    };
   }
   if (!r.test) {
     if (!ok && !retry) r.queue.splice(3, 0, { ...r.item, retry: true });
@@ -858,8 +905,12 @@ function answer(ok: boolean) {
     if (b.dataset.a === "answer" + i) b.classList.add("correct");
   });
   if (!$(".opts")) $("#actions").innerHTML = "";
-  mount(feedback(r, r.item, ok, delayed), $("#feedback"));
-  $("#feedback button.primary").scrollIntoView({ block: "nearest" });
+  r.regrade = () => {
+    const delayed = grade(!!r.guess);
+    mount(feedback(r, item, ok, delayed, ms), $("#feedback"));
+    $("#feedback button.primary").scrollIntoView({ block: "nearest" });
+  };
+  r.regrade();
 }
 draggableSheet(modal);
 modal.addEventListener("click", (e) => {
@@ -1159,6 +1210,11 @@ document.onclick = (e) => {
     render(true);
     if (previous !== filter) reveal($("article"), filter - previous);
   }
+  if (a === "guessed" && round?.lock && round.regrade && !round.item?.retry) {
+    round.guess = !round.guess;
+    round.regrade();
+    return;
+  }
   if (a === "guess") {
     if (!round || round.lock) return;
     round.guess = !round.guess;
@@ -1171,8 +1227,12 @@ document.onclick = (e) => {
     limit += 60;
     results();
   }
-  if (a.startsWith("hear")) speak(n);
+  if (a.startsWith("hear")) {
+    interruptTiming();
+    speak(n);
+  }
   if (a.startsWith("star")) {
+    interruptTiming();
     state.stars = star(n)
       ? state.stars.filter((i) => i !== n)
       : [...state.stars, n];

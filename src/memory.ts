@@ -17,7 +17,7 @@ function features(w: Word, word: string, now: number) {
     1,
     Math.min(3, Math.log1p(Math.max(0, now - w.last!) / DAY) / 2),
     w.level / 7,
-    (w.count - w.right) / (w.count + 1),
+    (w.count - w.right + (w.guessedRight ?? 0)) / (w.count + 1),
     Math.min(1, word.length / 12),
     w.level === 0 ? 1 : 0,
   ];
@@ -56,6 +56,28 @@ export function priority(
   if (!w.last || !m || m.n < threshold) return 0;
   return 1 - predict(m, features(w, word, now));
 }
+// Only one recent unassisted selection per word contributes to a baseline.
+// Listening includes the clip, so compare it only against other listening tasks.
+export function selectionMedians(state: Progress) {
+  const values: Record<"reading" | "listening", number[]> = {
+    reading: [],
+    listening: [],
+  };
+  for (const { selection } of Object.values(state.words)) {
+    if (selection) values[selection.mode].push(selection.ms);
+  }
+  function median(times: number[]) {
+    if (times.length < 5) return undefined;
+    times.sort((a, b) => a - b);
+    const mid = Math.floor(times.length / 2);
+    return times.length % 2 ? times[mid] : (times[mid - 1] + times[mid]) / 2;
+  }
+  return {
+    reading: median(values.reading),
+    listening: median(values.listening),
+  };
+}
+
 export function reviewOrder(
   state: Progress,
   deck: Deck,
@@ -63,11 +85,23 @@ export function reviewOrder(
   now = Date.now(),
 ) {
   const m = state.model;
+  if (list.length < 2) return [...list];
+  const typical = selectionMedians(state);
   const scores = new Map(
     list.map((i) => {
       const w = state.words[i];
-      // Give extra weight to overdue words to prevent starvation.
-      return [i, priority(m, w, deck[i][0], now) + (now - w.due) / (7 * DAY)];
+      // Twice the learner's normal time adds at most one day of priority.
+      // Timing cannot change a due date, grade or mastery level.
+      const median = w.selection && typical[w.selection.mode];
+      const hesitation =
+        w.selection && median
+          ? Math.min(1, Math.max(0, w.selection.ms / median - 1))
+          : 0;
+      return [
+        i,
+        priority(m, w, deck[i][0], now) +
+          ((now - w.due) / DAY + hesitation) / 7,
+      ];
     }),
   );
   return [...list].sort((a, b) => scores.get(b)! - scores.get(a)!);

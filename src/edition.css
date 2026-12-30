@@ -1808,3 +1808,55 @@ button,
     transition: transform 0.23s var(--settle);
   }
 }
+.confidence-row,
+.response-times,
+.confidence-row small {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.confidence-row {
+  margin: 10px 0;
+}
+.confidence-row small {
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+.confidence-row .lucide {
+  width: 16px;
+  height: 16px;
+}
+:root .confidence-row button {
+  min-height: 44px;
+  padding: 8px 16px;
+  font-size: 15px;
+  border-radius: 24px;
+  color: var(--ink);
+  background: var(--key-face);
+  border: 1px solid var(--line);
+  box-shadow: var(--key-depth);
+}
+:root .confidence-row button[aria-pressed="true"] {
+  background: var(--wash);
+  color: var(--seal);
+  box-shadow: var(--well);
+}
+.response-times {
+  margin: 12px 0;
+  flex-wrap: wrap;
+}
+.response-times span {
+  flex: 1;
+  padding: 10px 12px;
+  color: var(--muted);
+  background: var(--wash);
+  border-radius: 13px;
+  font-size: 14px;
+  box-shadow: var(--well);
+}
+.response-times b {
+  display: block;
+  color: var(--ink);
+  font: 650 22px var(--serif);
+}

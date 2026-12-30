@@ -34,7 +34,7 @@ export function question(
     [nl, en] = deck[i];
   const listen = r.mode === "Listening",
     context = spell && !r.test && gaps[i],
-    typing = context || t(r.mode) === "Typing" || spell,
+    typing = context || r.mode === "Typing" || spell,
     cards = r.mode === "Flashcards";
   const title = intro
     ? t("New word")
@@ -126,6 +126,7 @@ export function feedback(
   item: Question,
   ok: boolean,
   delayed: boolean,
+  ms?: number,
 ) {
   const { i, retry } = item;
   return html`<div class="row">
@@ -137,8 +138,18 @@ export function feedback(
       </div>
       ${speaker(i)}
     </div>
+    ${
+      !retry
+        ? html`<div class="confidence-row">
+            <button data-a="guessed" aria-pressed=${!!r.guess}>
+              ${r.guess ? glyph("check") : nothing}${text("I guessed", "我是猜的")}
+            </button>
+            ${ms !== undefined ? html`<small>${glyph("clock")}${(ms / 1000).toFixed(1)}${text(" s", " 秒")}</small>` : nothing}
+          </div>`
+        : nothing
+    }
     ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
-    ${ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
+    ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button
       data-a="next"
       class="primary"

@@ -34,6 +34,16 @@ export function validate(s: Progress, size: number): Progress {
           (Number.isInteger(w.guessedRight) &&
             w.guessedRight >= 0 &&
             w.guessedRight <= w.right)) &&
+        (w.guessedWrong === undefined ||
+          (Number.isInteger(w.guessedWrong) &&
+            w.guessedWrong >= 0 &&
+            w.guessedWrong <= w.count - w.right)) &&
+        (w.selection === undefined ||
+          ((w.selection?.mode === "reading" ||
+            w.selection?.mode === "listening") &&
+            Number.isInteger(w.selection.ms) &&
+            w.selection.ms >= 200 &&
+            w.selection.ms <= 30000)) &&
         (w.check30 === undefined ||
           (Number.isFinite(w.check30?.at) &&
             typeof w.check30.passed === "boolean")) &&

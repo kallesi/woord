@@ -26,6 +26,7 @@ export function recordAttempt(
   w.count++;
   if (ok) w.right++;
   if (ok && guessed) w.guessedRight = (w.guessedRight || 0) + 1;
+  if (!ok && guessed) w.guessedWrong = (w.guessedWrong || 0) + 1;
   w.unsure = ok && guessed;
   if (!ok) w.level = 0;
   else if (success && scheduled) w.level = Math.min(7, w.level + 1);
@@ -33,4 +34,47 @@ export function recordAttempt(
   if (w.unsure) w.due = Math.min(w.due > now ? w.due : Infinity, now + day);
   else if (!ok || scheduled) w.due = now + intervals[w.level] * day;
   return delayed;
+}
+
+// A learner can correct confidence while feedback is open. Recompute from the
+// same pre-answer card and model so toggling never adds a second observation.
+export function gradeableAttempt(
+  state: Progress,
+  id: number,
+  word: string,
+  first: string,
+  now: number,
+  ok: boolean,
+  skill: "typing" | "listening" | "context" | undefined,
+  ms?: number,
+) {
+  const before = state.words[id] ?? {
+    first,
+    level: 0,
+    count: 0,
+    right: 0,
+    due: 0,
+  };
+  const model = state.model;
+  return (guessed: boolean) => {
+    const w: Word = { ...before };
+    // observe() replaces the weights array rather than editing it in place.
+    state.model = model && { ...model };
+    if (skill) w[skill] = ok && !guessed;
+    const delayed = recordAttempt(
+      state,
+      w,
+      word,
+      { ok, guessed, typed: skill === "typing" || skill === "context" },
+      now,
+    );
+    if (!ok || guessed) delete w.selection;
+    else if (ms !== undefined)
+      w.selection = {
+        mode: skill === "listening" ? "listening" : "reading",
+        ms,
+      };
+    state.words[id] = w;
+    return delayed;
+  };
 }

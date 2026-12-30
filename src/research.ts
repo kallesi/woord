@@ -23,7 +23,7 @@ const studies = [
     "Turn a lucky guess into learning",
     "Butler, Karpicke & Roediger · 2008",
     "In two general-knowledge experiments, feedback roughly doubled later recall of answers that were initially correct with low confidence, compared with withholding feedback.",
-    "Tap “I’m guessing” before answering. Woord shows the meaning, adds an example when available and brings a correct guess back within a day. You can check whether it stuck.",
+    "Tap “I’m guessing” before answering or “I guessed” after seeing the result. Woord shows the meaning, adds an example when available and brings a correct guess back within a day. You can check whether it stuck.",
     "Correcting a Metacognitive Error: Feedback Increases Retention of Low-Confidence Correct Responses",
     "Journal of Experimental Psychology: Learning, Memory, and Cognition",
     "10.1037/0278-7393.34.4.918",
@@ -88,7 +88,7 @@ const chineseStudies = [
   [
     "猜对也值得复习",
     "两项常识实验发现，对信心不足但答对的题目提供反馈，后续回忆率约为没有反馈时的两倍。",
-    "作答前点按“我在猜”。Woord 会展示释义和已有例句，猜对的词也会在一天内再次出现。",
+    "作答前点按“我在猜”，或在看到结果后点按“我是猜的”。Woord 会展示释义和已有例句，猜对的词也会在一天内再次出现。",
   ],
   [
     "一个月后还记得吗？",

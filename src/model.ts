@@ -13,6 +13,8 @@ export interface Word {
   right: number;
   unsure?: boolean;
   guessedRight?: number;
+  guessedWrong?: number;
+  selection?: { mode: "reading" | "listening"; ms: number };
   check30?: { at: number; passed: boolean };
   reached?: boolean;
   last?: number;

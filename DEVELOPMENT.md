@@ -109,3 +109,11 @@ Generate the desired projects once with `npx cap add ios` or `npx cap add androi
 ## Build dependencies
 
 The package override selects glob 15 for workbox-build to avoid advisories in its older dependency chain. Revisit it on Workbox upgrades. Check the generated precache list and run the offline upgrade tests when changing this dependency.
+
+### Answer timing and confidence
+
+Woord keeps one valid first-choice time per word in the local progress record and file backup. It measures from display to selection, including playback for listening. Only correct, unassisted choices from 200 ms to 30 seconds qualify. Leaving the app, replaying audio or bookmarking cancels the timer. A miss or guess clears that word’s sample.
+
+Reading and listening each need five distinct words to calculate a personal median. A correct choice taking twice the median gets the same priority boost as one extra day overdue, capped there. These are scheduling heuristics. Speed never changes credit or due dates.
+
+While feedback is visible, confidence changes replay the grade from the original card and model. A correct guess earns no recall credit and returns within a day. An incorrect guess remains a miss. Immediate retries are ungraded.

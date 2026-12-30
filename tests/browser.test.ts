@@ -191,6 +191,10 @@ while (await p.locator(".prompt").count()) {
       await p.click('.opts button:not([data-a="answer' + id + '"])');
     else await click("answer" + id);
     if (attempts === 1) {
+      await click("guessed");
+      assert.equal((await state()).words[id].guessedWrong, 1);
+      await click("guessed");
+      assert.equal((await state()).words[id].guessedWrong, undefined);
       await p.screenshot({ path: "test-results/answerdark.png" });
       const fill = (sel: string) =>
         p.locator(sel).evaluate((el) => getComputedStyle(el).backgroundColor);
@@ -460,7 +464,18 @@ await click("miss");
 await click("exit");
 await click("listenBand1");
 const audioId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+await p.waitForTimeout(500);
 await click("answer" + audioId);
+const timed = (await state()).words[audioId];
+assert.equal(timed.selection?.mode, "listening");
+assert.ok(timed.selection.ms >= 450);
+await click("guessed");
+const guessed = (await state()).words[audioId];
+assert.equal(guessed.count, timed.count);
+assert.equal(guessed.listening, false);
+assert.equal(guessed.selection, undefined);
+await click("guessed");
+assert.deepEqual((await state()).words[audioId], timed);
 assert.equal((await state()).words[audioId].listening, true);
 await click("exit");
 assert.match(await p.innerText("[data-a=listenBand1]"), /1\/1/);
