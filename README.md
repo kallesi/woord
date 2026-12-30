@@ -9,7 +9,7 @@
 | A plan that adjusts | A profile that guides practice |
 | --- | --- |
 | <img src="docs/images/plan.png" width="300" alt="Woord home screen showing 732 of 2,000 words mastered, a projected finish date and practice modes"> | <img src="docs/images/skills.png" width="300" alt="A2 vocabulary benchmark with separate listening and sentence completion scores across A1, A2 and B1 practice"> |
-| The learner has mastered **732 words**. The forecast accounts for the remaining introductions, word length and scheduled reviews. | The same learner recognizes **70%** of spoken words in B1 practice but completes **55%** of the sentences. Tapping the weaker score starts a targeted lesson. |
+| The learner has mastered **732 words** and is working on **346 more**. The bar shows **46.6%** of all mastery steps complete. Gold marks mastered words and teal shows partial progress. | The same learner recognizes **70%** of spoken words in B1 practice but completes **55%** of the sentences. Tapping the weaker score starts a targeted lesson. |
 
 *Mobile screenshots from the working app. The learner record is synthetic. These figures illustrate the product experience.*
 

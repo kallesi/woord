@@ -1,5 +1,6 @@
 import { zh, t, text, locale } from "../locale.ts";
 import { html, nothing } from "lit";
+import { unsafeHTML } from "lit/directives/unsafe-html.js";
 import { glyph } from "./icons.ts";
 import { duration, forecast, type pace } from "../forecast.ts";
 import type { Progress } from "../model.ts";
@@ -10,6 +11,34 @@ export const longDate = (date: Date) =>
     month: "short",
     day: "numeric",
   });
+// Shared by the Learn and Progress cards and the timeline sheet.
+// Only formatted numbers and fixed bilingual labels enter this markup.
+export function masteryProgress(p: ReturnType<typeof pace>) {
+  if (!p.stepGoal) return { markup: "", label: t("All words set aside") };
+  const width = (100 * p.steps) / p.stepGoal;
+  const gold = p.steps ? (100 * (5 * p.mastered)) / p.steps : 0;
+  const percent = Number(width.toFixed(2)) + "%";
+  const mastered =
+    p.mastered.toLocaleString("en-US") +
+    " / " +
+    (p.stepGoal / 5).toLocaleString("en-US") +
+    text(" mastered", " 已掌握");
+  const learning =
+    p.learning.toLocaleString("en-US") + text(" in progress", " 学习中");
+  const label =
+    text("Mastery progress", "掌握进度") +
+    " " +
+    percent +
+    " · " +
+    mastered +
+    " · " +
+    learning;
+  const markup = `<span class="step-meter">
+    <span class="mastery-line" aria-hidden="true"><span class="${p.steps ? "earned" : ""}" style="width:${width}%;--gold:${gold}%"></span></span>
+    <b>${percent}</b></span>
+    <span class="mastery-numbers"><span>${mastered}</span><span>${learning}</span></span>`;
+  return { markup, label };
+}
 export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
   const f = forecast(state, p);
   const title = f.estimated
@@ -25,12 +54,7 @@ export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
         : zh
           ? "还剩 " + f.days + " 天"
           : f.days + " days left";
-  const progress = f.active ? (100 * p.mastered) / f.active : 0;
-  const percent = progress > 0 && progress < 1 ? "<1" : Math.floor(progress);
-  const count =
-    p.mastered.toLocaleString("en-US") +
-    " / " +
-    f.active.toLocaleString("en-US");
+  const progress = masteryProgress(p);
   const label = f.estimated
     ? f.history
       ? t("At your pace")
@@ -39,7 +63,7 @@ export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
   return html`<button
     data-a="forecast"
     class="forecast-card"
-    aria-label="${label} · ${title} · ${duration(p.months)} · ${count} ${text("mastered. Open timeline", "已掌握，打开时间表")}"
+    aria-label="${label} · ${title} · ${duration(p.months)} · ${progress.label} · ${text("Open timeline", "打开时间表")}"
   >
     <span class="forecast-copy">
       <span class="forecast-head"
@@ -47,17 +71,7 @@ export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
         >${f.estimated ? html`<span class="countdown">${glyph("clock")}${timing}</span>` : nothing}</span
       >
       <strong>${title}</strong>
-      ${
-        f.active
-          ? html`<span class="mastery-line" aria-hidden="true"
-                ><span style="width:${progress}%"></span
-              ></span>
-              <span class="mastery-numbers"
-                ><span>${count} ${text("mastered", "已掌握")}</span
-                ><b>${percent}%</b></span
-              >`
-          : nothing
-      } </span
+      ${unsafeHTML(progress.markup)} </span
     >${glyph("chevron-right")}
   </button>`;
 }

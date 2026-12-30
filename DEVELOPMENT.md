@@ -81,6 +81,8 @@ Settings → Save a backup exports the Dutch plan, practice history, placement, 
 
 The default is Focused (6 months). Existing plans retain their selected pace. Plans run from 2 to 36 calendar months, anchored on selection or the first practice answer. Each day, the remaining new words are weighted by length and divided across the available introduction days, reserving 25 days for the four scheduled reviews after a correct first answer. The effort estimate starts at 1× through five letters and increases by 5% per additional letter up to 1.5×. This is a planning heuristic. It gives longer words a larger share of each day’s budget without changing the order, review intervals or mastery credit. Due reviews are additional. Sessions contain at most 10 distinct words, with retries as needed. The calendar target stays fixed. The estimated mastery day projects adaptive daily quotas and each active word’s remaining review schedule, assuming daily study and correct answers when due. Placement skips are excluded.
 
+The mastery timeline divides the sum of current review levels (capped at five per word) by five times the number of active words. The bar shows completed words in gold and levels one through four in teal. A level-zero card still appears in the in-progress count. Set-aside words contribute to neither the numerator nor the denominator. The projected finish date uses the actual remaining review intervals, which differ in length, so the percentage measures recall steps rather than time elapsed.
+
 Milestones count each distinct word once after a successful first attempt in a practice round. Marked guesses, immediate retries and placement skips do not earn milestones. Current mastery is tracked separately.
 
 ## Progress and updates

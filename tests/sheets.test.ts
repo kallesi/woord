@@ -37,6 +37,17 @@ try {
       touchPoints: [],
     });
     await settle();
+    // A tap during inertial scrolling can just stop the fling. Wait for
+    // the sheet body to settle before testing the close button.
+    await p.locator(".sheet-body").evaluate(async (el) => {
+      let last = el.scrollTop,
+        stable = 0;
+      while (stable < 4) {
+        await new Promise(requestAnimationFrame);
+        stable = el.scrollTop === last ? stable + 1 : 0;
+        last = el.scrollTop;
+      }
+    });
   }
   const layout = () =>
     p.evaluate(() => {
@@ -81,6 +92,7 @@ try {
       assert.equal(after.bottom, 854);
     }
     await tap("close");
+    await p.locator("dialog").waitFor({ state: "hidden" });
     await settle();
   }
   await p.setViewportSize({ width: 320, height: 540 });

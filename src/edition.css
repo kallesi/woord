@@ -991,7 +991,7 @@ button,
   gap: 5px;
 }
 .forecast-head > span:first-child,
-.forecast-summary > span {
+.forecast-summary > span:first-child {
   font-size: 11px;
   font-weight: 750;
   letter-spacing: 0.09em;
@@ -1441,7 +1441,7 @@ main.lesson {
 :root :is(.forecast-card, .forecast-summary) {
   --rail: #ffffff36;
   --fill: #ffce60;
-  --finish: #ffce60;
+  --partial: #66dfcc;
   color: #fffaf0;
   background: #173654;
   border-radius: 20px;
@@ -1458,7 +1458,7 @@ main.lesson {
   gap: 10px;
 }
 .forecast-head > span:first-child,
-.forecast-summary > span {
+.forecast-summary > span:first-child {
   color: #ffd58b;
 }
 :root .countdown {
@@ -1470,21 +1470,54 @@ main.lesson {
   margin: 3px 0 12px;
   letter-spacing: -0.01em;
 }
-.mastery-line {
-  height: 9px;
+.step-meter {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 14px;
+  line-height: 1.2;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.step-meter .mastery-line {
+  flex: 1;
+  height: 10px;
 }
 .mastery-line:after {
   opacity: 0.55;
 }
-.mastery-line > span {
-  background: var(--fill);
+.mastery-line > .earned {
+  min-width: 3px;
+  background: linear-gradient(
+    to right,
+    var(--fill) var(--gold),
+    var(--partial) var(--gold)
+  );
 }
 .mastery-numbers {
-  color: #dfefee;
-  margin-top: 7px;
+  color: #eef6ff;
+  margin-top: 6px;
+  flex-wrap: wrap;
 }
-.mastery-numbers b {
-  color: #ffdc95;
+.mastery-numbers span {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+}
+.mastery-numbers span::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: var(--fill);
+}
+.mastery-numbers span + span::before {
+  background: var(--partial);
+}
+@media (max-width: 365px) {
+  .mastery-numbers {
+    font-size: 12px;
+  }
 }
 :root .forecast-card > svg {
   width: 17px;

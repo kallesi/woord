@@ -19,7 +19,7 @@ import { question, feedback } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
 import { icon, glyph } from "./ui/icons.ts";
-import { forecastCard, longDate } from "./ui/forecast.ts";
+import { forecastCard, longDate, masteryProgress } from "./ui/forecast.ts";
 import { navigation, hero, practice } from "./ui/home.ts";
 import { bank, rows, filterWords, filters } from "./ui/bank.ts";
 import type { Lesson, Match } from "./session.ts";
@@ -277,16 +277,14 @@ function timeline() {
         (delta === 1 ? " day " : " days ") +
         (f.difference < 0 ? "ahead of target" : "behind target")
       : "On target";
-  const progress = f.active
-    ? `${p.mastered.toLocaleString("en-US")} ${text("of", "/")} ${f.active.toLocaleString("en-US")} ${text("mastered", "已掌握")}`
-    : t("All words set aside");
+  const progress = masteryProgress(p);
   popup(
     t("Mastery timeline"),
     `<section class="forecast-summary">
  <span>${duration(p.months)} · ${f.started ? (zh ? "第 " + f.dayNumber + " 天" : "Day " + f.dayNumber) : text("Starts with your first answer", "首次答题后开始")}</span>
  <h3>${f.estimated ? longDate(f.estimated) : f.active ? t("Plan complete") : t("No active words")}</h3>
  <p>${f.estimated ? (f.history ? t("At your pace") + " · " + comparison : t("Plan estimate") + " · " + (f.days ? (zh ? "还剩 " + f.days + " 天" : f.days + " day" + (f.days === 1 ? "" : "s") + " left") : t("Today"))) : ""}</p>
- <b>${progress}</b></section>
+ ${progress.markup || progress.label}</section>
  <div class="forecast-list">
  ${row(t("Today’s new words"), p.learned + text(" of ", " / ") + p.quota)}
  ${row(t("Reviews left today"), p.reviews.length)}
@@ -296,8 +294,9 @@ function timeline() {
  ${row(t("Plan target"), formatDate(p.end))}
  </div>
  ${f.estimated && !f.history && f.span >= 3 ? (zh ? "<p>近期学习数据不足，暂时按计划估算。</p>" : "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>") : ""}
- <p>${p.remaining.toLocaleString("en-US")}${text(" words left to master. ", " 个词待掌握。")}${deck.length - f.active ? deck.length - f.active + text(" set aside by placement.", " 个词已通过测试跳过。") : ""}</p>
+ <p>${f.active ? `<b>${p.steps.toLocaleString("en-US")} / ${p.stepGoal.toLocaleString("en-US")}</b> ${text("mastery steps", "个掌握步骤")} · ${p.unseen.toLocaleString("en-US")}${text(" unseen", " 个未学")}` : ""}${deck.length - f.active ? (f.active ? " · " : "") + (deck.length - f.active) + text(" set aside", " 个已跳过") : ""}</p>
  <details class="estimate-help"><summary>${t("How the dates are calculated")} ${icon("chevron-right")}</summary>
+ <p>${text("Each word has five steps. Gold shows mastered words. Teal shows steps earned on words you’re learning. Each correct scheduled answer adds one step up to five. A miss resets that word’s steps. Guesses and extra practice earn no steps. Words set aside are excluded.", "每个词分五步掌握。金色代表已掌握的词，青色代表学习中已完成的步骤。按计划每答对一次前进一步，最多五步。答错会重置该词的进度。猜测与额外练习不增加步数，已跳过的词不计入总数。")}</p>
  <p>${text("After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.", "完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。")}</p>
  <p>${text("Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.", "近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。")}</p>
  <p>${text("Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.", "每日目标按课程词序分配。长词预计最多需要短词的 1.5 倍学习时间，因此每天的词数可能不同。")}</p>

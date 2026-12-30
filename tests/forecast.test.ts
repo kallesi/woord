@@ -85,6 +85,37 @@ const partial: Progress = {
 const current = pace(partial, 4, day, undefined, now);
 assert.equal(current.months, 12);
 assert.equal(current.remaining, 2);
+assert.equal(current.steps, 12);
+assert.equal(current.stepGoal, 15);
+assert.equal(current.learning, 2);
+const early = pace(
+  {
+    ...partial,
+    words: {
+      0: { ...base, level: 1 },
+      1: { ...base, level: 0 },
+      3: { ...base, level: 7 },
+    },
+  },
+  4,
+  day,
+  undefined,
+  now,
+);
+assert.equal(early.mastered, 0);
+assert.equal(early.steps, 1);
+assert.equal(early.learning, 2);
+assert.equal(early.stepGoal, 15);
+assert.equal(
+  pace(
+    { ...partial, words: { 0: { ...base, level: 7 } } },
+    4,
+    day,
+    undefined,
+    now,
+  ).steps,
+  5,
+);
 assert.equal(forecast(partial, current, now).active, 3);
 assert.equal(forecast(partial, current, now).days, 18);
 assert.equal(forecast(partial, current, now).lastNew, null);

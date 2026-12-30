@@ -59,6 +59,7 @@ export function pace(
     learned = 0;
   let studied = 0,
     mastered = 0,
+    steps = 0,
     reviewed = 0;
   const reviews = [];
   for (let i = 0; i < size; i++) {
@@ -70,6 +71,7 @@ export function pace(
       else if (answered.has(i)) reviewed++;
     }
     if (skip.has(i)) continue;
+    if (w) steps += Math.min(5, w.level);
     if (w?.level >= 5) mastered++;
     if (!(w?.level >= 5)) remaining++;
     if (!w) unseen++;
@@ -94,7 +96,13 @@ export function pace(
   const quota = introductions(effortLeft, 0, slots);
   const fresh = Math.min(unseen, Math.max(0, quota - learned));
   const pending = fresh + reviews.length;
+  // Only current scheduled recall levels count. Retention levels above five
+  // cannot offset missing steps on a different word.
+  const stepGoal = (mastered + remaining) * 5;
   return {
+    steps,
+    stepGoal,
+    learning: remaining - unseen,
     months,
     end,
     days,
