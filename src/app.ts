@@ -7,6 +7,7 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
+import { games, playGame, collection } from "./ui/games.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
@@ -72,6 +73,7 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
+import "./games.css";
 import { tabNavigation } from "./tabs.ts";
 import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
@@ -100,6 +102,7 @@ let state = emptyProgress(),
   filter = 0,
   q = "",
   round: Lesson | null = null,
+  playing = false,
   game: Match | null = null,
   timer: number;
 function toast(s: string) {
@@ -343,7 +346,7 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
+  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}${games(state)}
     ${fragment(garden(p.studied, p.mastered))}
     <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
     <div class="row lower">
@@ -516,7 +519,7 @@ function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
   return html`<h2>${t("Progress")}</h2>
-    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}
+    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}${collection(state)}
     <section class="box panel">
       <h3>${t("Learning history")}</h3>
       ${[
@@ -596,7 +599,7 @@ function renderPage(target: HTMLElement, index: number, animateFilter = false) {
   }
 }
 const navigate = tabNavigation(
-  () => (starting || round || game || modal.open ? -1 : page),
+  () => (starting || round || playing || game || modal.open ? -1 : page),
   renderPage,
   (target, index) => {
     page = index;
@@ -1255,6 +1258,10 @@ document.onclick = (e) => {
   if (!b) return;
   const a = b.dataset.a || "",
     n = Number(a.match(/\d+$/)?.[0]);
+  if (a === "canal" || a === "tiles") {
+    playing = playGame(a, state, main, head, { save, speak, toast, shuffle });
+    return;
+  }
   if (a === "language")
     return popup(
       text("Language", "语言"),
@@ -1300,14 +1307,13 @@ document.onclick = (e) => {
   }
   if (a === "offline") return enterApp();
   if (a === "startRestore") return main.querySelector("input")!.click();
-  if (/^p\d/.test(a) || a === "checks") {
-    if (a === "checks") {
-      q = "";
-      filter = filters.indexOf("30-day checks");
-      limit = 60;
-    }
-    navigate(a === "checks" ? 1 : n);
+  if (a === "checks" || a === "stamps") {
+    q = "";
+    filter = filters.indexOf(a === "checks" ? "30-day checks" : "Game stamps");
+    limit = 60;
+    navigate(1);
   }
+  if (/^p\d/.test(a)) navigate(n);
   if (/^f\d/.test(a)) {
     const previous = filter;
     filter = n;
@@ -1352,8 +1358,9 @@ document.onclick = (e) => {
     } else results();
   }
   if (a === "recovery") {
-    if (round || game) {
+    if (round || playing || game) {
       round = null;
+      playing = false;
       game = null;
       head.hidden = false;
       main.className = "";
@@ -1451,6 +1458,7 @@ document.onclick = (e) => {
   if (a === "exit") {
     stop();
     round = null;
+    playing = false;
     game = null;
     head.hidden = false;
     main.className = "";
@@ -1717,7 +1725,7 @@ else if (recoverable) recovery();
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {
-  if (!document.hidden && !round && !game && !modal.open && page !== 1)
+  if (!document.hidden && !round && !playing && !game && !modal.open && page !== 1)
     render();
 }
 document.addEventListener("visibilitychange", refreshPlan);

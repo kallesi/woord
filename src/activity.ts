@@ -9,7 +9,7 @@ export function activity(state: Progress, i: number): Activity {
 export function practiceAttempt(
   state: Progress,
   i: number,
-  kind: "repeat" | "retry" | "placement" | "match",
+  kind: "repeat" | "retry" | "placement" | "match" | "canal" | "tiles",
   ok: boolean,
 ) {
   const record = activity(state, i);
@@ -42,7 +42,14 @@ export function totals(state: Progress, i?: number) {
   }
   for (const a of records) {
     if (!a) continue;
-    for (const result of [a.retry, a.repeat, a.match, a.placement]) {
+    for (const result of [
+      a.retry,
+      a.repeat,
+      a.match,
+      a.placement,
+      a.canal,
+      a.tiles,
+    ]) {
       if (!result) continue;
       attempts += result.attempts;
       correct += result.correct;

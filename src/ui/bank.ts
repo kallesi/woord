@@ -18,6 +18,7 @@ export const filters = [
   "Verb forms",
   "Guessed correctly",
   "30-day checks",
+  "Game stamps",
 ];
 
 let indexedChinese: boolean | undefined;
@@ -41,6 +42,7 @@ export function filterWords(state: Progress, filter: number, query: string) {
     (i) => family[i],
     (i) => state.words[i]?.unsure,
     (i) => state.words[i]?.check30,
+    (i) => state.activity?.[i]?.canal?.correct && state.activity[i].tiles?.correct,
   ];
   const list: number[] = [];
   if (term && indexedChinese !== zh) {

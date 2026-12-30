@@ -89,7 +89,7 @@ Autoplay and feedback sounds default to on. Settings → Pronunciation controls 
 
 Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
 
-The offline [FSRS-6 model](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, matching and passive views do not train this score.
+The offline [FSRS-6 model](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, games and passive views do not train this score.
 
 The Word bank shows stability (days to 90% recall), difficulty (1–10), and predicted recall seven days from the time of viewing. Progress averages these probabilities across scored words that have not been set aside. This estimate is distinct from observed 30-day recall. Backups preserve the optional per-word memory state and last attempt time. Words without a state start on the next graded first attempt. No lesson or scheduling code reads FSRS estimates.
 
@@ -140,4 +140,13 @@ Reading and listening each need five distinct words to calculate a personal medi
 
 While feedback is visible, confidence changes replay the grade from the original card and model. A correct guess earns no recall credit and returns within a day. An incorrect guess remains a miss. Immediate retries earn practice points without overriding scheduled recall.
 
-Practice score includes first answers, second rounds, retries, placement and matching. Each submitted pair counts once against the first card selected. Each correct answer earns one point unless marked as a guess. Per-word counters also record introductions, flashcard reveals, lookups and manual listening replays before answering. Autoplay and pronunciation taps outside listening questions are excluded. The optional activity record is separate from scheduled cards so looking up a word never moves it out of the new-word queue.
+Practice score includes first answers, second rounds, retries, placement and games. Each submitted pair counts once against the first card selected. Each correct answer earns one point unless marked as a guess. Per-word counters also record introductions, flashcard reveals, lookups and manual listening replays before answering. Autoplay and pronunciation taps outside listening questions are excluded. The optional activity record is separate from scheduled cards so looking up a word never moves it out of the new-word queue.
+
+
+## Word games
+
+Canal run asks learners to identify a spoken Dutch word. Letter dock asks them to reconstruct its spelling from a meaning and a set of letters with two extras. Each game draws up to five studied words, excludes words set aside and prioritizes those with a mark in the other game. A miss or a guess returns once at the end of the round.
+
+A correct first answer without a marked guess earns a mark in that game. The two marks on one word form a stamp. The Word bank and Progress derive the collection from the per-word `canal` and `tiles` activity counters. A retry earns practice credit in the existing retry counter. Neither the games nor their streaks alter FSRS, scheduled reviews, daily targets or CEFR skill checks. The version 2 file backup includes these optional counters.
+
+[Sailer & Homner (2020)](https://doi.org/10.1007/s10648-019-09498-w) report small average learning benefits from gamification. [Karpicke & Roediger (2008)](https://doi.org/10.1126/science.1152408) found a delayed vocabulary benefit from repeated retrieval. [Butler et al. (2008)](https://doi.org/10.1037/0278-7393.34.4.918) studied feedback after low-confidence answers. The boat, stamps and round length are Woord design choices. These studies did not evaluate Woord.

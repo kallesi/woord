@@ -39,7 +39,7 @@ export function validate(s: Progress, size: number): Progress {
             [a.intro, a.flip, a.lookup, a.replay].every(
               (n) => n === undefined || count(n),
             ) &&
-            [a.retry, a.repeat, a.match, a.placement].every(
+            [a.retry, a.repeat, a.match, a.placement, a.canal, a.tiles].every(
               (r) =>
                 r === undefined ||
                 (r &&

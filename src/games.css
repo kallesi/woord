@@ -1,0 +1,201 @@
+.arcade {
+  margin: 24px 0;
+}
+.arcade .row b,
+.game-count {
+  color: var(--jade);
+}
+.game-cards {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 10px;
+  margin: 10px 0;
+}
+:root .game-cards button {
+  background: var(--wash);
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  padding: 16px;
+  text-align: left;
+  display: flex;
+  align-items: start;
+  flex-direction: column;
+  gap: 6px;
+  color: var(--ink);
+}
+.game-cards strong {
+  font: 600 1.16rem var(--serif);
+}
+.game-cards svg {
+  color: var(--jade);
+}
+.game-cards button + button svg {
+  color: var(--seal);
+}
+.game-cards span,
+.arcade small {
+  color: var(--muted);
+  font-size: 0.87rem;
+  font-weight: 500;
+}
+.voyage {
+  display: flex;
+  flex-direction: column;
+  gap: clamp(8px, 1.8dvh, 16px);
+  text-align: center;
+  align-items: center;
+  overflow-wrap: anywhere;
+}
+.voyage .row,
+.voyage .primary {
+  width: 100%;
+}
+.voyage h2,
+.voyage p {
+  margin: 0;
+}
+.voyage button {
+  min-height: 44px;
+  min-width: 44px;
+}
+.waterway {
+  width: 100%;
+  background: #c9e6ed;
+  border-radius: 18px;
+  position: relative;
+  overflow: hidden;
+}
+.waterway svg {
+  display: block;
+}
+.waterway .sail {
+  width: 14%;
+  position: absolute;
+  bottom: 18%;
+  transform: translateX(-50%);
+}
+.voyage .letters {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  max-width: 350px;
+}
+:root .voyage :is(.letters button, .meaning) {
+  display: block;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 3px var(--line);
+  padding: 10px;
+}
+:root .voyage .meaning {
+  width: 100%;
+  font-size: 1.08rem;
+  white-space: normal;
+}
+:root .voyage .letters button {
+  font: 600 1.38rem var(--serif);
+  width: 46px;
+  height: 50px;
+  padding: 0;
+}
+.voyage .letters button:disabled {
+  opacity: 0.25;
+}
+.voyage .slots {
+  font: bold clamp(18px, 5vw, 25px) monospace;
+  letter-spacing: 0.13em;
+  background: var(--wash);
+  border-radius: 12px;
+  width: 100%;
+  padding: 14px 0;
+}
+:root .voyage .echo {
+  background: var(--jade);
+  color: var(--paper);
+  width: 72px;
+  height: 72px;
+  border-radius: 50%;
+}
+.voyage .echo svg {
+  width: 34px;
+  height: 34px;
+}
+.voyage .result {
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  background: var(--surface);
+  border: 2px solid var(--seal);
+  width: 100%;
+  padding: 22px 10px;
+  border-radius: 18px;
+  font-size: 1.15rem;
+}
+.voyage .result b {
+  color: var(--seal);
+}
+.voyage .won {
+  border-color: var(--jade);
+}
+.voyage .won b {
+  color: var(--jade);
+}
+.voyage .pass {
+  color: var(--muted);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .waterway .sail {
+    transition: left 0.45s cubic-bezier(0.2, 0.8, 0.2, 1);
+  }
+  .voyage .result {
+    animation: land 0.28s ease-out;
+  }
+  @keyframes land {
+    from {
+      opacity: 0;
+      transform: translateY(8px) scale(0.96);
+    }
+  }
+}
+:root .waterway svg {
+  height: auto;
+  max-height: none;
+}
+:root .waterway svg:first-child {
+  width: 100%;
+}
+:root .waterway svg.sail {
+  width: 14%;
+}
+:root .stamp-link {
+  display: flex;
+  align-items: center;
+  color: var(--jade);
+  gap: 2px;
+  min-height: 44px;
+}
+.ink-stamp {
+  display: inline-block;
+  transform: rotate(-5deg);
+  border: 4px double currentColor;
+  border-radius: 8px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  padding: 4px 12px;
+  color: var(--seal);
+  font-size: 0.92rem;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .ink-stamp {
+    animation: stamp-word 0.38s cubic-bezier(0.22, 0.85, 0.39, 1.3);
+  }
+  @keyframes stamp-word {
+    from {
+      transform: scale(1.6) rotate(-12deg);
+      opacity: 0;
+    }
+  }
+}

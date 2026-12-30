@@ -29,6 +29,8 @@ export interface Activity {
   retry?: Score;
   repeat?: Score;
   match?: Score;
+  canal?: Score;
+  tiles?: Score;
   placement?: Score;
   intro?: number;
   flip?: number;

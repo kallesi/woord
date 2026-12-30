@@ -55,7 +55,13 @@ A learner might recognize *minuut* when they hear it. Can they supply the word i
 | Practice in context | Evidence inside the product |
 | --- | --- |
 | <img src="docs/images/sentence.png" width="300" alt="A learner completing a Dutch sentence with an English meaning cue"> | <img src="docs/images/research.png" width="300" alt="Woord’s research sheet linking a sentence exercise to the Hulstijn and Laufer study"> |
-| **140 sentence prompts** cover familiar expressions, routine situations and more complex ideas. The learner types a missing word and sees the complete sentence. | **Eight studies** are summarized offline. Learners can inspect the finding, its application in Woord and a link to the original paper. |
+| **140 sentence prompts** cover familiar expressions, routine situations and more complex ideas. The learner types a missing word and sees the complete sentence. | **Eleven studies** are summarized offline. Learners can inspect the finding, its application in Woord and a link to the original paper. |
+
+## Two ways to earn a word stamp
+
+In **Canal run**, listen to Dutch and choose the meaning. In **Letter dock**, use a meaning and a handful of letters to rebuild the Dutch word. Both games draw from words the learner has already studied. A confident first try in each game earns a stamp for that word. Tap the stamp count to revisit the collection.
+
+Misses and guesses get one more chance. Games contribute to the practice score while scheduled reviews determine mastery. [Game design and research](DEVELOPMENT.md#word-games)
 
 ## What a buyer can build on
 
