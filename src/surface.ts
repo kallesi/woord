@@ -47,8 +47,7 @@ for (const type of ["gesturestart", "gesturechange", "wheel"]) {
 // iOS pans the visual viewport to the focused field without resizing the page.
 // Keep the typing layout anchored to the part of the screen above the keyboard.
 const viewport = window.visualViewport;
-// Observe the unscaled content, including feedback and font changes. Scaling
-// only affects paint, so it cannot feed back into the measured layout.
+// Observe the lesson including feedback and late font changes.
 let lesson: HTMLElement | undefined,
   naturalHeight = 0;
 function fitLesson() {
@@ -60,8 +59,43 @@ function fitLesson() {
     return;
   }
   const available = viewport?.height ?? innerHeight;
+  if (
+    document.documentElement.classList.contains("compact-answer") &&
+    lesson.querySelector("#actions form")
+  ) {
+    // Preserve the safe area, width and input size. For an unusually long
+    // sentence, reclaim the heading first, then fit just the prompt. Only
+    // tighten on overflow, resetting when the viewport or question changes.
+    if (naturalHeight > available + 1 && !fitFrame)
+      fitFrame = requestAnimationFrame(fitTypingPrompt);
+    return;
+  }
+  document.documentElement.classList.remove("tight-answer");
+  lesson.style.removeProperty("--prompt-fit");
   const factor = Math.min(1, available / naturalHeight);
   lesson.style.setProperty("--lesson-fit", String(factor));
+}
+let fitFrame = 0;
+function fitTypingPrompt() {
+  fitFrame = 0;
+  const root = document.documentElement;
+  if (
+    !lesson?.matches(".lesson:has(#actions form)") ||
+    !root.classList.contains("compact-answer")
+  )
+    return;
+  const height = Math.floor(viewport?.height ?? innerHeight);
+  if (lesson.offsetHeight <= height) return;
+  root.classList.add("tight-answer");
+  const excess = lesson.offsetHeight - height;
+  if (excess <= 0) return;
+  const card = lesson.querySelector<HTMLElement>(".prompt")!;
+  const zoom = Number(lesson.style.getPropertyValue("--prompt-fit") || 1);
+  const factor = 1 - (excess + 1) / card.getBoundingClientRect().height;
+  lesson.style.setProperty(
+    "--prompt-fit",
+    String(Math.max(0.65, zoom * factor)),
+  );
 }
 const layout = new ResizeObserver(([entry]) => {
   if (entry.target !== lesson) return;
@@ -76,15 +110,25 @@ export function lockLesson(main: HTMLElement, match = false) {
   main.className = match ? "lesson match" : "lesson";
   layout.observe(main, { box: "border-box" });
 }
+let lastHeight = 0;
 function fitAnswerScreen() {
   const height = viewport?.height ?? window.innerHeight;
   const root = document.documentElement;
   const compact = height <= 620 || window.innerHeight - height > 120;
+  if (height !== lastHeight || !lesson?.querySelector("#actions form")) {
+    root.classList.remove("tight-answer");
+    lesson?.style.removeProperty("--prompt-fit");
+    lastHeight = height;
+  }
   root.classList.toggle("compact-answer", compact);
   root.classList.toggle("short-answer", height < 400);
   fitLesson();
   if (compact) {
-    root.style.setProperty("--answer-top", (viewport?.offsetTop ?? 0) + "px");
+    root.style.setProperty("--answer-height", Math.floor(height) + "px");
+    root.style.setProperty(
+      "--answer-top",
+      Math.round(viewport?.offsetTop ?? 0) + "px",
+    );
   }
 }
 viewport?.addEventListener("resize", fitAnswerScreen);

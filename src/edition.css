@@ -1348,32 +1348,39 @@ main.lesson {
   }
 }
 
+/* Keep the same horizontal bounds and safe-area clearance as a normal
+   lesson. Only vertical spacing follows the visible keyboard viewport. */
 .compact-answer main.lesson:has(#actions form) {
+  --safe-top: var(--bar-top);
+  --room: calc(var(--answer-height) - var(--safe-top));
+  scale: none;
+  --gap: clamp(6px, (var(--room) - 280px) * 0.1, 21px);
   position: fixed;
   inset: var(--answer-top) 0 auto;
-
-  padding: env(safe-area-inset-top, 0px) 5px 12px;
+  padding-block: calc(var(--safe-top) + 6px) 6px;
+  padding-inline: 0;
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
-  align-content: start;
-  align-items: center;
-  gap: 9px;
+  grid-template-columns: minmax(0, 1fr);
+  row-gap: var(--gap);
 }
-.compact-answer .lesson:has(#actions form) > :is(.row, .prompt, h2) {
-  grid-column: 1 / -1;
+.compact-answer main.lesson:has(#actions form) > :is(.row, .prompt, h2) {
   margin: 0;
 }
-.compact-answer .lesson:has(#actions form) > h2 {
-  font-size: 19px;
+.compact-answer main.lesson:has(#actions form) > h2 {
+  font-size: clamp(19px, 5.5vw, 24px);
   line-height: 1.15;
 }
-.compact-answer .lesson:has(#actions form) .prompt {
-  padding: 2px 12px 12px;
+:root.compact-answer main.lesson:has(#actions form) .box.prompt {
+  padding: calc(var(--gap) * 0.4) 14px calc(var(--gap) + 8px);
+  zoom: var(--prompt-fit, 1);
 }
-.compact-answer .lesson:has(#actions form) .prompt h1 {
-  font-size: clamp(20px, 5.6vw, 27px);
+:root.compact-answer main.lesson:has(#actions form) .prompt h1 {
+  font-size: clamp(23px, 7vw, 32px);
   line-height: 1.16;
   margin: 0;
+}
+:root.compact-answer main.lesson:has(#actions form) .prompt h1.sentence {
+  font-size: clamp(19px, 5.6vw, 26px);
 }
 .compact-answer .lesson:has(#actions form) .prompt p {
   margin: 7px 0 0;
@@ -1381,38 +1388,37 @@ main.lesson {
   font-size: 15px;
 }
 .compact-answer #actions:has(form) {
-  display: contents;
-}
-.compact-answer #actions form {
-  grid-column: 1 / -1;
-  grid-row: 4;
-  margin: 4px 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--gap);
+  padding-top: 5px;
 }
 .compact-answer #actions form input {
   min-width: 0;
   padding: 12px;
-  font-size: 17px;
+  font-size: 18px;
 }
-.compact-answer .lesson:has(#actions form) :is(.guess, .unsure) {
-  grid-row: 5;
+.lesson #actions form + .unsure {
+  width: 100%;
+  justify-content: center;
+}
+.compact-answer #actions form + .unsure {
   margin: 0;
-  padding: 6px;
-  font-size: 14px;
+  font-size: 16px;
 }
-.compact-answer .lesson:has(#actions form) .unsure {
-  grid-column: 2;
-}
-.compact-answer .lesson:has(#actions form) #feedback:empty {
-  display: none;
-}
-.short-answer .lesson:has(#actions form) > h2 {
+:is(.short-answer, .tight-answer) .lesson:has(#actions form) > h2 {
   position: absolute;
   clip-path: inset(50%);
   height: 1px;
   overflow: hidden;
 }
-.short-answer .lesson:has(#actions form) .prompt h1 {
-  font-size: 19px;
+:root:is(.short-answer, .tight-answer)
+  main.lesson:has(#actions form)
+  .box.prompt {
+  padding: 0 12px 10px;
+}
+:is(.short-answer, .tight-answer) #actions form input {
+  padding: 9px 12px;
 }
 
 :root .settings-group {

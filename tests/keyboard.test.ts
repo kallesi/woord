@@ -50,7 +50,30 @@ try {
       { height, offsetTop },
     );
   }
-  async function visible(height: number, top: number) {
+  async function visible(height: number, top: number, safe = 10) {
+    await page.evaluate(
+      () =>
+        new Promise((resolve) =>
+          requestAnimationFrame(() =>
+            requestAnimationFrame(() => requestAnimationFrame(resolve)),
+          ),
+        ),
+    );
+    const box = async (selector: string) =>
+      (await page.locator(selector).boundingBox())!;
+    const bar = await box("main.lesson > .row");
+    const prompt = await box(".prompt");
+    const skip = await box("#actions .unsure");
+    const field = await box("#actions input");
+    const width = page.viewportSize()!.width;
+    assert.ok(bar.y >= top + safe, JSON.stringify(bar));
+    assert.ok(
+      Math.abs(prompt.width - width * 0.92) < 1,
+      JSON.stringify(prompt),
+    );
+    assert.ok(Math.abs(field.width - prompt.width) < 1);
+    assert.ok(Math.abs(skip.x + skip.width / 2 - width / 2) < 1);
+    assert.ok(skip.y + skip.height <= top + height + 1, JSON.stringify(skip));
     for (const selector of [".prompt h1", ".prompt p", "#actions input"]) {
       const rect = await page.locator(selector).boundingBox();
       assert.ok(
@@ -60,7 +83,20 @@ try {
     }
     assert.equal(await input.inputValue(), word.slice(0, -1));
   }
+  const normal = (await page.locator(".prompt").boundingBox())!;
+  // Simulate the notch plus the app's status-bar clearance.
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--bar-top", "69px"),
+  );
   await keyboard(490, 130);
+  await visible(490, 130, 69);
+  assert.equal(
+    (await page.locator(".prompt").boundingBox())!.width,
+    normal.width,
+  );
+  await page.evaluate(() =>
+    document.documentElement.style.removeProperty("--bar-top"),
+  );
   await visible(490, 130);
   await page.screenshot({
     path: "test-results/keyboard.png",
@@ -86,6 +122,14 @@ try {
     clip: { x: 0, y: 95, width: 320, height: 335 },
   });
   await visible(335, 95);
+  await page.evaluate(() =>
+    document.documentElement.style.setProperty("--bar-top", "54px"),
+  );
+  await keyboard(336, 95);
+  await visible(336, 95, 54);
+  await page.evaluate(() =>
+    document.documentElement.style.removeProperty("--bar-top"),
+  );
   await keyboard(680, 0);
   assert.equal(
     await page.locator("main").evaluate((el) => getComputedStyle(el).position),
