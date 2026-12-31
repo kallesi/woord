@@ -92,3 +92,53 @@ viewport?.addEventListener("scroll", fitAnswerScreen);
 window.addEventListener("resize", fitAnswerScreen);
 window.addEventListener("pageshow", fitAnswerScreen);
 fitAnswerScreen();
+
+// A manifest orientation would also lock installed tablets. Request the lock
+// only on phones. Safari and ordinary browser tabs can reject it, so cover
+// the running app with a modal until the phone returns to portrait.
+export function portraitOnPhones(pause: () => void, message: () => string) {
+  const phone = () =>
+    navigator.maxTouchPoints > 0 && Math.min(screen.width, screen.height) < 600;
+  const orientation = screen.orientation as
+    | (ScreenOrientation & { lock?: (mode: "portrait") => Promise<void> })
+    | undefined;
+
+  function requestPortrait() {
+    if (phone()) void orientation?.lock?.("portrait").catch(() => {});
+  }
+
+  let notice: HTMLDialogElement | undefined;
+  function sync() {
+    // The soft keyboard can make a portrait viewport wider than it is tall.
+    // Prefer physical orientation, including older Safari's rotation angle.
+    const landscape = orientation?.type
+      ? orientation.type.startsWith("landscape")
+      : typeof window.orientation === "number"
+        ? Math.abs(window.orientation) === 90
+        : screen.width > screen.height;
+    if (!phone() || !landscape) {
+      notice?.close();
+      notice?.remove();
+      notice = undefined;
+      return;
+    }
+    if (notice) return;
+    pause();
+    notice = document.createElement("dialog");
+    notice.id = "portrait-only";
+    notice.setAttribute("aria-label", message());
+    notice.addEventListener("cancel", (event) => event.preventDefault());
+    notice.innerHTML = '<img src="./logo.svg" alt="" width="50" height="50">';
+    notice.append(message());
+    document.body.append(notice);
+    notice.showModal();
+  }
+  orientation?.addEventListener("change", sync);
+  window.addEventListener("orientationchange", sync);
+  window.addEventListener("resize", sync);
+  window.addEventListener("pageshow", () => {
+    requestPortrait();
+    sync();
+  });
+  sync();
+}

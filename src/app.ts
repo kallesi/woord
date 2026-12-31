@@ -18,7 +18,7 @@ import type { Report, Snapshot } from "./insights.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
-import { lockLesson } from "./surface.ts";
+import { lockLesson, portraitOnPhones } from "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { bindTiles } from "./ui/games.ts";
 import "./games.css";
@@ -2049,6 +2049,9 @@ render();
 
 if (blocked) warn(blocked);
 else if (recoverable) recovery();
+portraitOnPhones(pauseTiming, () =>
+  text("Turn your phone upright to continue", "请将手机转回竖屏继续学习"),
+);
 
 // An installed PWA may resume on another day without a reload.
 function refreshPlan() {
