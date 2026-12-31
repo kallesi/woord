@@ -1,3 +1,6 @@
+.lesson:not(.match) .meter div {
+  transform-origin: left center;
+}
 :root {
   --settle: cubic-bezier(0.2, 0.82, 0.22, 1);
 }
@@ -64,8 +67,14 @@
   [role="status"]:not(:empty) {
     animation: lift 165ms var(--settle);
   }
+  /* Keep the tap targets stationary as the next question appears. */
   .lesson #actions:not(:has(form)) {
-    animation: lift 175ms var(--settle);
+    animation: choices-in 90ms ease-out;
+  }
+  @keyframes choices-in {
+    from {
+      opacity: 0.88;
+    }
   }
   @keyframes lift {
     from {
@@ -73,8 +82,8 @@
       translate: 0 6px;
     }
   }
-  .lesson .meter div {
-    transition: width 300ms var(--settle);
+  .lesson:not(.match) .meter div {
+    transition: transform 180ms var(--settle);
   }
   dialog {
     --rest: 0 22px;

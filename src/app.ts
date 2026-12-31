@@ -22,7 +22,7 @@ import { lockLesson } from "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { bindTiles } from "./ui/games.ts";
 import "./games.css";
-import { question, feedback } from "./ui/lesson.ts";
+import { question, feedback, prepareControls } from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
 import { icon, glyph } from "./ui/icons.ts";
@@ -62,6 +62,7 @@ import { garden } from "./garden.ts";
 import { research } from "./research.ts";
 import { reviewOrder, threshold, selectionMedians } from "./memory.ts";
 import {
+  afterPrompt,
   deviceVoice,
   preload,
   play,
@@ -990,6 +991,21 @@ function choices(i: number) {
   }
   return shuffle(options);
 }
+// Warm only the next item, after paint. A rapid Next or an abandoned
+// round skips the work. Never start playback, focus or grading in advance.
+function prepareNext(r: Lesson) {
+  const nextItem = r.queue[0];
+  if (!nextItem) return;
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (round !== r || r.queue[0] !== nextItem || document.hidden) return;
+      const { i } = nextItem;
+      if (!state.deviceVoice && (autoplay.enabled || r.mode === "Listening"))
+        preload(i);
+      prepareControls(r, nextItem, () => choices(i));
+    }, 0),
+  );
+}
 function next() {
   stop();
   const r = round!;
@@ -1036,7 +1052,7 @@ function next() {
     main,
   );
   if (r.item.intro) exposure(i, "intro");
-  preload(i);
+  if (!state.deviceVoice) preload(i);
 
   const input = main.querySelector("input");
   if (r.item.tiles) bindTiles(main, deck[i][0], answer, shuffle);
@@ -1048,8 +1064,16 @@ function next() {
     !document.hidden
   )
     r.shownAt = performance.now();
-  if (r.mode === "Listening" || (autoplay.enabled && !input && !r.item.tiles))
-    speak(i);
+  // Audio-first questions and device speech still start on the gesture.
+  if (r.mode === "Listening" || r.item.canal) speak(i);
+  else if (autoplay.enabled && !input && !r.item.tiles) {
+    if (state.deviceVoice) speak(i);
+    else
+      afterPrompt(() => {
+        if (!r.lock) speak(i);
+      });
+  }
+  prepareNext(r);
 }
 function interruptTiming() {
   if (round) round.shownAt = undefined;
@@ -1169,7 +1193,7 @@ function answer(ok: boolean) {
       r.queue.splice(at, 0, { ...item, retry: true });
     } else r.done++;
   }
-  $(".lesson .meter div").style.width = (100 * r.done) / r.total + "%";
+  $(".lesson .meter div").style.transform = "scaleX(" + r.done / r.total + ")";
   $(".lesson > .row > b").textContent = r.done + " / " + r.total;
   document.querySelectorAll<HTMLButtonElement>(".opts button").forEach((b) => {
     b.disabled = true;

@@ -62,7 +62,32 @@ try {
   const answered = await record();
   await p.tap("#feedback .sound");
   assert.equal(await record(), answered);
+  // Continue reuses the visible prompt but must discard previous choices,
+  // guess state and feedback. Immediately answer again before idle preparation.
+  const prompt = await p.locator(".prompt").elementHandle();
   await tap("next");
+  assert(
+    await prompt!.evaluate((el) => el === document.querySelector(".prompt")),
+  );
+  assert.equal(await p.locator(".opts button:enabled").count(), 4);
+  assert.equal(await p.locator("#feedback [data-result]").count(), 0);
+  assert.equal(await p.getAttribute(".guess", "aria-pressed"), "false");
+  await p.evaluate(() => {
+    for (let i = 0; i < 2; i++) {
+      const id =
+        parseInt(
+          document.querySelector(".prompt small")!.textContent.trim().slice(1),
+        ) - 1;
+      document
+        .querySelector<HTMLButtonElement>('[data-a="answer' + id + '"]')!
+        .click();
+      if (!document.querySelector('#feedback [data-result="hit"]'))
+        throw Error("Stale controls");
+      document
+        .querySelector<HTMLButtonElement>('#feedback [data-a="next"]')!
+        .click();
+    }
+  });
   await tap("exit");
   await tap("match");
   await check(".verdict");

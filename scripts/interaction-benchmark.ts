@@ -21,6 +21,8 @@ try {
         serviceWorkers: "block",
         reducedMotion: "reduce",
       });
+      const errors: string[] = [];
+      p.on("pageerror", (e) => errors.push(e.message));
       await p.addInitScript(() => {
         const ids = Array.from({ length: 2000 }, (_, i) => i);
         const words = Object.fromEntries(
@@ -48,7 +50,7 @@ try {
           JSON.stringify({ words, days: {}, stars: [], activity }),
         );
         localStorage.setItem("woord-autoplay", "off");
-        localStorage.setItem("woord-effects", "off");
+        localStorage.setItem("woord-sound-effects", "off");
       });
       await p.goto("http://localhost:" + port);
       await p.waitForSelector(".hero");
@@ -86,6 +88,8 @@ try {
               ) - 1;
             await frame();
             click("answer" + id, "Answer");
+            if (!document.querySelector("#feedback [data-result=hit]"))
+              throw Error("Answer was not graded");
             await frame();
             click("guessed", "Confidence");
             await frame();
@@ -116,6 +120,7 @@ try {
           }),
         );
       });
+      if (errors.length) throw Error(errors.join("\n"));
       console.log(
         outDir,
         "median synchronous ms with 2,000 studied words",

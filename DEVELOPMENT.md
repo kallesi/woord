@@ -30,6 +30,10 @@ Woord reads the previous stability and difficulty directly. Rust returns two 32-
 
 ## Mobile interactions
 
+Lessons keep the header and prompt in place across turns. After the prompt paints, Woord can prepare the next item's controls in a detached fragment and cache its audio pack. Continue mounts those controls or creates fresh ones on demand if the learner advances before preparation. Only visible cards receive timers, focus and scoring. Manual audio, listening tasks and the first playback keep their user gesture. Later optional pronunciation waits for the prompt to paint and is cancelled by a newer turn or playback.
+
+For large saves, `src/progress.ts` reuses serialized groups of 64 word IDs across interactions. Each interaction must change at most one word and its activity counters. Call the full save path for bulk changes. Each save still writes and checks the whole record synchronously. The unit test compares the result byte for byte with standard JSON serialization across block boundaries and after a restore.
+
 Woord’s tab implementation in `src/tabs.ts` renders a single adjacent screen after the gesture has a clear horizontal direction. Both panels translate together. The destination stays inert until release. Cancelling leaves the current page and its scroll position intact. Horizontal word filters, text fields, lessons and system edge gestures have their own controls. Reduced Motion keeps swipe navigation available without the slide.
 
 Implementation references from Telegram Web A at commit `5ccf8da` include [direction detection](https://github.com/Ajaxy/telegram-tt/blob/5ccf8da8192c3013ef64609d4624dc94b33a3c6a/src/util/captureEvents.ts), [interactive swipe handling](https://github.com/Ajaxy/telegram-tt/blob/5ccf8da8192c3013ef64609d4624dc94b33a3c6a/src/util/swipeController.ts) and [paired screen transitions](https://github.com/Ajaxy/telegram-tt/blob/5ccf8da8192c3013ef64609d4624dc94b33a3c6a/src/components/ui/Transition.tsx).
@@ -120,6 +124,7 @@ Run `npm run check` for strict TypeScript checks. Both production builds run thi
 - Edit Lit templates in `src/ui/home.ts`, `src/ui/bank.ts`, `src/ui/forecast.ts` and `src/ui/lesson.ts`. The app uses light DOM with the existing stylesheets. Keep untrusted values in Lit bindings. The remaining HTML fragments in `src/app.ts` are for trusted app markup only.
 - `src/app.ts` coordinates navigation, sessions and device APIs. `src/model.ts` and `src/session.ts` define the shared types. Scheduling, recall prediction and mastery estimates live in `src/review.ts`, `src/memory.ts` and `src/forecast.ts`.
 - Preserve the storage key, deck order and JSON format. Run `node tests/update.test.ts path/to/previous/dist` before publishing.
+- Run `node scripts/lesson-benchmark.ts path/to/previous/dist dist` for 54 Continue transitions per build with autoplay and animations enabled. It reports answer handling through layout, Continue JavaScript and Continue through layout in milliseconds.
 - Run `node scripts/interaction-benchmark.ts path/to/previous/dist dist` to compare tab navigation and lesson interactions on a simulated phone with all 2,000 words due. It times synchronous click handling through layout with reduced motion and audio off. Continue excludes lesson completion. Use a quiet machine and repeat with the build order reversed.
 - Run `npm run benchmark -- path/to/previous/dist dist` to compare word-bank search in Chromium. It measures typing “water” one letter at a time and clearing the field, including synchronous layout. The median covers ten runs after two warm-ups. It excludes network and frame presentation time.
 

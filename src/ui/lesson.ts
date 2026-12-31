@@ -1,8 +1,10 @@
 import { sentence } from "./sentence.ts";
 import { canal } from "./games.ts";
 import { t, text, locale } from "../locale.ts";
-import { html, nothing } from "lit";
+import { html, nothing, render } from "lit";
 import { keyed } from "lit/directives/keyed.js";
+import { live } from "lit/directives/live.js";
+
 import {
   deck,
   examples,
@@ -54,90 +56,108 @@ export function question(
             : listen
               ? t("What did you hear?")
               : t("Choose the meaning");
-  // Each attempt owns its input, feedback and disabled buttons, including retries.
-  return keyed(
-    item,
-    html`<div class="row">
-        <button data-a="exit" aria-label=${t("End session")}>
-          ${glyph("x")}
-        </button>
-        <div class="meter">
-          <div style="width:${(100 * r.done) / r.total}%"></div>
-        </div>
-        <b>${r.done} / ${r.total}</b>
+  // Keep the header, prompt and audio controls mounted. The bookmark
+  // can change directly on a tap, so compare against its live DOM value.
+  return html`<div class="row">
+      <button data-a="exit" aria-label=${t("End session")}>
+        ${glyph("x")}
+      </button>
+      <div class="meter">
+        <div style="transform:scaleX(${r.done / r.total})"></div>
       </div>
-      <h2>${title}</h2>
-      ${item.canal ? canal(r.done, r.total) : nothing}
-      <section class="box prompt" data-intro=${intro ? "yes" : "no"}>
-        <div class="row">
-          <small
-            >#${i + 1} ·
-            ${((intro || context) && topic[i]) || (retry ? text("Retry", "再试一次") : item.repeat ? text("Second round", "第二轮") : t(r.mode))}</small
-          >
-          ${intro ? html`<button class="draw-link" data-a="draw${i}" aria-label=${text("Draw a memory cue", "画一幅记忆图")}>${glyph("pencil")}</button>` : nothing}
-          <button
-            data-a="star${i}"
-            class=${saved ? "marked" : ""}
-            aria-label=${saved ? t("Unsave") : t("Save word")}
-          >
-            ${glyph("bookmark")}
-          </button>
-        </div>
-        <h1
-          lang=${(typing || item.tiles) && !context ? locale() : "nl"}
-          class=${context ? "sentence" : ""}
+      <b .textContent=${r.done + " / " + r.total}></b>
+    </div>
+    <h2>${title}</h2>
+    ${item.canal ? canal(r.done, r.total) : nothing}
+    <section class="box prompt" data-intro=${intro ? "yes" : "no"}>
+      <div class="row">
+        <small
+          >#${i + 1} ·
+          ${((intro || context) && topic[i]) || (retry ? text("Retry", "再试一次") : item.repeat ? text("Second round", "第二轮") : t(r.mode))}</small
         >
-          ${listen ? "" : context ? sentence(gaps[i]) : typing || item.tiles ? en : nl}
-          ${typing || item.tiles ? nothing : speaker(i)}
-        </h1>
-        ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
-          intro
-            ? html`<h3>${en}</h3>
-                ${unsafeHTML(picture(i, drawing))} ${example(i)}`
-            : nothing
-        }
-      </section>
-      ${!intro && !cards && !r.test ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
-      <div id="actions">
-        ${
-          intro
-            ? html`<button data-a="next" class="primary">
-                ${t("Continue")} ${glyph("arrow-right")}
-              </button>`
-            : cards
-              ? html`<button data-a="flip" class="primary">
-                  ${t("Show meaning")}
-                </button>`
-              : item.tiles
-                ? html`<div class="tile-task">
-                    <div class="slots" aria-live="polite"></div>
-                    <div class="letters" lang="nl"></div>
-                    <button class="small undo-tile">
-                      ${glyph("rotate-ccw")} ${text("Undo", "撤销")}
-                    </button>
-                  </div>`
-                : typing
-                  ? html`<form novalidate>
-                      <input
-                        lang="nl"
-                        required
-                        aria-label=${t("Dutch answer")}
-                        enterkeyhint="done"
-                        autocomplete="off"
-                        autocapitalize="off"
-                        autocorrect="off"
-                        spellcheck="false"
-                        placeholder="${text(language, "荷兰语")} · ${nl[0] + "_".repeat(nl.length - 1)}"
-                      />
-                    </form>`
-                  : html`<div class="opts">
-                      ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}
-                    </div>`
-        }
-        ${r.test || typing || item.tiles ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
+        ${intro ? html`<button class="draw-link" data-a="draw${i}" aria-label=${text("Draw a memory cue", "画一幅记忆图")}>${glyph("pencil")}</button>` : nothing}
+        <button
+          data-a="star${i}"
+          class=${live(saved ? "marked" : "")}
+          aria-label=${live(saved ? t("Unsave") : t("Save word"))}
+        >
+          ${glyph("bookmark")}
+        </button>
       </div>
-      <div id="feedback"></div>`,
-  );
+      <h1
+        lang=${(typing || item.tiles) && !context ? locale() : "nl"}
+        class=${context ? "sentence" : ""}
+      >
+        ${listen ? "" : context ? sentence(gaps[i]) : typing || item.tiles ? en : nl}
+        ${typing || item.tiles ? nothing : speaker(i)}
+      </h1>
+      ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
+        intro
+          ? html`<h3>${en}</h3>
+              ${unsafeHTML(picture(i, drawing))} ${example(i)}`
+          : nothing
+      }
+    </section>
+    ${prepared.get(item) ?? keyed(item, controls(r, item, options))}`;
+}
+
+// Only the replaceable controls go into the detached fragment. Prompt data,
+// bookmarks, progress and input focus are always resolved on the actual turn.
+const prepared = new WeakMap<Question, DocumentFragment>();
+export function prepareControls(
+  r: Lesson,
+  item: Question,
+  options: () => number[],
+) {
+  const fragment = document.createDocumentFragment();
+  render(controls(r, item, options), fragment);
+  prepared.set(item, fragment);
+}
+function controls(r: Lesson, item: Question, options: () => number[]) {
+  const { intro, spell, i } = item;
+  const nl = deck[i][0];
+  const cards = r.mode === "Flashcards",
+    typing = r.mode === "Typing" || spell;
+  return html`${!intro && !cards && !r.test ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
+    <div id="actions">
+      ${
+        intro
+          ? html`<button data-a="next" class="primary">
+              ${t("Continue")} ${glyph("arrow-right")}
+            </button>`
+          : cards
+            ? html`<button data-a="flip" class="primary">
+                ${t("Show meaning")}
+              </button>`
+            : item.tiles
+              ? html`<div class="tile-task">
+                  <div class="slots" aria-live="polite"></div>
+                  <div class="letters" lang="nl"></div>
+                  <button class="small undo-tile">
+                    ${glyph("rotate-ccw")} ${text("Undo", "撤销")}
+                  </button>
+                </div>`
+              : typing
+                ? html`<form novalidate>
+                    <input
+                      lang="nl"
+                      required
+                      aria-label=${t("Dutch answer")}
+                      enterkeyhint="done"
+                      autocomplete="off"
+                      autocapitalize="off"
+                      autocorrect="off"
+                      spellcheck="false"
+                      placeholder="${text(language, "荷兰语")} · ${nl[0] + "_".repeat(nl.length - 1)}"
+                    />
+                  </form>`
+                : html`<div class="opts">
+                    ${options().map((k) => html`<button data-a="answer${k}" class="box">${deck[k][1]}</button>`)}
+                  </div>`
+      }
+      ${r.test || typing || item.tiles ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
+    </div>
+    <div id="feedback"></div>`;
 }
 export function feedback(
   r: Lesson,

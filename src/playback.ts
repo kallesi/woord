@@ -1,6 +1,7 @@
 import { course, active } from "./course.ts";
 const { offsets, voice } = active;
 const player = new Audio();
+let deviceSpeech = false;
 interface Pack {
   data?: Blob;
   pending?: Promise<void | boolean>;
@@ -31,10 +32,14 @@ export function stop() {
   player.removeEventListener("ended", finishCue);
   player.removeEventListener("error", finishCue);
   afterCue = undefined;
-  player.pause();
+  if (!player.paused) player.pause();
   if (objectUrl) URL.revokeObjectURL(objectUrl);
   objectUrl = null;
-  window.speechSynthesis?.cancel();
+  // Avoid crossing the system speech boundary for prerecorded clips.
+  if (deviceSpeech) {
+    deviceSpeech = false;
+    window.speechSynthesis?.cancel();
+  }
 }
 export function deviceVoice() {
   const voices =
@@ -100,6 +105,19 @@ export function effect(
     if (id === token) finishCue();
   });
 }
+// iOS needs the first play directly on a gesture. Once this same player
+// has actually played a clip, let the next visual prompt paint before
+// switching sources. Exit, skip, feedback and manual replay invalidate it.
+let unlocked = false;
+export function afterPrompt(action: () => void) {
+  if (!unlocked) return action();
+  const id = token;
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (token === id && !document.hidden) action();
+    }, 0),
+  );
+}
 export async function play(
   i: number,
   word: string,
@@ -125,6 +143,7 @@ export async function play(
         notify("Voice unavailable. Select offline audio in Settings.");
     };
     u.rate = 0.88;
+    deviceSpeech = true;
     speechSynthesis.speak(u);
     return;
   }
@@ -136,7 +155,9 @@ export async function play(
   player.src = objectUrl;
   try {
     await player.play();
+    unlocked = true;
   } catch {
+    if (id === token) unlocked = false;
     if (id === token)
       notify("Tap the speaker again and check your media volume.");
   }

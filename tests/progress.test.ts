@@ -68,3 +68,36 @@ card.right = 5;
 assert.throws(() => active.saveInteraction(active.data, 1));
 assert.throws(() => active.saveInteraction(active.data, 2));
 assert.equal(open().data.words[1].right, 4);
+
+// A full course uses the block encoder. Its output must still be identical
+// to one JSON.stringify, including order, newly populated blocks and restores.
+const large = emptyProgress();
+large.activity = {};
+for (let i = 0; i < 2000; i += 2) {
+  large.words[i] = {
+    right: 4,
+    count: 6,
+    level: 2,
+    due: 123,
+    last: 100,
+    fsrs: { stability: 4, difficulty: 6 },
+  };
+  large.activity[i] = { intro: 1 };
+}
+const store = open();
+store.replace(large);
+for (const id of [0, 63, 64, 127, 1999, 0, 1]) {
+  large.words[id] = { right: 3, count: 7, level: 1, due: 456 };
+  large.activity[id] = { lookup: 2 };
+  large.history = [[12345, id, "read", 1, 500, 0.65, 0, 950]];
+  large.days["2026-1-2"] = [id];
+  store.saveInteraction(large, id, "2026-1-2");
+  assert.equal(localStorage.getItem(key), JSON.stringify(large));
+}
+const restored = structuredClone(large);
+restored.words[0].right = 1;
+store.replace(restored);
+restored.words[192].right = 2;
+store.saveInteraction(restored, 192);
+assert.equal(localStorage.getItem(key), JSON.stringify(restored));
+store.prepare(restored, false);
