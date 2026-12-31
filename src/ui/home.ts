@@ -3,7 +3,7 @@ import { zh, t, text } from "../locale.ts";
 import { html, nothing } from "lit";
 import { glyph } from "./icons.ts";
 import { topic } from "../course.ts";
-import type { pace } from "../forecast.ts";
+import { formatDate, type pace } from "../forecast.ts";
 
 const tabs = [
   ["Learn", "house"],
@@ -38,6 +38,21 @@ export function hero(
   due: number,
 ) {
   const started = p.learned || p.reviewed;
+  const complete = !p.pending && !p.later.length && p.total > 0;
+  const track = (name: string, done: number, target: number) =>
+    html` <span class="daily-track">
+      <span
+        >${name}
+        <b
+          >${target ? done + "/" + target : text("None", "无")}${target && done >= target ? glyph("check") : nothing}</b
+        ></span
+      >
+      <span class="daily-rail"
+        ><i
+          style="width:${target ? Math.min(100, (100 * done) / target) : 0}%"
+        ></i
+      ></span>
+    </span>`;
   return html`<div class="dateline">
       <span>${date}</span
       ><button data-a="info" class="small">
@@ -52,9 +67,9 @@ export function hero(
       >
         ${t("Dutch · 2,000 words")} ${glyph("chevron-right")}
       </button>
-      <h1>${!p.pending ? "Goed zo!" : started ? "Welkom!" : "Hallo!"}</h1>
+      <h1>${complete ? "Goed zo!" : started ? "Welkom!" : "Hallo!"}</h1>
       <div class="meta">
-        ${!p.pending ? t("Daily goal reached") : due ? t("Time to review") : list.length ? topic[list[0]] || t("Today’s Dutch") : t("All caught up")}
+        ${complete ? t("Daily goal reached") : !p.pending ? t("All caught up") : due ? t("Time to review") : list.length ? topic[list[0]] || t("Today’s Dutch") : t("All caught up")}
       </div>
       <div class="lesson-count">
         ${list.length ? (zh ? "本课 " + list.length + " 个词" : list.length + (list.length === 1 ? " word" : " words") + " this lesson") : ""}
@@ -62,7 +77,19 @@ export function hero(
       <button data-a="daily" class="primary">
         ${!list.length ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
       </button>
-    </section>`;
+    </section>
+    <button class="daily-tracks" data-a="today">
+      <span class="daily-heading">
+        <span>${text("Daily goals", "每日目标")}</span>
+        <span
+          >${text("Target ", "目标 ")}${formatDate(p.end)}
+          ${glyph("chevron-right")}</span
+        >
+      </span>
+      ${track(text("New words", "新词"), p.completed, p.quota)}
+      ${track(text("Reviews", "复习"), p.reviewed, p.reviewGoal)}
+      ${p.later.length ? html`<small>${zh ? "今日稍后还有 " + p.later.length + " 个词待复习" : p.later.length + " due later today"}</small>` : nothing}
+    </button>`;
 }
 const modes = [
   ["Match", "Pair four words"],

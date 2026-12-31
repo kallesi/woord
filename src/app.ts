@@ -246,16 +246,16 @@ const workload = { order, weights: deck.map(([word]) => effort(word)) };
 const plan = (months?: number) =>
   pace(state, deck.length, day(), months, new Date(), workload);
 function goal(p = plan()) {
-  const reviewText =
-    p.reviewed + p.reviews.length
-      ? zh
-        ? `已复习 ${p.reviewed} 个 · 剩余 ${p.reviews.length} 个`
-        : `${p.reviewed} reviewed · ${p.reviews.length} left`
-      : t("No reviews due");
+  const reviewText = p.reviewGoal
+    ? zh
+      ? `已复习 ${p.reviewed} / ${p.reviewGoal} 个`
+      : `${p.reviewed} reviewed of ${p.reviewGoal}`
+    : t("No reviews due");
   return `<section class="goal box"><div class="grow">
  <div class="row"><h3>${t("Daily goal")}</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + text(" new", " 个新词") : t("No new words left")) + icon("chevron-right"), "small")}</div>
  ${p.quota ? meter(p.completed / p.quota) : ""}
- <div class="today-detail">${p.extra ? "+" + p.extra + text(" extra new · ", " 个额外新词 · ") : ""}${reviewText}</div></div>${week()}
+ <div class="today-detail">${p.extra ? "+" + p.extra + text(" extra new · ", " 个额外新词 · ") : ""}${reviewText}</div>
+ ${p.reviewGoal ? '<div class="review-track">' + meter(p.reviewed / p.reviewGoal) + "</div>" : ""}</div>${week()}
  ${btn("goal", icon("clock") + "<div><strong>" + duration(p.months) + " · " + t(names[plans.indexOf(p.months)]) + "</strong><span>" + text("Target · ", "目标 · ") + formatDate(p.end) + "</span></div>" + icon("chevron-right"), "timeline")}
  </section>`;
 }
@@ -387,7 +387,8 @@ function timeline() {
  ${progress.markup || progress.label}</section>
  <div class="forecast-list">
  ${row(t("Today’s new words"), p.learned + text(" of ", " / ") + p.quota)}
- ${row(t("Reviews left today"), p.reviews.length)}
+ ${row(text("Today’s reviews", "今日复习"), p.reviewed + text(" of ", " / ") + p.reviewGoal)}
+ ${p.later.length ? row(text("Due later today", "今日稍后复习"), p.later.length) : ""}
  ${f.history && !report?.finish ? row(zh ? "过去 " + f.span + " 天" : "Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + text(" new words/day", " 新词/天") : f.sessions + text(" study days", " 天有学习")) : ""}
  ${!report?.finish && f.nextDate ? row(f.nextMark === 1 ? t("First word mastered") : f.nextMark!.toLocaleString("en-US") + text(" mastered", " 个已掌握"), formatDate(f.nextDate)) : ""}
  ${report?.finish ? "" : row(t("Last new word"), f.lastNew ? formatDate(f.lastNew) : t("None left"))}
@@ -441,6 +442,7 @@ function badges() {
 }
 function home() {
   const p = plan();
+  nextReviewTime = Math.min(...p.later.map((id) => state.words[id].due));
   let list = daily(p),
     n = list.filter(due).length;
   const date = new Date().toLocaleDateString(locale(), {
@@ -685,6 +687,7 @@ function search(value: string) {
   results();
 }
 let renderedDay: string;
+let nextReviewTime = Infinity;
 function render(animateFilter = false) {
   renderedDay = day();
   if (starting) {
@@ -896,6 +899,37 @@ function skillPractice(skill: "context" | "listening", band?: Band) {
     .slice(0, 10);
   start(skill === "context" ? "In context" : "Listening", list);
 }
+// Snapshot the remaining work once per lesson. Answering a choice must
+// never require scanning the entire course to check for a celebration.
+function dailyTargets(date: string) {
+  const p = plan();
+  return { date, fresh: p.fresh, reviews: new Set([...p.reviews, ...p.later]) };
+}
+function celebrateGoal(kind: "fresh" | "reviews", complete: boolean) {
+  document.querySelector(".goal-award")?.remove();
+  const badge = document.createElement("div");
+  badge.className = "goal-award";
+  badge.dataset.goal = kind;
+  badge.dataset.complete = String(complete);
+  badge.setAttribute("aria-live", "polite");
+  const label =
+    kind === "fresh"
+      ? text("New words complete", "新词目标达成")
+      : text("Reviews complete", "复习目标达成");
+  badge.innerHTML =
+    medal +
+    "<div>" +
+    label +
+    (complete ? "<small>" + t("Daily goal reached") + "</small>" : "") +
+    "</div>" +
+    Array.from(
+      { length: complete ? 18 : 10 },
+      (_, i) =>
+        `<i style="--angle:${i * (complete ? 20 : 36)}deg;--reach:${52 + (i % 4) * 13}px"></i>`,
+    ).join("");
+  document.body.append(badge);
+  window.setTimeout(() => badge.remove(), 2200);
+}
 function start(mode: string, list: number[]) {
   if (!list.length) list = shuffle(available()).slice(0, 10);
   if (!list.length)
@@ -904,6 +938,7 @@ function start(mode: string, list: number[]) {
   round = {
     badge: milestone(state),
     mode,
+    goals: dailyTargets(day()),
     total: list.length,
     score: 0,
     attempts: 0,
@@ -1153,8 +1188,7 @@ function answer(ok: boolean) {
     (!!r.item.tiles || !!main.querySelector("#actions input"));
 
   const item = r.item;
-  const elapsed =
-    r.shownAt === undefined ? 0 : Math.round(at - r.shownAt);
+  const elapsed = r.shownAt === undefined ? 0 : Math.round(at - r.shownAt);
   const ms = elapsed >= 200 && elapsed <= 30000 ? elapsed : undefined;
   $(".guess")?.remove();
   let answeredDay: string | undefined;
@@ -1220,6 +1254,20 @@ function answer(ok: boolean) {
     );
     const score = r.score;
     answeredDay = today;
+    if (r.goals?.date !== today) r.goals = dailyTargets(today);
+    const goals = r.goals;
+    const reached =
+      !state.words[i] && goals.fresh > 0 && --goals.fresh === 0
+        ? "fresh"
+        : goals.reviews.delete(i) && !goals.reviews.size
+          ? "reviews"
+          : undefined;
+    if (reached) {
+      requestAnimationFrame(() => {
+        if (round === r && !document.hidden)
+          celebrateGoal(reached, !goals.fresh && !goals.reviews.size);
+      });
+    }
     const answered = (state.days[today] ??= []);
     if (!answered.includes(i)) answered.push(i);
     grade = (guessed) => {
@@ -1731,6 +1779,7 @@ document.onclick = (e) => {
       shuffle(filtered().filter((i) => !retired(i))).slice(0, 10),
     );
   if (a === "exit") {
+    document.querySelector(".goal-award")?.remove();
     stop();
     round = null;
     game = null;
@@ -1972,7 +2021,7 @@ document.onclick = (e) => {
     );
   if (a === "garden") return badges();
   if (a === "milestones") badges();
-  if (a === "timeline" || a === "forecast") timeline();
+  if (a === "timeline" || a === "forecast" || a === "today") timeline();
   if (a === "goal") compareGoals();
   if (/^set\d/.test(a)) {
     if (!state.plan || state.plan.months !== n || plan().behind)
@@ -2009,5 +2058,6 @@ function refreshPlan() {
 document.addEventListener("visibilitychange", refreshPlan);
 window.addEventListener("pageshow", refreshPlan);
 setInterval(() => {
-  if (renderedDay !== day()) refreshPlan();
+  if (renderedDay !== day() || (page === 0 && Date.now() >= nextReviewTime))
+    refreshPlan();
 }, 60000);

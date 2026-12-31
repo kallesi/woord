@@ -13,6 +13,7 @@ export interface Lesson {
   total: number;
   queue: Question[];
   item?: Question;
+  goals?: { date: string; fresh: number; reviews: Set<number> };
   badge: ReturnType<typeof milestone>;
   done: number;
   score: number;

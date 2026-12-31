@@ -64,7 +64,12 @@ export function pace(
     mastered = 0,
     steps = 0,
     reviewed = 0;
-  const reviews = [];
+  // Count through local midnight (including 23/25-hour days), but keep
+  // future cards out of the playable queue until their scheduled time.
+  const midnight = new Date(now);
+  midnight.setHours(24, 0, 0, 0);
+  const reviews: number[] = [];
+  const later: number[] = [];
   const levelCounts = [0, 0, 0, 0, 0, 0];
   for (let i = 0; i < size; i++) {
     const w = state.words[i];
@@ -83,8 +88,8 @@ export function pace(
     if (w?.level >= 5) mastered++;
     if (!(w?.level >= 5)) remaining++;
     if (!w) unseen++;
-    else if (w.first !== day && w.due <= now.getTime() && !answered.has(i))
-      reviews.push(i);
+    else if (w.first !== day && w.due < +midnight && !answered.has(i))
+      (w.due <= +now ? reviews : later).push(i);
   }
   // Keep introductions already answered today at the front. Each normal
   // answer moves one item across this boundary without moving the goal.
@@ -104,6 +109,7 @@ export function pace(
   const quota = introductions(effortLeft, 0, slots);
   const fresh = Math.min(unseen, Math.max(0, quota - learned));
   const pending = fresh + reviews.length;
+  const reviewGoal = reviewed + reviews.length + later.length;
   // Only current scheduled recall levels count. Retention levels above five
   // cannot offset missing steps on a different word.
   const stepGoal = (mastered + remaining) * 5;
@@ -118,6 +124,8 @@ export function pace(
     remaining,
     unseen,
     reviews,
+    later,
+    reviewGoal,
     quota,
     effortLeft,
     weights: workload?.weights,
@@ -134,7 +142,7 @@ export function pace(
     pending,
     extra: Math.max(0, learned - quota),
     completed: Math.min(learned, quota),
-    total: quota + reviewed + reviews.length,
+    total: quota + reviewGoal,
   };
 }
 // Project the introduction quota as it will be recalculated each morning.

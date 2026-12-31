@@ -1498,7 +1498,7 @@ main.lesson {
   background: #173654;
   border-radius: 20px;
 }
-:root .hero + .forecast-card {
+:root .daily-tracks + .forecast-card {
   margin-top: 0;
   border-radius: 0 0 24px 24px;
 }
@@ -2099,5 +2099,183 @@ html {
 @media (prefers-reduced-motion: no-preference) {
   :root main.lesson .opts button.pressing:enabled {
     transform: translateY(3px) scale(0.98);
+  }
+}
+
+/* Today's work sits directly above the longer-term mastery forecast. */
+:root .daily-tracks {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px 20px;
+  width: 100%;
+  border-radius: 0;
+  background: #173654;
+  color: #fffaf0;
+  padding: 16px 20px;
+  border-bottom: 1px solid #ffffff24;
+  font-size: 14px;
+  font-weight: 650;
+}
+:root[data-theme="dark"] .daily-tracks {
+  background: #152e47;
+}
+.daily-heading {
+  grid-column: 1 / -1;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  color: #c1dfdf;
+  font-size: 12px;
+  margin-bottom: 3px;
+}
+.daily-heading > span:last-child {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.daily-heading svg {
+  width: 14px;
+  height: 14px;
+}
+.daily-track > span:first-child,
+.daily-track b {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 3px;
+  font-variant-numeric: tabular-nums;
+}
+.daily-track svg {
+  color: #86efca;
+  width: 15px;
+  height: 15px;
+}
+.daily-rail {
+  display: block;
+  background: #ffffff36;
+  margin-top: 7px;
+  border-radius: 8px;
+  height: 7px;
+}
+.daily-rail i {
+  display: block;
+  height: 100%;
+  border-radius: inherit;
+  background: #ffce60;
+}
+.daily-track + .daily-track i {
+  background: #86dfd1;
+}
+.daily-tracks small {
+  grid-column: 1 / -1;
+  color: #c1dfdf;
+}
+.review-track .meter div {
+  background: var(--jade);
+}
+@media (max-width: 380px) {
+  :root .daily-tracks {
+    gap: 7px 12px;
+    padding: 13px 12px;
+    font-size: 12px;
+  }
+}
+
+/* A short medal and paper burst above the prompt, outside lesson layout. */
+.goal-award {
+  position: fixed;
+  z-index: 80;
+  pointer-events: none;
+  top: calc(env(safe-area-inset-top) + 10px);
+  inset-inline: 0;
+  margin: auto;
+  width: fit-content;
+  max-width: 90vw;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 18px 9px 10px;
+  border-radius: 32px;
+  background: #173654;
+  border: 2px solid #ffce60;
+  color: #fffaf0;
+  box-shadow: 0 6px 20px #091c3638;
+  font: 700 16px/1.2 var(--serif);
+}
+.goal-award[data-goal="reviews"] {
+  border-color: #86dfd1;
+}
+:root .goal-award svg.medal {
+  width: 38px;
+  height: 38px;
+  color: #ffce60;
+}
+.goal-award small {
+  display: block;
+  color: #ffda84;
+  margin-top: 3px;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .goal-award {
+    animation: goal-enter 2.2s ease-out both;
+  }
+  :root .goal-award svg.medal {
+    animation: medal-turn 560ms ease-out both;
+  }
+  .goal-award i {
+    position: absolute;
+    left: 28px;
+    top: 50%;
+    width: 5px;
+    height: 9px;
+    border-radius: 2px;
+    background: #ffce60;
+    animation: paper-burst 850ms 130ms ease-out both;
+  }
+  .goal-award i:nth-child(3n) {
+    background: #86dfd1;
+  }
+  .goal-award i:nth-child(3n + 1) {
+    background: #ff826c;
+  }
+  @keyframes paper-burst {
+    0% {
+      opacity: 0;
+      transform: rotate(var(--angle)) translateY(14px);
+    }
+    15% {
+      opacity: 1;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(38px) rotate(var(--angle)) translateY(var(--reach))
+        rotate(220deg);
+    }
+  }
+  @keyframes medal-turn {
+    from {
+      transform: rotate(-65deg) scale(0.5);
+    }
+    65% {
+      transform: rotate(12deg) scale(1.16);
+    }
+    to {
+      transform: none;
+    }
+  }
+  @keyframes goal-enter {
+    0% {
+      opacity: 0;
+      transform: translateY(-18px) scale(0.85);
+    }
+    12%,
+    86% {
+      opacity: 1;
+      transform: none;
+    }
+    100% {
+      opacity: 0;
+      transform: translateY(-12px);
+    }
   }
 }
