@@ -16,6 +16,7 @@ for (const nl of [
   { ...data, stars: [2000] },
   { ...data, known: [-1] },
   { ...data, plan: { months: 13 } },
+  { ...data, paceLocked: "yes" },
   { ...data, model: {} },
   { ...data, words: { 1: {} } },
   { ...data, drawings: { 2000: "M1,1l0,0" } },
@@ -25,3 +26,8 @@ for (const nl of [
   assert.throws(() => parseBackup(JSON.stringify(file), 2000));
 }
 assert.throws(() => parseBackup(json, 1000));
+
+assert.equal(
+  parseBackup(makeBackup({ ...data, paceLocked: true }, 2000), 2000).paceLocked,
+  true,
+);

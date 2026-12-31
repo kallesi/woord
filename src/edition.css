@@ -2357,3 +2357,27 @@ html {
 .adjustment[open] summary span svg {
   transform: rotate(90deg);
 }
+
+.pace-mode {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 4px;
+  padding: 4px;
+  background: var(--wash);
+  border-radius: 16px;
+}
+:root .pace-mode button {
+  color: var(--muted);
+  font-size: 15px;
+  padding: 8px;
+  border-radius: 12px;
+}
+:root .pace-mode button[aria-pressed="true"] {
+  background: var(--surface);
+  color: var(--ink);
+  box-shadow: 0 1px 4px #071a2b22;
+}
+.pace-help {
+  font-size: 14px;
+  color: var(--muted);
+}

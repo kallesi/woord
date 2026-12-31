@@ -1,3 +1,4 @@
+import { newCapacity } from "./effort.ts";
 import { recallAt, recallEnabled } from "./recall.ts";
 import type { Progress, Word } from "./model.ts";
 import type { Observation } from "./history.ts";
@@ -5,6 +6,7 @@ import type { Observation } from "./history.ts";
 // This module is pure so the worker and deterministic tests use identical math.
 // It never writes to the scheduler or awards points. IDs are stable deck indices.
 export interface Snapshot {
+  paceLocked?: boolean;
   words: Progress["words"];
   history: Observation[];
   known: number[];
@@ -123,6 +125,18 @@ function simulate(
       seen.push(i);
     } else fresh.push(i);
   }
+  // Mature words still consume review slots. Their maintenance schedule
+  // affects the introduction budget without counting them as unmastered.
+  const upkeep = new Uint16Array(3651);
+  function maintenance(days: Uint16Array, d: number, level: number) {
+    for (; d < days.length; d += level === 6 ? 60 : 120, level++) days[d]++;
+  }
+  if (!s.paceLocked && fresh.length)
+    for (const i of active) {
+      const w = s.words[i];
+      if (w?.level >= 5)
+        maintenance(upkeep, Math.max(1, localDay(w.due) - today), w.level + 1);
+    }
   // A reproducible seed keeps the window stable on successive tab visits.
   let seed = (today + pending.length) >>> 0;
   const random = () =>
@@ -130,6 +144,7 @@ function simulate(
   const finishes: number[] = [],
     gaps = [1, 1, 3, 7, 14];
   for (let trial = 0; trial < 80; trial++) {
+    const maintenanceDue = upkeep.slice();
     const stage = levels.slice(),
       calendar: number[][] = [],
       ready: number[] = [];
@@ -142,11 +157,18 @@ function simulate(
       d++;
       if (calendar[d]) ready.push(...calendar[d]);
       let budget = capacities[Math.floor(random() * span)];
+      const limit =
+        next +
+        newCapacity(ready.length - head + maintenanceDue[d], s.paceLocked);
       while (budget-- > 0 && (head < ready.length || next < fresh.length)) {
+        if (head === ready.length && next >= limit) break;
         const i = head < ready.length ? ready[head++] : fresh[next++];
         stage[i] = random() < probability[i] ? stage[i] + 1 : 0;
-        if (stage[i] === 5) left--;
-        else (calendar[d + gaps[stage[i]]] ??= []).push(i);
+        if (stage[i] === 5) {
+          left--;
+          if (!s.paceLocked && next < fresh.length)
+            maintenance(maintenanceDue, d + 30, 6);
+        } else (calendar[d + gaps[stage[i]]] ??= []).push(i);
       }
     }
     finishes.push(left ? Infinity : d);

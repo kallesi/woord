@@ -19,7 +19,7 @@ import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
 import { lockLesson, portraitOnPhones } from "./surface.ts";
-import { effort, effortLabel } from "./effort.ts";
+import { answerBudget, effort, effortLabel } from "./effort.ts";
 import { bindTiles } from "./ui/games.ts";
 import "./games.css";
 import {
@@ -229,6 +229,12 @@ function daily(p = plan()) {
       .sort((a, b) => state.words[a].due - state.words[b].due)
       .slice(0, 10);
   if (p.fresh) return p.upcoming.slice(0, Math.min(10, p.fresh));
+  if (p.limited)
+    return reviewOrder(
+      state,
+      deck,
+      ids.filter((i) => !retired(i) && !!rec(i)),
+    ).slice(0, 10);
   return reviewOrder(state, deck, ids.filter(due))
     .concat(p.upcoming)
     .slice(0, 10);
@@ -258,7 +264,7 @@ function goal(p = plan()) {
       : `${p.reviewed} reviewed of ${p.reviewGoal}`
     : t("No reviews due");
   return `<section class="goal box"><div class="grow">
- <div class="row"><h3>${t("Daily goal")}</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + text(" new", " 个新词") : t("No new words left")) + icon("chevron-right"), "small")}</div>
+ <div class="row"><h3>${t("Daily goal")}</h3>${btn("goal", (p.quota ? p.completed + " / " + p.quota + text(" new", " 个新词") : p.limited ? t("Reviews only") : t("No new words left")) + icon("chevron-right"), "small")}</div>
  ${p.quota ? meter(p.completed / p.quota) : ""}
  <div class="today-detail">${p.extra ? "+" + p.extra + text(" extra new · ", " 个额外新词 · ") : ""}${reviewText}</div>
  ${p.reviewGoal ? '<div class="review-track">' + meter(p.reviewed / p.reviewGoal) + "</div>" : ""}</div>${week()}
@@ -269,11 +275,21 @@ function compareGoals() {
   const current = plan();
   popup(
     t("Study intensity"),
-    "<p>" +
-      t(
-        "Choose your target. Longer words take more of today’s study budget. Reviews are extra.",
-      ) +
-      "</p>" +
+    `<div class="pace-mode">
+      <button data-a="adaptivePace" aria-pressed="${!state.paceLocked}">${text("Adaptive", "自适应")}</button>
+      <button data-a="lockedPace" aria-pressed="${!!state.paceLocked}">${text("Locked pace", "锁定进度")}</button>
+    </div><p class="pace-help">${
+      state.paceLocked
+        ? text(
+            "Keep the target-date quota even on heavy review days. Reviews are extra.",
+            "按目标日期安排新词，复习多时也不减少。复习量另计。",
+          )
+        : text(
+            `Plan up to ${answerBudget} answers a day. Reviews come first. Each new word takes two answers. A heavy review day can move the estimated finish date.`,
+            `每日计划最多 ${answerBudget} 次作答。优先完成全部复习，每个新词需作答两次。复习量大时预计完成日期可能推迟。`,
+          )
+    }
+    </p>` +
       plans
         .map((m, i) => {
           const p = plan(m),
@@ -347,6 +363,7 @@ function requestInsights(index: number) {
         worker.onmessage = (e: MessageEvent<Report>) => finish(e.data);
         worker.onerror = () => finish();
         worker.postMessage({
+          paceLocked: state.paceLocked,
           words: state.words,
           known: state.known ?? [],
           history: state.history ?? [],
@@ -392,6 +409,8 @@ function timeline() {
  ${report?.finish ? "<p>" + text("Middle 80% of simulations", "模拟结果中间 80%") + " · " + windowLabel(report.finish) + "</p>" : ""}
  ${progress.markup || progress.label}</section>
  <div class="forecast-list">
+ ${row(text("Daily pace", "每日进度"), state.paceLocked ? text("Locked", "已锁定") : text("Adaptive", "自适应"))}
+ ${p.limited && p.quota < p.planned ? row(text("New words before adjustment", "调整前的新词目标"), p.planned) : ""}
  ${row(t("Today’s new words"), p.learned + text(" of ", " / ") + p.quota)}
  ${row(text("Today’s reviews", "今日复习"), p.reviewed + text(" of ", " / ") + p.reviewGoal)}
  ${p.later.length ? row(text("Due later today", "今日稍后复习"), p.later.length) : ""}
@@ -2112,6 +2131,15 @@ document.onclick = (e) => {
   if (a === "milestones") badges();
   if (a === "timeline" || a === "forecast" || a === "today") timeline();
   if (a === "goal") compareGoals();
+  if (a === "adaptivePace" || a === "lockedPace") {
+    const locked = a === "lockedPace";
+    if (!!state.paceLocked === locked) return;
+    state.paceLocked = locked;
+    invalidateInsights();
+    save();
+    render();
+    return compareGoals();
+  }
   if (/^set\d/.test(a)) {
     if (!state.plan || state.plan.months !== n || plan().behind)
       state.plan = { months: n, start: Date.now() };

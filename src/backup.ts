@@ -73,6 +73,7 @@ export function validate(s: Progress, size: number): Progress {
     (s.model !== undefined && !validModel(s.model)) ||
     (s.known !== undefined &&
       (!Array.isArray(s.known) || !s.known.every(valid))) ||
+    (s.paceLocked !== undefined && typeof s.paceLocked !== "boolean") ||
     (s.plan !== undefined &&
       (!plans.includes(s.plan.months) ||
         !Number.isFinite(s.plan.start) ||
@@ -128,6 +129,7 @@ export function validate(s: Progress, size: number): Progress {
   const { plan, words, stars, days, known, model, deviceVoice } = s;
   return {
     plan,
+    paceLocked: s.paceLocked,
     words,
     stars,
     days,

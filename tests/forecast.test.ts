@@ -127,7 +127,14 @@ const late: Progress = {
   plan: { start: +new Date(2025, 0, 1), months: 6 },
 };
 const slipped = forecast(late, pace(late, 2000, day, undefined, now), now);
-assert.equal(slipped.days, 33 + 25);
+const fixed = { ...late, paceLocked: true };
+const lockedEstimate = forecast(
+  fixed,
+  pace(fixed, 2000, day, undefined, now),
+  now,
+);
+assert.equal(lockedEstimate.days, 33 + 25);
+assert.ok(slipped.days > lockedEstimate.days);
 assert.ok(slipped.delay > 0);
 const done: Progress = {
   stars: [],
@@ -249,3 +256,31 @@ assert.equal(evening.reviewed, 1);
 assert.deepEqual(evening.reviews, [1]);
 assert.equal(evening.quota, morning.quota);
 assert.equal(evening.pending, evening.fresh + 1);
+
+// A full review roster stays available, including when reviews alone use
+// more than the soft budget. The quota must not rise as reviews are logged.
+const sprint: Progress = {
+  words: {},
+  stars: [],
+  days: {},
+  plan: { months: 2, start: +now },
+};
+for (let i = 0; i < 143; i++)
+  sprint.words[i] = { ...base, level: 2, due: +now };
+const load = (locked = false) =>
+  pace({ ...sprint, paceLocked: locked }, 2000, day, undefined, now);
+assert.equal(load().quota, 18);
+assert.equal(load().reviewsLeft, 143);
+assert.equal(load(true).quota, load().planned);
+assert.ok(load(true).quota > 18);
+assert.deepEqual(load().end, load(true).end);
+sprint.days[day] = Array.from({ length: 123 }, (_, i) => i);
+assert.equal(load().quota, 18);
+assert.equal(load().reviewsLeft, 20);
+for (let i = 143; i < 190; i++) sprint.words[i] = { ...base, due: +now };
+assert.equal(load().quota, 0);
+assert.equal(load().pending, 67);
+sprint.words[190] = { ...base, first: day, due: +now + 86400000 };
+assert.equal(load().quota, 1);
+assert.equal(load().completed, 1);
+assert.equal(load().fresh, 0);

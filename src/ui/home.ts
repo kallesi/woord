@@ -70,7 +70,7 @@ export function hero(date: string, p: ReturnType<typeof pace>, list: number[]) {
         ${list.length ? (zh ? "本课 " + list.length + " 个词" : list.length + (list.length === 1 ? " word" : " words") + " this lesson") : ""}
       </div>
       <button data-a="daily" class="primary">
-        ${p.reviewsLeft ? text("Review now", "开始复习") : !list.length ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
+        ${p.reviewsLeft ? text("Review now", "开始复习") : !list.length || (p.limited && !p.pending) ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
       </button>
     </section>
     <button class="daily-tracks" data-a="today">
@@ -83,6 +83,7 @@ export function hero(date: string, p: ReturnType<typeof pace>, list: number[]) {
       </span>
       ${track(text("New words", "新词"), p.completed, p.quota)}
       ${track(text("Reviews", "复习"), p.reviewed, p.reviewGoal)}
+      ${p.limited && p.quota < p.planned ? html`<small>${zh ? "复习优先 · 新词目标从 " + p.planned + " 调整为 " + p.quota : "Review load · New goal reduced from " + p.planned + " to " + p.quota}</small>` : nothing}
       ${p.later.length ? html`<small>${zh ? "今日稍后到期的 " + p.later.length + " 个词可提前复习" : p.later.length + " due later today · available now"}</small>` : nothing}
     </button>`;
 }

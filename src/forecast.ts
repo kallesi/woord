@@ -1,6 +1,12 @@
 import { zh, locale } from "./locale.ts";
 import type { Progress } from "./model.ts";
-import { budgets, introductions, unit, type Workload } from "./effort.ts";
+import {
+  newCapacity,
+  budgets,
+  introductions,
+  unit,
+  type Workload,
+} from "./effort.ts";
 export const intervals = [10 / 1440, 1, 3, 7, 14, 30, 60, 120];
 export const defaultMonths = 6;
 export const plans = [36, 24, 12, 6, 3, 2];
@@ -106,11 +112,16 @@ export function pace(
     [...today, ...upcoming].map((id) => workload?.weights[id] ?? unit),
   );
   const slots = days - reserve + 1;
-  const quota = introductions(effortLeft, 0, slots);
-  const fresh = Math.min(unseen, Math.max(0, quota - learned));
+  // Include completed reviews so finishing a batch never raises today's
+  // target. A change of pace cannot take away earned introductions.
   const reviewsLeft = reviews.length + later.length;
-  const pending = fresh + reviewsLeft;
   const reviewGoal = reviewed + reviewsLeft;
+  const planned = introductions(effortLeft, 0, slots);
+  const capacity = newCapacity(reviewGoal, state.paceLocked);
+  const limited = planned > capacity;
+  const quota = Math.min(planned, Math.max(learned, capacity));
+  const fresh = Math.min(unseen, Math.max(0, quota - learned));
+  const pending = fresh + reviewsLeft;
   // Only current scheduled recall levels count. Retention levels above five
   // cannot offset missing steps on a different word.
   const stepGoal = (mastered + remaining) * 5;
@@ -129,6 +140,8 @@ export function pace(
     reviewGoal,
     reviewsLeft,
     quota,
+    planned,
+    limited,
     effortLeft,
     weights: workload?.weights,
     upcoming,
@@ -220,13 +233,40 @@ export function forecast(
   }
   const history = span >= 3 && sessions > 0 && (!p.unseen || points > 0);
   const reviewWait = history ? missedWait / span : 0;
+  // Project cohorts rather than scanning the deck on every simulated day.
+  // Count retention reviews as workload, but stop awarding steps at mastery.
+  const load = new Map<number, number>();
+  const horizon = Math.min(
+    3650,
+    Math.max(
+      365,
+      p.days + 120,
+      history ? Math.ceil((span * p.effortLeft[p.learned]) / points) + 120 : 0,
+    ),
+  );
+  function schedule(first: number, level: number, n: number) {
+    if (state.paceLocked || !p.unseen || !n) return;
+    let d = first;
+    while (d <= horizon) {
+      if (d > 0) load.set(d, (load.get(d) ?? 0) + n);
+      level = Math.min(7, level + 1);
+      d += intervals[level];
+    }
+  }
+  function room(d: number) {
+    return d === 0
+      ? Math.max(0, newCapacity(p.reviewGoal, state.paceLocked) - p.learned)
+      : newCapacity(load.get(d) ?? 0, state.paceLocked);
+  }
   for (const id in state.words) {
     const w = state.words[+id];
-    if (skip.has(+id) || w.level >= 5) continue;
+    if (skip.has(+id)) continue;
     const due = new Date(w.due);
     const wait = Number.isFinite(+due)
       ? Math.max(0, calendarDay(due) - today)
       : 0;
+    schedule(wait, w.level, 1);
+    if (w.level >= 5) continue;
     // The next due success advances one level. Only later gaps remain.
     add(
       wait +
@@ -244,15 +284,27 @@ export function forecast(
       points - span * (p.effortLeft[0] - p.effortLeft[p.learned]),
     );
     const total = p.effortLeft[p.learned];
+    let batch = 0,
+      when = 0;
     for (let i = 1; i <= left; i++) {
       const cost = total - p.effortLeft[p.learned + i];
-      const day = Math.max(0, Math.ceil((cost * span - available) / points));
-      add(day + reserve + Math.round(4 * reviewWait), 1);
-      offset = day + 1;
+      const earliest = Math.max(
+        0,
+        Math.ceil((cost * span - available) / points),
+      );
+      if (earliest > when || batch >= room(when)) {
+        schedule(when + 1, 1, batch);
+        when = Math.max(earliest, when + 1);
+        batch = 0;
+      }
+      while (room(when) === 0) when++;
+      batch++;
+      add(when + reserve + Math.round(4 * reviewWait), 1);
+      offset = when + 1;
     }
   } else
     while (left > 0) {
-      const count =
+      const target =
         offset === 0
           ? p.fresh
           : introductions(
@@ -260,6 +312,8 @@ export function forecast(
               p.learned + p.unseen - left,
               p.days - reserve + 1 - offset,
             );
+      const count = Math.min(target, room(offset));
+      schedule(offset + 1, 1, count);
       add(offset + reserve, count);
       left -= count;
       offset++;

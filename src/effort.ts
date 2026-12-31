@@ -38,3 +38,12 @@ export function introductions(
   // A run of long words cannot leave more than 60 per day for the final stretch.
   return Math.min(60, Math.max(count, left - 60 * (slots - 1)));
 }
+
+// A daily lesson gives each new word a second pass. This is a soft budget
+// for planned answers, never a ceiling on reviews, corrections or retries.
+export const answerBudget = 180;
+export function newCapacity(reviews: number, locked = false) {
+  return locked
+    ? Infinity
+    : Math.max(0, Math.floor((answerBudget - reviews) / 2));
+}

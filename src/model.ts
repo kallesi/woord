@@ -49,6 +49,7 @@ export interface Progress {
   stars: number[];
   days: Record<string, number[]>;
   known?: number[];
+  paceLocked?: boolean;
   plan?: { months: number; start: number };
   model?: Model;
   deviceVoice?: boolean;

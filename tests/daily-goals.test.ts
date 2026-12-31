@@ -150,8 +150,58 @@ try {
   for (let i = 177; i < 197; i++) assert.equal(words[i].level, 1);
   assert.equal(words[197].count, 1);
   assert.equal(Object.keys(words).length, 198);
+  // Same target date and review roster across modes, including a reload.
+  await page.evaluate(() => {
+    localStorage["woord-v1"] = JSON.stringify({
+      stars: [],
+      days: {},
+      plan: { months: 2, start: Date.now() },
+      words: Object.fromEntries(
+        Array.from({ length: 143 }, (_, id) => [
+          id,
+          {
+            first: "2026-12-01",
+            level: 2,
+            right: 2,
+            count: 2,
+            due: Date.now() - 1,
+          },
+        ]),
+      ),
+    });
+  });
+  await page.reload();
+  await page.waitForSelector(".daily-tracks");
+  assert.deepEqual(await tracks.allTextContents(), ["0/18", "0/143"]);
+  const target = await page.innerText(".daily-heading");
+  const estimate = await page.innerText(".forecast-card strong");
+  await page.screenshot({ path: "test-results/adaptive-load.png" });
+  await tap("settings");
+  await page.tap("dialog [data-a=goal]");
+  await page.waitForTimeout(300);
+  await page.screenshot({ path: "test-results/pace-mode.png" });
+  await tap("lockedPace");
+  assert.equal(
+    await page.getAttribute('[data-a="lockedPace"]', "aria-pressed"),
+    "true",
+  );
+  await tap("close");
+  const locked = await tracks.allTextContents();
+  assert.ok(Number(locked[0].split("/")[1]) > 18);
+  assert.equal(locked[1], "0/143");
+  assert.equal(await page.innerText(".daily-heading"), target);
+  assert.notEqual(await page.innerText(".forecast-card strong"), estimate);
+  await page.reload();
+  await page.waitForSelector(".daily-tracks");
+  assert.deepEqual(await tracks.allTextContents(), locked);
+  await tap("goal");
+  await tap("adaptivePace");
+  await tap("close");
+  assert.deepEqual(await tracks.allTextContents(), ["0/18", "0/143"]);
+  assert.equal(await page.innerText(".daily-heading"), target);
+  assert.equal(await page.innerText(".forecast-card strong"), estimate);
   console.log(
-    "Daily goals, review-only batches, awards, persistence and pacing passed",
+    "Adaptive / locked pace, daily goals, review-only batches, awards, persistence and pacing passed",
   );
 } finally {
   await browser.close();
