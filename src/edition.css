@@ -2071,3 +2071,10 @@ article .entry {
 html {
   touch-action: pan-x pan-y;
 }
+
+.word-blank {
+  display: inline-block;
+  width: 2.4em;
+  border-bottom: 0.075em solid currentColor;
+  vertical-align: baseline;
+}

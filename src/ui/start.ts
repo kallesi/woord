@@ -1,3 +1,4 @@
+import { sentence } from "./sentence.ts";
 import { zh, t, text } from "../locale.ts";
 import { html, nothing } from "lit";
 import { keyed } from "lit/directives/keyed.js";
@@ -62,7 +63,7 @@ export function welcome(
           <div class="strip">
             <div class="comic scene-${page}" role="img" aria-label=${alt}></div>
             <div class="dialogue">
-              <b lang="nl">${line}</b><span>${translation}</span>
+              <b lang="nl">${sentence(line)}</b><span>${translation}</span>
             </div>
           </div>
           <div class="story-index">

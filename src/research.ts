@@ -50,7 +50,7 @@ const studies = [
     "Go from reading to writing",
     "Webb · 2005",
     "Japanese learners of English benefited more from reading when time was held equal. Writing sentences took longer and was more effective when learners had the time to finish.",
-    "Recognize <i>station</i> in a quick choice, then supply it yourself in <i>Ik ga naar het ___.</i> Woord mixes short recognition questions with typed answers.",
+    "Recognize <i>station</i> in a quick choice, then supply it yourself in <i>Ik ga naar het <span class=\"word-blank\" role=\"img\" aria-label=\"missing word\"></span>.</i> Woord mixes short recognition questions with typed answers.",
     "Receptive and Productive Vocabulary Learning: The Effects of Reading and Writing on Word Knowledge",
     "Studies in Second Language Acquisition",
     "10.1017/S0272263105050023",
@@ -130,7 +130,7 @@ const chineseStudies = [
   [
     "从认读到拼写",
     "学习时间相同时，日本英语学习者从阅读中获益更多。造句耗时较长，但在有足够时间完成时效果更好。",
-    "先在选择题里认出 station，再补全 Ik ga naar het ___。课程交替安排辨认和拼写。",
+    "先在选择题里认出 station，再补全 Ik ga naar het <span class=\"word-blank\" role=\"img\" aria-label=\"空格\"></span>。课程交替安排辨认和拼写。",
   ],
   [
     "用熟悉的词帮助记忆",

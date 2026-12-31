@@ -18,6 +18,12 @@ try {
   await page.click('[data-a="p2"]');
   await page.click('[data-a="gapBand2"]');
   await page.evaluate(() => document.fonts.ready);
+  const blank = page.locator(".sentence .word-blank").first();
+  assert.equal(
+    await blank.evaluate((el) => getComputedStyle(el).borderBottomStyle),
+    "solid",
+  );
+  assert.doesNotMatch(await page.innerText(".sentence"), /___/);
   const input = page.locator("#actions input");
   assert.equal(await page.locator("#actions form button").count(), 0);
   const id = parseInt((await page.innerText(".prompt small")).slice(1)) - 1;

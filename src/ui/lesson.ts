@@ -1,3 +1,4 @@
+import { sentence } from "./sentence.ts";
 import { canal } from "./games.ts";
 import { t, text, locale } from "../locale.ts";
 import { html, nothing } from "lit";
@@ -86,7 +87,7 @@ export function question(
           lang=${(typing || item.tiles) && !context ? locale() : "nl"}
           class=${context ? "sentence" : ""}
         >
-          ${listen ? "" : context ? gaps[i] : typing || item.tiles ? en : nl}
+          ${listen ? "" : context ? sentence(gaps[i]) : typing || item.tiles ? en : nl}
           ${typing || item.tiles ? nothing : speaker(i)}
         </h1>
         ${context ? html`<p>${examples[i][1]}</p>` : nothing}${
