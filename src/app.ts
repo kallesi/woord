@@ -11,7 +11,7 @@ import { observation } from "./history.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
-import { bindAnswer } from "./typing.ts";
+import { bindAnswer, entryClock, perLetter } from "./typing.ts";
 import { wordRecall } from "./ui/recall.ts";
 import { insights, windowLabel } from "./ui/insights.ts";
 import type { Report, Snapshot } from "./insights.ts";
@@ -34,7 +34,7 @@ import { icon, glyph } from "./ui/icons.ts";
 import { forecastCard, longDate, masteryProgress } from "./ui/forecast.ts";
 import { navigation, hero, practice } from "./ui/home.ts";
 import { bank, rows, filterWords, filters } from "./ui/bank.ts";
-import type { Lesson, Match } from "./session.ts";
+import { beforeAnswer, type Lesson, type Match } from "./session.ts";
 import type { Progress } from "./model.ts";
 import {
   plans,
@@ -62,7 +62,7 @@ import {
 } from "./course.ts";
 import { makeBackup, parseBackup, emptyProgress } from "./backup.ts";
 import { activity, practiceAttempt, totals } from "./activity.ts";
-import { gradeableAttempt } from "./review.ts";
+import { gradeableAttempt, unsureCredit } from "./review.ts";
 import { garden } from "./garden.ts";
 import { research } from "./research.ts";
 import { reviewOrder, threshold, selectionMedians } from "./memory.ts";
@@ -610,6 +610,40 @@ function setKnown(list: number[], known: boolean, persist = true) {
   invalidateInsights();
   if (persist) save();
 }
+// Use one recent successful entry per word so a frequently practised
+// short word cannot dominate the personal median. Keep the tasks separate.
+function typingStats() {
+  const rows = (["spelling", "gap", "dock"] as const)
+    .map((mode, index) => {
+      const times = Object.entries(state.activity ?? {}).flatMap(
+        ([id, stats]) => {
+          const timing = stats.entry?.[mode];
+          return timing
+            ? [{ first: timing.firstMs, pace: perLetter(timing, deck[+id][0]) }]
+            : [];
+        },
+      );
+      if (!times.length) return "";
+      const median = (key: "first" | "pace") => {
+        const sorted = times.map((t) => t[key]).sort((a, b) => a - b);
+        return (
+          (sorted[Math.floor((sorted.length - 1) / 2)] +
+            sorted[Math.floor(sorted.length / 2)]) /
+          2
+        );
+      };
+      const label = [
+        text("Typing", "拼写"),
+        text("In context", "语境填空"),
+        text("Letter tiles", "字母拼词"),
+      ][index];
+      return `<div class="row"><span>${label} (${times.length})</span><b>${(median("first") / 1000).toFixed(1)}${text(" s", " 秒")} · ${Math.round(median("pace"))}${text(" ms/letter", " 毫秒/字母")}</b></div>`;
+    })
+    .join("");
+  return rows
+    ? `<h4>${text("Typing pace", "拼写速度")}</h4>${rows}<small>${text("Median time to the first letter, then time per additional letter. Each word contributes its latest correct entry per task.", "先显示输入首字母所需时间的中位数，再显示后续每个字母的用时中位数。每项任务每个词只取最近一次有效的正确输入。")}</small>`
+    : "";
+}
 function adaptive() {
   const n = state.model?.n || 0;
   const medians = selectionMedians(state);
@@ -618,6 +652,7 @@ function adaptive() {
   return `<section class="box panel adaptive"><div class="row"><h3>${t("Smart review")}</h3><b>${n >= threshold ? t("Active") : t("Learning")}</b></div>
  <div class="response-times"><span>${text("Reading", "阅读")} <b>${seconds(medians.reading)}</b></span><span>${t("Listening")} <b>${seconds(medians.listening)}</b></span></div>
  <small>${text("Median choice time after five different words per mode. Slower correct answers move up the due list. Guesses don’t count.", "每种模式答对五个不同的词后显示选择用时中位数。答对但用时较长的词会优先复习。猜测不计入。")}</small>
+ ${typingStats()}
  <p>${n >= threshold ? text("Your model prioritizes likely misses among due words. Very overdue words still get a turn.", "智能复习优先安排到期且容易忘记的词，也会安排过期较久的词。") : text("Review previously studied words at least 10 minutes later to personalize your review order.", "学习后至少间隔十分钟再复习，帮助系统为你调整复习顺序。")}</p>
  ${n < threshold ? meter(n / threshold) : ""}<small>${n.toLocaleString("en-US")}${n < threshold ? " / " + threshold : ""} ${text("spaced answers · Trained on this device", "次间隔答题 · 本机训练")}</small></section>`;
 }
@@ -1056,6 +1091,8 @@ function next() {
   stop();
   const r = round!;
   r.regrade = undefined;
+  r.misclick = undefined;
+  r.hard = false;
   r.shownAt = undefined;
   r.item = r.queue.shift();
   if (!r.item) {
@@ -1101,7 +1138,14 @@ function next() {
   if (!state.deviceVoice) preload(i);
 
   const input = main.querySelector("input");
-  if (r.item.tiles) bindTiles(main, deck[i][0], answer, shuffle);
+  r.entryMs = undefined;
+  r.clock =
+    (input || r.item.tiles) && r.promptAt !== undefined
+      ? entryClock(r.promptAt)
+      : undefined;
+  if (input && r.clock) input.addEventListener("input", r.clock.mark);
+  if (r.item.tiles)
+    bindTiles(main, deck[i][0], answer, shuffle, () => r.clock?.mark());
   if (input) bindAnswer(input, deck[i][0], answer);
   if (
     !r.test &&
@@ -1122,7 +1166,10 @@ function next() {
   prepareNext(r);
 }
 function interruptTiming() {
-  if (round) round.shownAt = undefined;
+  if (round) {
+    round.shownAt = undefined;
+    round.clock = undefined;
+  }
 }
 // Touch-down acknowledges the press. Only a click commits an answer, so a
 // cancelled gesture never scores. Keep the visual independent of correctness.
@@ -1188,6 +1235,16 @@ function answer(ok: boolean) {
     (!!r.item.tiles || !!main.querySelector("#actions input"));
 
   const item = r.item;
+  const today = day();
+  const restore = beforeAnswer(state, r, item, today);
+  r.misclick = () => {
+    restore();
+    r.goals = dailyTargets(day());
+    document.querySelector(".goal-award")?.remove();
+    invalidateInsights();
+    save(i, today);
+    next();
+  };
   const elapsed = r.shownAt === undefined ? 0 : Math.round(at - r.shownAt);
   const ms = elapsed >= 200 && elapsed <= 30000 ? elapsed : undefined;
   $(".guess")?.remove();
@@ -1212,8 +1269,7 @@ function answer(ok: boolean) {
     r.done++;
     $(".unsure")?.remove();
   } else if (!retry && !item.repeat) {
-    const now = Date.now(),
-      today = day();
+    const now = Date.now();
     state.plan ??= { months: defaultMonths, start: now };
     const skill =
       r.mode === "Listening"
@@ -1264,14 +1320,14 @@ function answer(ok: boolean) {
           : undefined;
     if (reached) {
       requestAnimationFrame(() => {
-        if (round === r && !document.hidden)
+        if (round === r && r.item === item && !document.hidden)
           celebrateGoal(reached, !goals.fresh && !goals.reviews.size);
       });
     }
     const answered = (state.days[today] ??= []);
     if (!answered.includes(i)) answered.push(i);
     grade = (guessed) => {
-      const delayed = apply(guessed);
+      const delayed = apply(guessed, r.hard);
       record(ok && !guessed);
       invalidateInsights();
       r.score = score + Number(ok && !guessed);
@@ -1287,6 +1343,13 @@ function answer(ok: boolean) {
         : undefined;
   const practice = kind ? practiceAttempt(state, i, kind, ok) : undefined;
   const points = r.points;
+  const previous = state.activity?.[i];
+  const deduction = previous?.quartersOff;
+  const entries = previous?.entry;
+  const time = ok ? r.clock?.read() : undefined;
+  const mode = item.tiles ? "dock" : item.spell && gaps[i] ? "gap" : "spelling";
+  if (time && perLetter(time, deck[i][0]) >= 30)
+    r.entryMs = time.firstMs + time.spanMs;
   r.attempts++;
   if (!r.test) {
     if (!ok && !retry) {
@@ -1310,10 +1373,23 @@ function answer(ok: boolean) {
   const updateResult = (deferSave = false) => {
     const delayed = grade(!!r.guess);
     practice?.(!!r.guess);
-    r.points = points + Number(ok && !r.guess);
+    const typed = r.mode === "Typing" || !!item.spell;
+    r.points = points + (!ok || r.guess ? 0 : r.hard ? unsureCredit(typed) : 1);
+    // Confidence changes replace the contribution of this attempt.
+    if (r.hard || state.activity?.[i]?.quartersOff !== deduction) {
+      const stats = activity(state, i);
+      if (r.hard) stats.quartersOff = (deduction ?? 0) + (typed ? 1 : 2);
+      else if (deduction === undefined) delete stats.quartersOff;
+      else stats.quartersOff = deduction;
+    }
+    if (r.entryMs && time && !r.test && !retry) {
+      const stats = activity(state, i);
+      if (!r.guess) stats.entry = { ...entries, [mode]: time };
+      else stats.entry = entries;
+    }
     if (deferSave) saveAfterResult(i, answeredDay);
     else save(i, answeredDay);
-    showFeedback(r, item, ok, delayed, ms, state.drawings?.[i]);
+    showFeedback(r, item, ok, delayed, ms ?? r.entryMs, state.drawings?.[i]);
   };
   r.regrade = updateResult;
   updateResult(choices);
@@ -1640,8 +1716,13 @@ document.onclick = (e) => {
     render(true);
     if (previous !== filter) reveal($("article"), filter - previous);
   }
-  if (a === "guessed" && round?.lock && round.regrade) {
-    round.guess = !round.guess;
+  if (a === "misclick" && round?.lock) return round.misclick?.();
+  if ((a === "guessed" || a === "hard") && round?.lock && round.regrade) {
+    main
+      .querySelector<HTMLDetailsElement>(".adjustment")
+      ?.removeAttribute("open");
+    round.guess = a === "guessed" && !round.guess;
+    round.hard = a === "hard" && !round.hard;
     round.regrade();
     return;
   }

@@ -213,3 +213,54 @@ for (const [date, ok, stability, difficulty, recall] of [
   assert.ok(Math.abs(card.fsrs!.difficulty - difficulty) < 0.0001);
   assert.ok(Math.abs(weekRecall(card, date * day)! - recall) < 0.00001);
 }
+
+// Confidence toggles recompute a single observation with three FSRS ratings.
+const uncertain = emptyProgress();
+uncertain.words[2] = {
+  level: 1,
+  right: 1,
+  count: 1,
+  due: now,
+  last: now - day,
+};
+const revise = gradeableAttempt(
+  uncertain,
+  2,
+  "fiets",
+  "2026-1-1",
+  now,
+  true,
+  "typing",
+);
+revise(false);
+const goodStability = uncertain.words[2].fsrs!.stability;
+revise(false, true);
+const hard = uncertain.words[2].fsrs!.stability;
+assert.ok(hard < goodStability);
+assert.equal(uncertain.words[2].level, 2);
+assert.equal(uncertain.words[2].due, now + 1.5 * day);
+assert.equal(uncertain.words[2].typing, true);
+assert.equal(uncertain.words[2].guessedRight, undefined);
+assert.deepEqual(
+  parseBackup(makeBackup(uncertain, 10), 10).words,
+  uncertain.words,
+);
+revise(true);
+assert.ok(uncertain.words[2].fsrs!.stability < hard);
+assert.equal(uncertain.words[2].level, 1);
+assert.equal(uncertain.model?.n, 1);
+assert.equal(uncertain.words[2].count, 2);
+
+import { perLetter } from "../src/typing.ts";
+assert.equal(perLetter({ firstMs: 2000, spanMs: 600 }, "huis"), 200);
+assert.equal(perLetter({ firstMs: 500, spanMs: 1200 }, "fietsen"), 200);
+assert.equal(perLetter({ firstMs: 500, spanMs: 0 }, "u"), 0);
+const timedWord = activity(uncertain, 2);
+timedWord.entry = { spelling: { firstMs: 500, spanMs: 700 } };
+timedWord.quartersOff = 1;
+assert.deepEqual(
+  parseBackup(makeBackup(uncertain, 10), 10).activity,
+  uncertain.activity,
+);
+timedWord.entry.spelling!.spanMs = -1;
+assert.throws(() => makeBackup(uncertain, 10));

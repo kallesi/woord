@@ -121,7 +121,7 @@ function controls(r: Lesson, item: Question, options: () => number[]) {
   // Keep the choice grid anchored when the confidence control disappears.
   const choice = !typing && !item.tiles;
   const guess =
-    !intro && !cards && !r.test
+    !intro && !typing && !cards && !r.test
       ? html`<button data-a="guess" class="guess" aria-pressed="false">
           ${t("I’m guessing")}
         </button>`
@@ -202,6 +202,7 @@ function feedback(
   drawing?: string,
 ) {
   const { i, retry } = item;
+  const typed = r.mode === "Typing" || item.spell;
   return html`<div
       class="row answer-result"
       data-result=${ok ? "hit" : "miss"}
@@ -216,16 +217,38 @@ function feedback(
       </div>
       ${speaker(i)}
     </div>
-    <div class="confidence-row">
-      <button data-a="guessed" aria-pressed=${!!r.guess}>
-        ${r.guess ? glyph("check") : nothing}${text("I guessed", "我是猜的")}
-      </button>
-      <small
-        >${ms !== undefined ? html`${glyph("clock")}${(ms / 1000).toFixed(1)}${text(" s", " 秒")} · ` : nothing}${text("Score", "得分")}
-        ${r.points}/${r.attempts}</small
-      >
-    </div>
+    <details class="adjustment">
+      <summary class="confidence-row" data-a="adjust">
+        <span
+          >${r.hard || (r.guess && typed) ? text("Unsure", "不太确定") : r.guess ? text("Guessed", "猜测") : text("Adjust", "调整")}${glyph("chevron-right")}</span
+        >
+        <small
+          >${ms !== undefined ? html`${glyph("clock")}${(ms / 1000).toFixed(1)}${text(" s", " 秒")} · ` : nothing}${text("Score", "得分")}
+          ${r.points}/${r.attempts}</small
+        >
+      </summary>
+      <div class="confidence-row adjustments">
+        ${
+          ok && !r.test
+            ? html`<button data-a="hard" aria-pressed=${!!r.hard}>
+                ${r.hard ? text("Undo unsure", "撤销不确定") : text("I was unsure", "不太确定")}
+              </button>`
+            : nothing
+        }
+        ${
+          !typed || (ok && r.test)
+            ? html`<button data-a="guessed" aria-pressed=${!!r.guess}>
+                ${r.guess ? text("Undo", "撤销") : typed ? text("I was unsure", "不太确定") : ok ? text("Lucky guess", "碰巧猜对") : text("I guessed", "我是猜的")}
+              </button>`
+            : nothing
+        }
+        <button data-a="misclick">
+          ${typed ? text("Typo", "打错了") : text("Misclick", "点错了")}
+        </button>
+      </div>
+    </details>
     ${!r.test && drawing ? unsafeHTML(picture(i, drawing)) : nothing}
+    ${r.hard ? html`<p>${retry || item.repeat ? text("Partial practice credit.", "获得部分练习分。") : text("Correct recall · Shorter review interval", "回忆正确 · 缩短复习间隔")}</p>` : nothing}
     ${delayed ? html`<p>${t("30-day recall ·")} ${ok && !r.guess ? t("Passed") : t("Missed")}</p>` : nothing}
     ${r.guess && r.test ? html`<p>${text("This word stays in your lessons.", "这个词将保留在课程中。")}</p>` : ok && r.guess && (retry || item.repeat) ? html`<p>${text("Correct guess. No practice point.", "猜对了，本题不计分。")}</p>` : ok && r.guess ? html`<p>${t("Correct guess. Your level stays the same. Due again within a day.")}</p>` : nothing}
     ${!r.test && (!ok || r.guess || (item.spell && gaps[i])) ? example(i) : nothing}<button

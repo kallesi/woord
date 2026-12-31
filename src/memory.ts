@@ -32,12 +32,13 @@ export function observe(
   word: string,
   ok: boolean,
   now: number,
+  weight = 1,
 ) {
   if (w.last && now - w.last! >= 600000) {
     const m = (state.model ??= { n: 0, weights: [Math.log(3), 0, 0, 0, 0, 0] });
     const x = features(w, word, now);
     const error = Number(ok) - predict(m, x);
-    const rate = 0.15 / Math.sqrt(1 + m.n / 200);
+    const rate = (0.15 * weight) / Math.sqrt(1 + m.n / 200);
     m.weights = m.weights.map((v, j) =>
       Math.max(-5, Math.min(5, v * 0.9995 + rate * error * x[j])),
     );

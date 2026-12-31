@@ -25,7 +25,11 @@ interface Score {
   correct: number;
   guesses: number;
 }
+export type EntryMode = "spelling" | "gap" | "dock";
 export interface Activity {
+  entry?: Partial<Record<EntryMode, import("./typing.ts").EntryTime>>;
+  // Quarter points withheld for hard answers. Accuracy remains binary.
+  quartersOff?: number;
   retry?: Score;
   repeat?: Score;
   match?: Score;

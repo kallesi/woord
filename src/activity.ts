@@ -42,6 +42,7 @@ export function totals(state: Progress, i?: number) {
   }
   for (const a of records) {
     if (!a) continue;
+    correct -= (a.quartersOff ?? 0) / 4;
     for (const result of [
       a.retry,
       a.repeat,

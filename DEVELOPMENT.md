@@ -28,6 +28,12 @@ To rebuild the engine, install rustup and run `npm run build:recall` followed by
 
 Woord reads the previous stability and difficulty directly. Rust returns two 32-bit floats packed into a single 64-bit value. The stored JSON uses the existing numeric fields. On devices where WebAssembly is disabled, lessons and backups remain available, the estimate is hidden and the optional `fsrs.at` timestamp preserves the last scored observation until scoring resumes.
 
+## Answer corrections and timing
+
+The Adjust menu edits the active answer until Continue. Misclick or Typo rolls back its counters, model, daily credit and history row, then queues a replacement before the next appearance of the same word. A learner with no other questions gets an immediate retest.
+
+For spelling, sentence gaps and letter tiles, Woord keeps the latest valid correct timing per word and task in the local activity record. The first letter includes recall time. Each additional letter contributes one interval, so a six-letter word has five intervals. The Progress screen shows separate medians. Composition, bulk text insertion, interruptions, long pauses, retries and placement do not contribute. The record contains durations only. Typing speed does not reduce a grade.
+
 ## Mobile interactions
 
 Lessons keep the header and prompt in place across turns. After the prompt paints, Woord can prepare the next item's controls in a detached fragment and cache its audio pack. Continue mounts those controls or creates fresh ones on demand if the learner advances before preparation. Only visible cards receive timers, focus and scoring. Manual audio, listening tasks and the first playback keep their user gesture. Later optional pronunciation waits for the prompt to paint and is cancelled by a newer turn or playback.
@@ -93,7 +99,7 @@ Autoplay and feedback sounds default to on. Settings → Pronunciation controls 
 
 Placement samples 10 eligible words per frequency block, testing recognition and spelling. Both must pass to retire a word automatically. A score of 9 or 10 unlocks an optional skip for untested words in that block. The map counts tested-out words separately from mastery, including optional skips in the tested-out total. Tap a block to restore words.
 
-The offline [FSRS-6 model](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and two ratings. An unguessed success maps to Good. A miss or guess maps to Again. Corrections to confidence recompute the same observation. Retries, repeats, placement, games and passive views do not train this score.
+The offline [FSRS-6 model](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6.2) adds a separate seven-day recall estimate. It uses default weights, the elapsed time in whole days between graded first attempts, and three ratings. Confident recall maps to Good, uncertain recall to Hard, and a miss or lucky guess to Again. Hard keeps the scheduled step and halves the interval. The local logistic model weights a Hard success by 0.75 for typing or context and 0.5 otherwise, matching the practice points. These are product heuristics. Misclicks restore the pre-answer record and requeue the question. Corrections to confidence recompute the same observation. Retries, repeats, placement, games and passive views do not train this score.
 
 The Word bank shows stability (days to 90% recall), difficulty (1–10), and predicted recall seven days from the time of viewing. Progress averages these probabilities across scored words that have not been set aside. This estimate is distinct from observed 30-day recall. Backups preserve the optional per-word memory state and last attempt time. Words without a state start on the next graded first attempt. No lesson or scheduling code reads FSRS estimates.
 

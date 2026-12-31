@@ -139,6 +139,7 @@ try {
       ),
     0,
   );
+  await tap("adjust");
   await tap("guessed");
   await check("#feedback .primary");
   await p.screenshot({ path: "test-results/locked.png" });

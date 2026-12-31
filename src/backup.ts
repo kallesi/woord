@@ -39,6 +39,20 @@ export function validate(s: Progress, size: number): Progress {
             a &&
             typeof a === "object" &&
             !Array.isArray(a) &&
+            (a.quartersOff === undefined || count(a.quartersOff)) &&
+            (a.entry === undefined ||
+              (a.entry &&
+                typeof a.entry === "object" &&
+                !Array.isArray(a.entry) &&
+                Object.entries(a.entry).every(
+                  ([mode, time]) =>
+                    ["spelling", "gap", "dock"].includes(mode) &&
+                    time &&
+                    count(time.firstMs) &&
+                    count(time.spanMs) &&
+                    time.spanMs > 0 &&
+                    time.firstMs + time.spanMs <= 90001,
+                ))) &&
             [a.intro, a.flip, a.lookup, a.replay].every(
               (n) => n === undefined || count(n),
             ) &&

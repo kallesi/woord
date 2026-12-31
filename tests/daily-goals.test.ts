@@ -75,6 +75,7 @@ try {
   );
   await page.waitForTimeout(330);
   await page.screenshot({ path: "test-results/goals-won.png" });
+  await tap("adjust");
   await tap("guessed");
   await tap("exit");
   assert.deepEqual(await tracks.allTextContents(), ["2/2", "1/1"]);

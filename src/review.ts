@@ -4,6 +4,10 @@ import { scoreRecall } from "./recall.ts";
 import { observe } from "./memory.ts";
 const day = 86400000;
 
+// Woord practice weights, independent of the Rust rating scale. A produced
+// answer provides more evidence than recognition among a few options.
+export const unsureCredit = (typed: boolean) => (typed ? 0.75 : 0.5);
+
 // Only first attempts reach this function. Capture elapsed time before observe
 // changes last. Count a delayed check once per word using its latest outcome.
 export function recordAttempt(
@@ -12,9 +16,11 @@ export function recordAttempt(
   word: string,
   { ok, guessed, typed }: { ok: boolean; guessed: boolean; typed: boolean },
   now: number,
+  uncertain = false,
 ) {
   const scheduled = !w.due || w.due <= now;
   const success = ok && !guessed;
+  const hard = success && uncertain;
   const delayed =
     scheduled &&
     typed &&
@@ -23,17 +29,25 @@ export function recordAttempt(
     now - w.last! >= 30 * day;
   if (delayed) w.check30 = { at: now, passed: success };
   if (w.level >= 5) w.reached = true;
-  w.fsrs = scoreRecall(w, success, now);
-  observe(state, w, word, success, now);
+  w.fsrs = scoreRecall(w, success, now, hard);
+  observe(state, w, word, success, now, hard ? unsureCredit(typed) : 1);
   w.count++;
   if (ok) w.right++;
   if (ok && guessed) w.guessedRight = (w.guessedRight || 0) + 1;
   if (!ok && guessed) w.guessedWrong = (w.guessedWrong || 0) + 1;
-  w.unsure = ok && guessed;
+  w.unsure = hard || (ok && guessed);
   if (!ok) w.level = 0;
   else if (success && scheduled) w.level = Math.min(7, w.level + 1);
   if (w.level >= 5) w.reached = true;
-  if (w.unsure) w.due = Math.min(w.due > now ? w.due : Infinity, now + day);
+  // Hard still earns its scheduled step. Halve the next interval without
+  // postponing a review that was already due sooner during extra practice.
+  if (hard)
+    w.due = Math.min(
+      scheduled ? Infinity : w.due,
+      now + (intervals[w.level] * day) / 2,
+    );
+  else if (w.unsure)
+    w.due = Math.min(w.due > now ? w.due : Infinity, now + day);
   else if (!ok || scheduled) w.due = now + intervals[w.level] * day;
   return delayed;
 }
@@ -58,7 +72,7 @@ export function gradeableAttempt(
     due: 0,
   };
   const model = state.model;
-  return (guessed: boolean) => {
+  return (guessed: boolean, uncertain = false) => {
     const w: Word = { ...before };
     // observe() replaces the weights array rather than editing it in place.
     state.model = model && { ...model };
@@ -69,8 +83,9 @@ export function gradeableAttempt(
       word,
       { ok, guessed, typed: skill === "typing" || skill === "context" },
       now,
+      uncertain,
     );
-    if (!ok || guessed) delete w.selection;
+    if (!ok || guessed || uncertain) delete w.selection;
     else if (ms !== undefined)
       w.selection = {
         mode: skill === "listening" ? "listening" : "reading",

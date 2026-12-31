@@ -36,7 +36,7 @@ Woord uses [fsrs-rs](https://github.com/open-spaced-repetition/fsrs-rs/tree/v6.6
 
 *Both screenshots were captured offline using a synthetic review history.*
 
-On a graded first attempt, FSRS-6 counts a confident correct answer as **Good** and a miss or a guess as **Again**. Immediate retries don’t inflate the estimate. Woord’s own rules still determine lesson order, review dates and mastery. [See how the Rust engine is built](DEVELOPMENT.md#rust-memory-scoring).
+On a graded first attempt, FSRS-6 counts a confident correct answer as **Good**, uncertain recall as **Hard**, and a miss or lucky guess as **Again**. Immediate retries don’t inflate the estimate. Woord’s own rules still determine lesson order, review dates and mastery. [See how the Rust engine is built](DEVELOPMENT.md#rust-memory-scoring).
 
 ## Learn Dutch in English or Simplified Chinese
 

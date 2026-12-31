@@ -113,6 +113,7 @@ try {
           .first()
           .tap();
     await p.waitForSelector("#feedback [data-result=hit]");
+    await tap("[data-a=adjust]");
     await tap("[data-a=guessed]");
     const saved = await read();
     assert.deepEqual(saved.words, first.words);

@@ -207,13 +207,17 @@ while (await p.locator(".prompt").count()) {
           .click();
     } else await click("answer" + id);
     if (attempts === 21) {
+      await click("adjust");
       await click("guessed");
       assert.equal((await state()).activity[id].repeat.correct, 0);
+      await click("adjust");
       await click("guessed");
     }
     if (attempts === 1) {
+      await click("adjust");
       await click("guessed");
       assert.equal((await state()).words[id].guessedWrong, 1);
+      await click("adjust");
       await click("guessed");
       assert.equal((await state()).words[id].guessedWrong, undefined);
       await p.screenshot({ path: "test-results/answerdark.png" });
@@ -518,11 +522,13 @@ await click("answer" + audioId);
 const timed = (await state()).words[audioId];
 assert.equal(timed.selection?.mode, "listening");
 assert.ok(timed.selection.ms >= 450);
+await click("adjust");
 await click("guessed");
 const guessed = (await state()).words[audioId];
 assert.equal(guessed.count, timed.count);
 assert.equal(guessed.listening, false);
 assert.equal(guessed.selection, undefined);
+await click("adjust");
 await click("guessed");
 assert.deepEqual((await state()).words[audioId], timed);
 assert.equal((await state()).words[audioId].listening, true);

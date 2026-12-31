@@ -52,6 +52,7 @@ export function bindTiles(
   word: string,
   answer: (ok: boolean) => void,
   shuffle: <T>(a: T[]) => T[],
+  mark: () => void,
 ) {
   const tray = main.querySelector<HTMLElement>(".letters")!;
   const slots = main.querySelector<HTMLElement>(".slots")!;
@@ -74,6 +75,7 @@ export function bindTiles(
   undo.disabled = true;
   function pick(button: HTMLButtonElement) {
     if (button.disabled || picked.length === word.length) return;
+    mark();
     const target = targets[picked.length];
     const duration = reduced.matches ? 0 : 145;
     // Batch geometry reads before any DOM changes. Account for the lesson

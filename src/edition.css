@@ -2305,3 +2305,49 @@ html {
   background: var(--paper);
   transition: none;
 }
+
+/* Keep confidence corrections reachable on narrow lesson screens. */
+:root .lesson .confidence-row {
+  flex-wrap: wrap;
+  gap: 7px 5px;
+}
+:root .lesson .confidence-row button {
+  flex: 1 1 auto;
+  padding: 6px 8px;
+  font-size: clamp(12px, 3.5vw, 15px);
+}
+:root .lesson .confidence-row button[aria-pressed="true"] {
+  background: var(--ink);
+  color: var(--paper);
+  border-color: var(--ink);
+}
+.lesson .confidence-row small {
+  margin-left: auto;
+  justify-content: flex-end;
+}
+:root .lesson .adjustment {
+  padding: 0;
+  border: 0;
+  background: none;
+}
+:root .lesson .adjustment summary {
+  display: flex;
+  padding: 0;
+  margin: 4px 0;
+  min-height: 44px;
+  cursor: pointer;
+  list-style: none;
+}
+.adjustment summary::-webkit-details-marker {
+  display: none;
+}
+.adjustment summary span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 15px;
+  font-weight: 650;
+}
+.adjustment[open] summary span svg {
+  transform: rotate(90deg);
+}

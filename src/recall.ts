@@ -6,7 +6,7 @@ interface Engine {
     stability: number,
     difficulty: number,
     days: number,
-    success: number,
+    rating: number,
   ): bigint;
   recall(stability: number, days: number): number;
 }
@@ -30,13 +30,14 @@ export function scoreRecall(
   word: Word,
   success: boolean,
   now: number,
+  hard = false,
 ): Word["fsrs"] {
   const prior = word.fsrs;
   const bits = engine?.score(
     prior?.stability ?? 0,
     prior?.difficulty ?? 0,
     Math.min(0xffffffff, Math.floor(age(word, now))),
-    Number(success),
+    !success ? 1 : hard ? 2 : 3,
   );
   // Preserve the timestamp of the last scored answer if scoring is unavailable.
   if (!bits) return prior && { ...prior, at: prior.at ?? word.last };
