@@ -2086,3 +2086,18 @@ html {
 .lesson #actions + .guess {
   margin: 16px auto 0;
 }
+
+/* Apply on contact, including on iOS where :active can arrive late. */
+:root main.lesson .opts button.pressing:enabled {
+  transition: none;
+  background: color-mix(in srgb, #5799ed 22%, var(--surface));
+  border-color: #5799ed;
+  color: var(--ink);
+  box-shadow: inset 0 0 0 1px #5799ed;
+  opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  :root main.lesson .opts button.pressing:enabled {
+    transform: translateY(3px) scale(0.98);
+  }
+}

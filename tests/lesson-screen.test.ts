@@ -70,6 +70,37 @@ try {
       );
   const top = await gridTop();
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
+  // Both choices must acknowledge contact before grading. Cancelling even
+  // a correct touch should leave the question and saved progress untouched.
+  const ungraded = await record();
+  const colors = [];
+  for (const selector of [
+    '.opts button[data-a="answer' + id + '"]',
+    '.opts button:not([data-a="answer' + id + '"])',
+  ]) {
+    const button = p.locator(selector).first();
+    const rect = (await button.boundingBox())!;
+    const background = () =>
+      button.evaluate((el) => getComputedStyle(el).backgroundColor);
+    const idle = await background();
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchStart",
+      touchPoints: [
+        { x: rect.x + rect.width / 2, y: rect.y + rect.height / 2 },
+      ],
+    });
+    colors.push(await background());
+    assert.notEqual(colors.at(-1), idle);
+    assert.equal(await p.locator("#feedback [data-result]").count(), 0);
+    assert.equal(await record(), ungraded);
+    await cdp.send("Input.dispatchTouchEvent", {
+      type: "touchCancel",
+      touchPoints: [],
+    });
+    assert.equal(await p.locator(".pressing").count(), 0);
+    assert.equal(await record(), ungraded);
+  }
+  assert.equal(colors[0], colors[1]);
   await p.tap('.opts button:not([data-a="answer' + id + '"])');
   await p.waitForSelector('#feedback [data-result="miss"]');
   assert.equal(await gridTop(), top);

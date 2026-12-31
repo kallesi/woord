@@ -1089,13 +1089,63 @@ function next() {
 function interruptTiming() {
   if (round) round.shownAt = undefined;
 }
+// Touch-down acknowledges the press. Only a click commits an answer, so a
+// cancelled gesture never scores. Keep the visual independent of correctness.
+let pressedChoice: HTMLButtonElement | undefined;
+let pendingChoice: (() => void) | undefined;
+function releaseChoice() {
+  pressedChoice?.classList.remove("pressing");
+  pressedChoice = undefined;
+}
+document.addEventListener("pointerdown", (e) => {
+  if (!e.isPrimary || e.button !== 0 || pendingChoice) return;
+  const button = (e.target as Element).closest<HTMLButtonElement>(
+    ".lesson .opts button:enabled",
+  );
+  if (!button) return;
+  pressedChoice = button;
+  button.classList.add("pressing");
+});
+for (const type of ["pointerup", "pointercancel"] as const) {
+  window.addEventListener(type, (e) => {
+    if (e.isPrimary) releaseChoice();
+  });
+}
+
+function chooseButton(button: HTMLButtonElement, trusted: boolean) {
+  const r = round;
+  if (!r?.item || r.lock || pendingChoice) return;
+  const item = r.item;
+  const at = performance.now();
+  const commit = () => {
+    pendingChoice = undefined;
+    button.classList.remove("pressing");
+    if (round !== r || r.item !== item || r.lock) return;
+    const action = button.dataset.a!;
+    const ok = action === "hit" || action === "answer" + item.i;
+    if (!ok && action !== "miss") button.classList.add("wrong");
+    answer(ok, at);
+  };
+  // Short taps can start and finish in the same frame. Give the neutral
+  // press a paint before grading and saving, excluding that wait from timing.
+  if (!trusted || !button.closest(".opts")) return commit();
+  button.classList.add("pressing");
+  pendingChoice = commit;
+  requestAnimationFrame(() => {
+    setTimeout(() => {
+      if (pendingChoice === commit) commit();
+    }, 0);
+  });
+}
 function pauseTiming() {
+  releaseChoice();
+  pendingChoice?.();
   interruptTiming();
   if (round) round.promptAt = undefined;
 }
 document.addEventListener("visibilitychange", pauseTiming);
 window.addEventListener("blur", pauseTiming);
-function answer(ok: boolean) {
+function answer(ok: boolean, at = performance.now()) {
   const r = round!;
   if (r.lock) return;
   r.lock = true;
@@ -1107,7 +1157,7 @@ function answer(ok: boolean) {
 
   const item = r.item;
   const elapsed =
-    r.shownAt === undefined ? 0 : Math.round(performance.now() - r.shownAt);
+    r.shownAt === undefined ? 0 : Math.round(at - r.shownAt);
   const ms = elapsed >= 200 && elapsed <= 30000 ? elapsed : undefined;
   $(".guess")?.remove();
   let answeredDay: string | undefined;
@@ -1144,7 +1194,7 @@ function answer(ok: boolean) {
             : undefined;
     // Exclude interrupted prompts and idle time from speed analysis.
     const durationMs =
-      r.promptAt === undefined ? 0 : Math.round(performance.now() - r.promptAt);
+      r.promptAt === undefined ? 0 : Math.round(at - r.promptAt);
     const record = observation(
       state,
       i,
@@ -1477,6 +1527,7 @@ function applyRestore(data: Progress) {
   toast(t("Backup restored"));
 }
 document.onclick = (e) => {
+  pendingChoice?.();
   const b = (e.target as Element).closest("button");
   if (!b) return;
   const a = b.dataset.a || "",
@@ -1705,11 +1756,8 @@ document.onclick = (e) => {
       btn("hit", t("Got it"), "primary") +
       "</div>";
   }
-  if (a === "hit" || a === "miss") answer(a === "hit");
-  if (a.startsWith("answer")) {
-    if (n !== round!.item!.i) b.classList.add("wrong");
-    answer(n === round!.item!.i);
-  }
+  if (a === "hit" || a === "miss" || a.startsWith("answer"))
+    return chooseButton(b, e.isTrusted);
   if (a === "close") modal.close();
   if (a === "guide")
     popup(
