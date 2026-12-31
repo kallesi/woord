@@ -118,7 +118,15 @@ function controls(r: Lesson, item: Question, options: () => number[]) {
   const nl = deck[i][0];
   const cards = r.mode === "Flashcards",
     typing = r.mode === "Typing" || spell;
-  return html`${!intro && !cards && !r.test ? html`<button data-a="guess" class="guess" aria-pressed="false">${t("I’m guessing")}</button>` : nothing}
+  // Keep the choice grid anchored when the confidence control disappears.
+  const choice = !typing && !item.tiles;
+  const guess =
+    !intro && !cards && !r.test
+      ? html`<button data-a="guess" class="guess" aria-pressed="false">
+          ${t("I’m guessing")}
+        </button>`
+      : nothing;
+  return html`${choice ? nothing : guess}
     <div id="actions">
       ${
         intro
@@ -157,9 +165,35 @@ function controls(r: Lesson, item: Question, options: () => number[]) {
       }
       ${r.test || typing || item.tiles ? html`<button data-a="miss" class="small unsure">${t("I don’t know")}</button>` : nothing}
     </div>
+    ${choice ? guess : nothing}
     <div id="feedback"></div>`;
 }
-export function feedback(
+// Prepare a single off-screen result panel while the learner is thinking.
+// Nothing is attached or announced until the actual grade is available.
+// Lit then patches the icon, example and score without rebuilding the panel.
+const panels = new WeakMap<Question, HTMLDivElement>();
+export function prepareFeedback(r: Lesson, item: Question, drawing?: string) {
+  const panel = document.createElement("div");
+  panel.id = "feedback";
+  // Prepare the more expensive miss case with its example sentence.
+  render(feedback(r, item, false, false, undefined, drawing), panel);
+  panels.set(item, panel);
+}
+export function showFeedback(
+  r: Lesson,
+  item: Question,
+  ok: boolean,
+  delayed: boolean,
+  ms?: number,
+  drawing?: string,
+) {
+  const current = document.getElementById("feedback")!;
+  const panel = panels.get(item) ?? current;
+  render(feedback(r, item, ok, delayed, ms, drawing), panel);
+  if (panel !== current) current.replaceWith(panel);
+  panels.delete(item);
+}
+function feedback(
   r: Lesson,
   item: Question,
   ok: boolean,

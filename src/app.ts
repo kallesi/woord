@@ -22,7 +22,12 @@ import { lockLesson } from "./surface.ts";
 import { effort, effortLabel } from "./effort.ts";
 import { bindTiles } from "./ui/games.ts";
 import "./games.css";
-import { question, feedback, prepareControls } from "./ui/lesson.ts";
+import {
+  question,
+  prepareFeedback,
+  showFeedback,
+  prepareControls,
+} from "./ui/lesson.ts";
 import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
 import { icon, glyph } from "./ui/icons.ts";
@@ -63,6 +68,8 @@ import { research } from "./research.ts";
 import { reviewOrder, threshold, selectionMedians } from "./memory.ts";
 import {
   afterPrompt,
+  answerCue,
+  warmCues,
   deviceVoice,
   preload,
   play,
@@ -994,11 +1001,15 @@ function choices(i: number) {
 // Warm only the next item, after paint. A rapid Next or an abandoned
 // round skips the work. Never start playback, focus or grading in advance.
 function prepareNext(r: Lesson) {
+  const current = r.item!;
   const nextItem = r.queue[0];
-  if (!nextItem) return;
   requestAnimationFrame(() =>
     setTimeout(() => {
-      if (round !== r || r.queue[0] !== nextItem || document.hidden) return;
+      if (round !== r || r.item !== current || document.hidden) return;
+      warmCues();
+      if (!current.intro && !r.lock)
+        prepareFeedback(r, current, state.drawings?.[current.i]);
+      if (!nextItem || r.queue[0] !== nextItem) return;
       const { i } = nextItem;
       if (!state.deviceVoice && (autoplay.enabled || r.mode === "Listening"))
         preload(i);
@@ -1093,7 +1104,7 @@ function answer(ok: boolean) {
   const revealWord =
     autoplay.enabled &&
     (!!r.item.tiles || !!main.querySelector("#actions input"));
-  effect(ok ? "correct" : "incorrect", revealWord ? () => speak(i) : undefined);
+
   const item = r.item;
   const elapsed =
     r.shownAt === undefined ? 0 : Math.round(performance.now() - r.shownAt);
@@ -1205,12 +1216,10 @@ function answer(ok: boolean) {
     practice?.(!!r.guess);
     r.points = points + Number(ok && !r.guess);
     save(i, answeredDay);
-    mount(
-      feedback(r, item, ok, delayed, ms, state.drawings?.[i]),
-      $("#feedback"),
-    );
+    showFeedback(r, item, ok, delayed, ms, state.drawings?.[i]);
   };
   r.regrade();
+  answerCue(ok, revealWord ? () => speak(i) : undefined);
 }
 draggableSheet(modal);
 modal.addEventListener("click", (e) => {

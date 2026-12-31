@@ -53,9 +53,41 @@ try {
   assert.equal(await record(), before);
   for (let i = 0; i < 4; i++) await tap("next");
   await check(".opts");
+  // Preparation must not expose the solution or move the answer grid
+  // when the guess control is removed. Compare layout coordinates, as
+  // the entire lesson can scale on short screens during feedback.
+  assert.equal(
+    await p.locator("#feedback :is(button,[data-result])").count(),
+    0,
+  );
+  const gridTop = () =>
+    p
+      .locator(".opts")
+      .evaluate(
+        (el) =>
+          (el as HTMLElement).offsetTop -
+          document.querySelector<HTMLElement>(".prompt")!.offsetTop,
+      );
+  const top = await gridTop();
   const id = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
   await p.tap('.opts button:not([data-a="answer' + id + '"])');
   await p.waitForSelector('#feedback [data-result="miss"]');
+  assert.equal(await gridTop(), top);
+  assert.equal(
+    await p
+      .locator(".opts")
+      .evaluate(
+        (el) =>
+          el
+            .getAnimations({ subtree: true })
+            .filter(
+              (a) =>
+                a instanceof CSSTransition &&
+                /color|filter/.test(a.transitionProperty),
+            ).length,
+      ),
+    0,
+  );
   await tap("guessed");
   await check("#feedback .primary");
   await p.screenshot({ path: "test-results/locked.png" });

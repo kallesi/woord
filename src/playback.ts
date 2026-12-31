@@ -27,7 +27,24 @@ export function preload(i: number) {
   }
   return packs.get(part)!;
 }
+// Keep the two brief result clips ready so an answer doesn't unload
+// the pronunciation decoder and open another WAV during the animation.
+const cues = new Map<string, HTMLAudioElement>();
+let activeCue: HTMLAudioElement | undefined;
+export function warmCues() {
+  if (!effects.enabled || cues.size) return;
+  for (const name of ["correct", "incorrect"]) {
+    const clip = new Audio();
+    clip.preload = "auto";
+    clip.src = "./effects/" + name + ".wav";
+    cues.set(name, clip);
+  }
+}
 export function stop() {
+  if (activeCue) {
+    if (!activeCue.paused) activeCue.pause();
+    activeCue = undefined;
+  }
   token++;
   player.removeEventListener("ended", finishCue);
   player.removeEventListener("error", finishCue);
@@ -83,6 +100,29 @@ function finishCue() {
   const callback = afterCue;
   afterCue = undefined;
   callback?.();
+}
+
+// Choice feedback uses a preloaded element on the gesture. Some iOS
+// versions only unlock one element. Fall back to the original shared
+// player in that case, and always use it for chained pronunciation.
+export function answerCue(ok: boolean, after?: () => void) {
+  const name = ok ? "correct" : "incorrect";
+  if (!effects.enabled) return after?.();
+  const clip = cues.get(name);
+  if (!after && clip && clip.readyState >= 2) {
+    stop();
+    const id = token;
+    mediaSession();
+    activeCue = clip;
+    if (clip.currentTime) clip.currentTime = 0;
+    void clip.play().catch(() => {
+      if (id !== token) return;
+      cues.delete(name);
+      effect(name);
+    });
+    return;
+  }
+  afterPrompt(() => effect(name, after));
 }
 
 // Share the media element unlocked by the user's tap. A new question or a

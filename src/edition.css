@@ -763,8 +763,7 @@ button,
 }
 @media (prefers-reduced-motion: no-preference) {
   .pair.matched,
-  .finish .celebrate,
-  .lesson #feedback:not(:empty) {
+  .finish .celebrate {
     animation: bloom 0.32s ease-out;
   }
   @keyframes bloom {
@@ -2011,7 +2010,7 @@ main.lesson {
 }
 @media (prefers-reduced-motion: no-preference) {
   .lesson #feedback:not(:empty) {
-    animation: result-in 190ms ease-out;
+    animation: result-in 150ms ease-out;
   }
   [data-result="hit"] .result-mark,
   .story-options [data-result="hit"],
@@ -2026,8 +2025,8 @@ main.lesson {
   }
   @keyframes result-in {
     from {
-      opacity: 0.4;
-      translate: 0 10px;
+      opacity: 0.7;
+      transform: translateY(5px);
     }
   }
   @keyframes result-pop {
@@ -2077,4 +2076,13 @@ html {
   width: 2.4em;
   border-bottom: 0.075em solid currentColor;
   vertical-align: baseline;
+}
+
+/* A disabled choice changes palette once, without repainting all four
+   buttons through intermediate colors during the pop or shake. */
+.lesson .opts button:disabled {
+  transition: none;
+}
+.lesson #actions + .guess {
+  margin: 16px auto 0;
 }
