@@ -107,3 +107,68 @@ export function reviewOrder(
   );
   return [...list].sort((a, b) => scores.get(b)! - scores.get(a)!);
 }
+
+// Optional practice only. Distances are first answers, not wall-clock minutes:
+// starting another session immediately must not reset the spacing. The existing
+// history also survives a reload, a confidence correction and a backup restore.
+export function extraPractice(
+  state: Progress,
+  deck: Deck,
+  pool: number[],
+  upcoming: number[] = [],
+  now = Date.now(),
+) {
+  const size = 10;
+  const recent = new Map<
+    number,
+    { distance: number; hits: number; correct: boolean }
+  >();
+  const history = state.history ?? [];
+  for (let j = history.length - 1; j >= 0; j--) {
+    const [at, id, , ok] = history[j];
+    if (now - at > DAY) continue;
+    const entry = recent.get(id);
+    if (entry) entry.hits++;
+    else
+      recent.set(id, {
+        distance: history.length - 1 - j,
+        hits: 1,
+        correct: !!ok,
+      });
+  }
+
+  // A missed word can return sooner. Each additional encounter today adds
+  // two batches of space. Established, accurate words get up to three more.
+  // Never suppress a word indefinitely when the learner has a small pool.
+  const gap = (id: number) => {
+    const entry = recent.get(id);
+    if (!entry) return 0;
+    const w = state.words[id];
+    const confident = entry.correct && !w.unsure;
+    const reliable = Math.max(
+      0,
+      2 * (w.right - (w.guessedRight ?? 0)) - w.count,
+    );
+    const target = Math.min(
+      120,
+      (confident ? 30 + 10 * Math.min(3, Math.floor(reliable / 3)) : 10) +
+        20 * (entry.hits - 1),
+    );
+    return Math.max(0, target - entry.distance);
+  };
+  const ready: number[] = [],
+    waiting: number[] = [];
+  for (const id of pool) (gap(id) ? waiting : ready).push(id);
+  // Use the normal risk model only within the eligible set. When no new
+  // material is allowed, fill from outside the last batch before reusing it.
+  const batch = reviewOrder(state, deck, ready, now)
+    .concat(upcoming.slice(0, size))
+    .slice(0, size);
+  if (upcoming.length || batch.length === size || !waiting.length) return batch;
+  const rank = (id: number) => {
+    const distance = recent.get(id)!.distance;
+    return distance < size ? 1000 - distance : gap(id);
+  };
+  waiting.sort((a, b) => rank(a) - rank(b));
+  return batch.concat(waiting.slice(0, size - batch.length));
+}

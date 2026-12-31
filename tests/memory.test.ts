@@ -2,6 +2,7 @@ import { emptyProgress } from "../src/backup.ts";
 import type { Deck } from "../src/model.ts";
 import {
   selectionMedians,
+  extraPractice,
   observe,
   priority,
   reviewOrder,
@@ -56,3 +57,38 @@ assert.deepEqual(selectionMedians(timed), {
 assert.deepEqual(reviewOrder(timed, timedDeck, [0, 5, 1], now), [1, 0, 5]);
 timed.words[0].due -= 2 * 86400000;
 assert.deepEqual(reviewOrder(timed, timedDeck, [1, 0], now), [0, 1]);
+
+// Even a card with overwhelming review priority must sit out extra sessions.
+// Equal timestamps simulate consecutive sessions with the browser clock frozen.
+const pool = Array.from({ length: 80 }, (_, i) => i);
+const rotation = emptyProgress();
+const cards: Deck = pool.map(() => deck[0]);
+for (const id of pool)
+  rotation.words[id] = { ...easy, due: now + id * 86400000 };
+rotation.history = [];
+const log = (id: number, ok = 1) =>
+  rotation.history!.push([now, id, "read", ok, 0, -1, 0, 500]);
+for (let batch = 0; batch < 7; batch++) {
+  const list = extraPractice(rotation, cards, pool, [], now);
+  assert.equal(list.length, 10);
+  for (const id of list) log(id);
+}
+assert.equal(new Set(rotation.history.map((row) => row[1])).size, 70);
+rotation.history = [];
+log(0);
+log(0);
+log(1);
+log(2, 0);
+for (let i = 0; i < 60; i++) log(79);
+const selection = extraPractice(rotation, cards, pool, [], now);
+assert(!selection.includes(0));
+assert(selection.includes(1));
+assert(selection.includes(2));
+assert(!selection.includes(79));
+assert.deepEqual(extraPractice(rotation, cards, [79], [90, 91], now), [90, 91]);
+assert.deepEqual(extraPractice(rotation, cards, [79, 0], [], now), [0, 79]);
+assert.deepEqual(extraPractice(rotation, cards, [79], [], now), [79]);
+assert.deepEqual(
+  extraPractice(rotation, cards, [79, 0], [], now + 86400001),
+  [0, 79],
+);

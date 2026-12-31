@@ -176,3 +176,7 @@ The scheduler and FSRS scoring stay on the lesson path. The app captures the FSR
 - Group accuracy requires ten answers. Mastery averages require five first masteries. Study time joins consecutive answers up to 90 seconds apart. Efficiency requires 30 estimated minutes, ten new words and ten delayed answers. The numerator counts distinct new words later recalled successfully. Comparisons are descriptive and depend on which tasks were practiced. The bounded history can truncate busy weeks.
 
 Run `node tests/insights.test.ts` for numerical checks and `node tests/insights-browser.test.ts` after a build for offline phone and desktop coverage.
+
+### Extra practice after daily goals
+
+Scheduled reviews and planned introductions keep their existing priority. After both goals are met, optional practice uses the last 24 hours of first answers in the existing rolling history. A missed or uncertain word rests for 10 intervening answers. A confident success rests for 30–60 depending on past accuracy. Each additional appearance adds 20, capped at 120. These are adjustable product heuristics. The recall model ranks eligible cards and a shuffle breaks ties. If the pool is too small, fill from the cards closest to eligibility while keeping the last ten answers out whenever possible. Where a unique cue or sentence is available, returning cards alternate between recognition and production. This selection rule changes neither grading nor scheduled review intervals.

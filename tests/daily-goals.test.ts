@@ -150,6 +150,28 @@ try {
   for (let i = 177; i < 197; i++) assert.equal(words[i].level, 1);
   assert.equal(words[197].count, 1);
   assert.equal(Object.keys(words).length, 198);
+  // Once Adaptive switches to optional practice, the twenty just answered
+  // must rest, even across a reload and with all timestamps identical.
+  await tap("goal");
+  await tap("set2");
+  assert.match(await page.innerText(".hero"), /Practice words/);
+  const seen = new Set<number>();
+  for (let batch = 0; batch < 3; batch++) {
+    if (batch === 1) await page.reload();
+    await tap("daily");
+    for (let i = 0; i < 10; i++) {
+      const index =
+        parseInt((await page.innerText(".prompt small")).slice(1)) - 1;
+      assert.ok(index < 177 || index === 197);
+      assert(!seen.has(index), "Repeated extra word " + index);
+      seen.add(index);
+      await correct();
+      await tap("next");
+    }
+    await page.waitForSelector(".finish");
+    await tap("exit");
+  }
+  assert.equal(seen.size, 30);
   // Same target date and review roster across modes, including a reload.
   await page.evaluate(() => {
     localStorage["woord-v1"] = JSON.stringify({

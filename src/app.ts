@@ -65,7 +65,12 @@ import { activity, practiceAttempt, totals } from "./activity.ts";
 import { gradeableAttempt, unsureCredit } from "./review.ts";
 import { garden } from "./garden.ts";
 import { research } from "./research.ts";
-import { reviewOrder, threshold, selectionMedians } from "./memory.ts";
+import {
+  extraPractice,
+  reviewOrder,
+  threshold,
+  selectionMedians,
+} from "./memory.ts";
 import {
   afterPrompt,
   answerCue,
@@ -229,15 +234,18 @@ function daily(p = plan()) {
       .sort((a, b) => state.words[a].due - state.words[b].due)
       .slice(0, 10);
   if (p.fresh) return p.upcoming.slice(0, Math.min(10, p.fresh));
-  if (p.limited)
-    return reviewOrder(
-      state,
-      deck,
-      ids.filter((i) => !retired(i) && !!rec(i)),
-    ).slice(0, 10);
-  return reviewOrder(state, deck, ids.filter(due))
-    .concat(p.upcoming)
-    .slice(0, 10);
+  // Keep the existing extra-new option unless the adaptive budget is full.
+  // A finished deck uses the same rotation instead of random sampling.
+  const practiceOnly = p.limited || !p.upcoming.length;
+  const pool = practiceOnly
+    ? available().filter((i) => rec(i))
+    : ids.filter(due);
+  return extraPractice(
+    state,
+    deck,
+    shuffle(pool),
+    practiceOnly ? [] : p.upcoming,
+  );
 }
 const meter = (n: number) =>
   `<div class="meter"><div style="width:${Math.min(n * 100, 100)}%"></div></div>`;
@@ -994,10 +1002,11 @@ function start(mode: string, list: number[]) {
   if (!list.length)
     return toast(t("All words set aside. Restore some in the word bank."));
   navigator.storage?.persist?.().catch(() => {});
+  const goals = dailyTargets(day());
   round = {
     badge: milestone(state),
     mode,
-    goals: dailyTargets(day()),
+    goals,
     total: list.length,
     score: 0,
     attempts: 0,
@@ -1006,6 +1015,11 @@ function start(mode: string, list: number[]) {
     queue: [],
     done: 0,
   };
+  const extra = mode === "Daily lesson" && !goals.fresh && !goals.reviews.size;
+  const previous = new Map<number, string>();
+  if (extra) {
+    for (const [, id, format] of state.history ?? []) previous.set(id, format);
+  }
   for (let j = 0; j < list.length;) {
     const group = list.slice(j, j + 4);
     if (mode === "Daily lesson" && rec(group[0])) {
@@ -1024,10 +1038,25 @@ function start(mode: string, list: number[]) {
         spell:
           mode === "In context" ||
           (mode === "Daily lesson" &&
-            ([1, 3, 5, 6, 7].includes(rec(i)?.level) || rec(i)?.unsure) &&
+            (extra && rec(i) && previous.has(i)
+              ? previous.get(i) === "read"
+              : [1, 3, 5, 6, 7].includes(rec(i)?.level) || rec(i)?.unsure) &&
             (!!gaps[i] || uniqueCue.has(i))),
       })),
     );
+  }
+  // In very small pools even a shuffled group could start on the last card.
+  if (
+    extra &&
+    round.queue.length > 1 &&
+    round.queue[0].i === state.history?.at(-1)?.[1]
+  ) {
+    const other = round.queue.findIndex((q) => q.i !== round!.queue[0].i);
+    if (other > 0)
+      [round.queue[0], round.queue[other]] = [
+        round.queue[other],
+        round.queue[0],
+      ];
   }
   // Separate new-word repetitions from the guided first pass.
   const repeats = shuffle(
