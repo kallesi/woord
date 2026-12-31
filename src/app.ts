@@ -221,11 +221,17 @@ const streak = () => {
   return n;
 };
 function daily(p = plan()) {
-  const reviews = reviewOrder(state, deck, p.reviews);
-  const fresh = p.upcoming;
-  if (!reviews.length && !p.fresh)
-    return reviewOrder(state, deck, ids.filter(due)).concat(fresh).slice(0, 10);
-  return reviews.concat(fresh.slice(0, p.fresh)).slice(0, 10);
+  // Keep the entire batch focused on reviews, even when fewer than ten
+  // remain. Offer later-today cards before any extra introductions.
+  if (p.reviews.length) return reviewOrder(state, deck, p.reviews).slice(0, 10);
+  if (p.later.length)
+    return [...p.later]
+      .sort((a, b) => state.words[a].due - state.words[b].due)
+      .slice(0, 10);
+  if (p.fresh) return p.upcoming.slice(0, Math.min(10, p.fresh));
+  return reviewOrder(state, deck, ids.filter(due))
+    .concat(p.upcoming)
+    .slice(0, 10);
 }
 const meter = (n: number) =>
   `<div class="meter"><div style="width:${Math.min(n * 100, 100)}%"></div></div>`;
@@ -443,14 +449,13 @@ function badges() {
 function home() {
   const p = plan();
   nextReviewTime = Math.min(...p.later.map((id) => state.words[id].due));
-  let list = daily(p),
-    n = list.filter(due).length;
+  const list = daily(p);
   const date = new Date().toLocaleDateString(locale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  return html`${hero(date, p, list, n)}${forecastCard(state, p, report?.finish?.mid)}${practice()}
+  return html`${hero(date, p, list)}${forecastCard(state, p, report?.finish?.mid)}${practice()}
     <div class="learn-side">
       ${fragment(garden(p.studied, p.mastered))}
       <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
@@ -1104,14 +1109,16 @@ function next() {
       awards.push(earned.studied.last + text(" words studied", " 个已学词"));
     if (earned.last > r.badge.last)
       awards.push(earned.last + text(" words recalled", " 个已回忆词"));
-    const { pending } = plan();
+    const remaining = plan();
     const followup =
-      r.mode === "Daily lesson" && pending > 0
+      r.mode === "Daily lesson" && remaining.pending > 0
         ? btn(
             "daily",
-            t("Continue") +
+            (remaining.reviewsLeft
+              ? text("Review now", "开始复习")
+              : t("Continue")) +
               " · " +
-              Math.min(10, pending) +
+              daily(remaining).length +
               text(" words", " 个词") +
               icon("arrow-right"),
             "primary",
@@ -1298,6 +1305,8 @@ function answer(ok: boolean) {
       ms ?? 0,
       durationMs <= 90000 ? durationMs : 0,
     );
+    if (r.goals?.date !== today) r.goals = dailyTargets(today);
+    const goals = r.goals;
     const apply = gradeableAttempt(
       state,
       i,
@@ -1307,11 +1316,10 @@ function answer(ok: boolean) {
       ok,
       skill,
       ms,
+      r.mode === "Daily lesson" && goals.reviews.has(i),
     );
     const score = r.score;
     answeredDay = today;
-    if (r.goals?.date !== today) r.goals = dailyTargets(today);
-    const goals = r.goals;
     const reached =
       !state.words[i] && goals.fresh > 0 && --goals.fresh === 0
         ? "fresh"

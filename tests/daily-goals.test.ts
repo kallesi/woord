@@ -59,6 +59,8 @@ try {
   );
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await tap("next");
+  await page.waitForSelector(".finish");
+  await tap("daily");
   await tap("next");
   await tap("next");
   await correct();
@@ -88,7 +90,69 @@ try {
   await tap("set6");
   assert.match(await tracks.first().innerText(), /^2\/1\d/);
   assert.equal(await tracks.last().innerText(), "1/1");
-  console.log("Daily goals, awards, persistence and pacing passed");
+  // Reproduce a completed new-word quota and 123/143 reviews, all twenty
+  // remaining cards scheduled after the current time. Tomorrow is excluded.
+  await page.clock.setFixedTime(new Date(2026, 11, 31, 14, 20));
+  await page.evaluate(() => {
+    const now = new Date();
+    const day = [now.getFullYear(), now.getMonth() + 1, now.getDate()].join(
+      "-",
+    );
+    const later = new Date(now).setHours(22);
+    const tomorrow = new Date(now).setHours(24, 0, 0, 0);
+    const ids = Array.from({ length: 198 }, (_, i) => i);
+    localStorage["woord-v1"] = JSON.stringify({
+      stars: [],
+      plan: { months: 6, start: +now },
+      days: { [day]: ids.slice(0, 177) },
+      words: Object.fromEntries(
+        ids.map((i) => [
+          i,
+          {
+            first: i < 54 ? day : "2026-12-01",
+            level: 0,
+            count: 1,
+            right: 0,
+            due: i >= 177 && i < 197 ? later : tomorrow,
+          },
+        ]),
+      ),
+    });
+  });
+  await page.reload();
+  await page.waitForSelector(".daily-tracks");
+  assert.equal(await tracks.last().innerText(), "123/143");
+  assert.match(await page.innerText(".hero"), /Review now/);
+  await tap("daily");
+  for (let batch = 0; batch < 2; batch++) {
+    for (let i = 0; i < 10; i++) {
+      const index =
+        parseInt((await page.innerText(".prompt small")).slice(1)) - 1;
+      assert.ok(index >= 177 && index < 197);
+      await correct();
+      await tap("next");
+    }
+    await page.waitForSelector(".finish");
+    if (!batch) {
+      assert.match(
+        await page.innerText(".finish [data-a=daily]"),
+        /Review now.*10/,
+      );
+      await tap("daily");
+    }
+  }
+  await tap("exit");
+  assert.equal(await tracks.last().innerText(), "143/143");
+  assert.match(await page.innerText(".hero"), /Daily goal reached/);
+  const words = await page.evaluate(
+    () => JSON.parse(localStorage["woord-v1"]).words,
+  );
+  for (let i = 177; i < 197; i++) assert.equal(words[i].level, 1);
+  assert.equal(words[197].count, 1);
+  assert.equal(Object.keys(words).length, 198);
+  console.log(
+    "Daily goals, review-only batches, awards, persistence and pacing passed",
+  );
 } finally {
   await browser.close();
   server.httpServer.close();

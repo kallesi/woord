@@ -31,14 +31,9 @@ export function navigation(page: number, days: number) {
     </aside>
   </div>`;
 }
-export function hero(
-  date: string,
-  p: ReturnType<typeof pace>,
-  list: number[],
-  due: number,
-) {
+export function hero(date: string, p: ReturnType<typeof pace>, list: number[]) {
   const started = p.learned || p.reviewed;
-  const complete = !p.pending && !p.later.length && p.total > 0;
+  const complete = !p.pending && p.total > 0;
   const track = (name: string, done: number, target: number) =>
     html` <span class="daily-track">
       <span
@@ -69,13 +64,13 @@ export function hero(
       </button>
       <h1>${complete ? "Goed zo!" : started ? "Welkom!" : "Hallo!"}</h1>
       <div class="meta">
-        ${complete ? t("Daily goal reached") : !p.pending ? t("All caught up") : due ? t("Time to review") : list.length ? topic[list[0]] || t("Today’s Dutch") : t("All caught up")}
+        ${complete ? t("Daily goal reached") : !p.pending ? t("All caught up") : p.reviewsLeft ? t("Time to review") : list.length ? topic[list[0]] || t("Today’s Dutch") : t("All caught up")}
       </div>
       <div class="lesson-count">
         ${list.length ? (zh ? "本课 " + list.length + " 个词" : list.length + (list.length === 1 ? " word" : " words") + " this lesson") : ""}
       </div>
       <button data-a="daily" class="primary">
-        ${!list.length ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
+        ${p.reviewsLeft ? text("Review now", "开始复习") : !list.length ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
       </button>
     </section>
     <button class="daily-tracks" data-a="today">
@@ -88,7 +83,7 @@ export function hero(
       </span>
       ${track(text("New words", "新词"), p.completed, p.quota)}
       ${track(text("Reviews", "复习"), p.reviewed, p.reviewGoal)}
-      ${p.later.length ? html`<small>${zh ? "今日稍后还有 " + p.later.length + " 个词待复习" : p.later.length + " due later today"}</small>` : nothing}
+      ${p.later.length ? html`<small>${zh ? "今日稍后到期的 " + p.later.length + " 个词可提前复习" : p.later.length + " due later today · available now"}</small>` : nothing}
     </button>`;
 }
 const modes = [

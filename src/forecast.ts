@@ -64,8 +64,8 @@ export function pace(
     mastered = 0,
     steps = 0,
     reviewed = 0;
-  // Count through local midnight (including 23/25-hour days), but keep
-  // future cards out of the playable queue until their scheduled time.
+  // Count through local midnight (including 23/25-hour days). Keep due
+  // and later-today words separate so overdue reviews always go first.
   const midnight = new Date(now);
   midnight.setHours(24, 0, 0, 0);
   const reviews: number[] = [];
@@ -108,8 +108,9 @@ export function pace(
   const slots = days - reserve + 1;
   const quota = introductions(effortLeft, 0, slots);
   const fresh = Math.min(unseen, Math.max(0, quota - learned));
-  const pending = fresh + reviews.length;
-  const reviewGoal = reviewed + reviews.length + later.length;
+  const reviewsLeft = reviews.length + later.length;
+  const pending = fresh + reviewsLeft;
+  const reviewGoal = reviewed + reviewsLeft;
   // Only current scheduled recall levels count. Retention levels above five
   // cannot offset missing steps on a different word.
   const stepGoal = (mastered + remaining) * 5;
@@ -126,6 +127,7 @@ export function pace(
     reviews,
     later,
     reviewGoal,
+    reviewsLeft,
     quota,
     effortLeft,
     weights: workload?.weights,

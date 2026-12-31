@@ -17,8 +17,11 @@ export function recordAttempt(
   { ok, guessed, typed }: { ok: boolean; guessed: boolean; typed: boolean },
   now: number,
   uncertain = false,
+  dailyReview = false,
 ) {
-  const scheduled = !w.due || w.due <= now;
+  // A daily-goal review is eligible by calendar day. FSRS and the 30-day
+  // check still use the real elapsed time, and extra practice stays separate.
+  const scheduled = dailyReview || !w.due || w.due <= now;
   const success = ok && !guessed;
   const hard = success && uncertain;
   const delayed =
@@ -63,6 +66,7 @@ export function gradeableAttempt(
   ok: boolean,
   skill: "typing" | "listening" | "context" | undefined,
   ms?: number,
+  dailyReview = false,
 ) {
   const before = state.words[id] ?? {
     first,
@@ -84,6 +88,7 @@ export function gradeableAttempt(
       { ok, guessed, typed: skill === "typing" || skill === "context" },
       now,
       uncertain,
+      dailyReview,
     );
     if (!ok || guessed || uncertain) delete w.selection;
     else if (ms !== undefined)

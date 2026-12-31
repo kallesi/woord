@@ -225,7 +225,7 @@ assert.equal(projection([...Array(14).fill(0), 20]).history, false);
 assert.equal(projection([...Array(14).fill(5), 20]).daily, 5);
 
 // A day's goal includes overdue and later-today words, never tomorrow's.
-// The playable queue must still respect exact intervals.
+// Both queues contribute to the remaining daily sessions.
 const scheduled: Progress = {
   stars: [],
   days: {},
@@ -239,6 +239,7 @@ const scheduled: Progress = {
 };
 const morning = pace(scheduled, 2000, day, 6, now);
 assert.equal(morning.reviewGoal, 2);
+assert.equal(morning.pending, morning.fresh + 2);
 assert.deepEqual(morning.later, [1]);
 assert.deepEqual(morning.reviews, [0]);
 scheduled.days[day] = [0, 0];
