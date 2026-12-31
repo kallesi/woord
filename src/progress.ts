@@ -78,6 +78,8 @@ export function openProgress(key: string, size: number) {
       activity: counters ? { [id]: counters } : undefined,
       days: today && value.days[today] ? { [today]: value.days[today] } : {},
       drawings: undefined,
+      // Only the newest first answer can change during an interaction.
+      history: value.history?.slice(-1),
     });
   }
   function prepare(value: Progress, stage = true) {

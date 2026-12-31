@@ -62,26 +62,93 @@ export function bindTiles(
   const letters = shuffle([...word, ...extra]);
   if (letters.join("").startsWith(word)) letters.reverse();
   const picked: HTMLButtonElement[] = [];
-  function draw() {
-    const spelling = picked.map((b) => b.textContent).join("");
-    slots.textContent = spelling + "·".repeat(word.length - picked.length);
-    undo.disabled = !picked.length;
-    if (picked.length === word.length) answer(spelling === word);
+  // One destination per letter keeps the word width constant, including
+  // repeated letters. Animate the destination from the tapped key's bounds.
+  const targets = Array.from(word, () => {
+    const target = document.createElement("span");
+    target.textContent = "·";
+    slots.append(target);
+    return target;
+  });
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  undo.disabled = true;
+  function pick(button: HTMLButtonElement) {
+    if (button.disabled || picked.length === word.length) return;
+    const target = targets[picked.length];
+    const duration = reduced.matches ? 0 : 145;
+    // Batch geometry reads before any DOM changes. Account for the lesson
+    // scale on small screens so the flight starts exactly under the finger.
+    const from = button.getBoundingClientRect(),
+      to = target.getBoundingClientRect();
+    const scale = main.getBoundingClientRect().width / main.offsetWidth || 1;
+    const dx = (from.left - to.left + (from.width - to.width) / 2) / scale;
+    const dy = (from.top - to.top + (from.height - to.height) / 2) / scale;
+    picked.push(button);
+    button.disabled = true;
+    target.textContent = button.textContent;
+    undo.disabled = false;
+    const flight = duration
+      ? target.animate(
+          [
+            { transform: `translate3d(${dx}px,${dy}px,0) scale(1.22)` },
+            { transform: "translate3d(0,0,0) scale(1)" },
+          ],
+          { duration, easing: "cubic-bezier(.16,.76,.32,1)" },
+        )
+      : null;
+    if (picked.length === word.length) {
+      undo.disabled = true;
+      const correct = picked.map((b) => b.textContent).join("") === word;
+      const submit = () => {
+        // Never let an animation from a dismissed lesson grade a new card.
+        if (slots.isConnected) answer(correct);
+      };
+      if (flight) flight.finished.then(submit, submit);
+      else submit();
+    }
   }
   for (const letter of letters) {
     const button = document.createElement("button");
     button.textContent = letter;
-    button.onclick = () => {
-      button.disabled = true;
-      picked.push(button);
-      draw();
-    };
+    button.onclick = () => pick(button);
     tray.append(button);
   }
   undo.onclick = () => {
     const last = picked.pop();
-    if (last) last.disabled = false;
-    draw();
+    if (!last) return;
+    last.disabled = false;
+    const target = targets[picked.length];
+    target.getAnimations().forEach((a) => a.cancel());
+    target.textContent = "·";
+    undo.disabled = !picked.length;
   };
-  draw();
 }
+
+// Desktop keys trigger exactly the same controls as tapping. No document
+// listeners are retained per lesson, and IME / editing shortcuts pass through.
+document.addEventListener("keydown", (event) => {
+  if (
+    event.defaultPrevented ||
+    event.isComposing ||
+    event.ctrlKey ||
+    event.metaKey ||
+    event.altKey ||
+    event.repeat ||
+    document.querySelector("dialog[open]") ||
+    document.activeElement?.matches("input,textarea,[contenteditable]")
+  )
+    return;
+  const task = document.querySelector<HTMLElement>("main.lesson .tile-task");
+  if (!task) return;
+  const key = event.key.toLowerCase();
+  const button =
+    key === "backspace"
+      ? task.querySelector<HTMLButtonElement>(".undo-tile")
+      : Array.from(
+          task.querySelectorAll<HTMLButtonElement>(".letters button:enabled"),
+        ).find((b) => b.textContent === key);
+  if (button) {
+    event.preventDefault();
+    button.click();
+  }
+});

@@ -47,8 +47,12 @@ export function masteryProgress(p: ReturnType<typeof pace>) {
     <span class="mastery-numbers"><span>${mastered}</span><span>${learning}</span></span>`;
   return { markup, label };
 }
-export function forecastCard(state: Progress, p: ReturnType<typeof pace>) {
-  const f = forecast(state, p);
+export function forecastCard(
+  state: Progress,
+  p: ReturnType<typeof pace>,
+  simulatedDays?: number,
+) {
+  const f = forecast(state, p, new Date(), simulatedDays);
   const title = f.estimated
     ? longDate(f.estimated)
     : f.active

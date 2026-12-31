@@ -22,6 +22,7 @@ export interface Lesson {
   lock?: boolean;
   guess?: boolean;
   shownAt?: number;
+  promptAt?: number;
   regrade?: () => void;
   test?: {
     pool: number[];

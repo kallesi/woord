@@ -38,6 +38,7 @@ export interface Activity {
   replay?: number;
 }
 export interface Progress {
+  history?: import("./history.ts").Observation[];
   drawings?: Record<number, string>;
   activity?: Record<number, Activity>;
   words: Record<number, Word>;

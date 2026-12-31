@@ -191,6 +191,10 @@ ${
 <p>通常间隔 1、3、7、14、30、60 和 120 天复习。累计 20 次间隔至少十分钟的答题后，设备会优先安排容易忘记的词。</p>
 <p>30 天回忆仅计掌握后间隔至少 30 天的最近一次到期拼写成绩。猜测与错误不算通过。</p>
 <p>ben 和 zijn 等不同词形分开统计。测试跳过的词不计入掌握数。回忆里程碑仅统计首次尝试答对且未标记猜测的词，每个词只计一次。</p></details>
+<details><summary>学习分析原理</summary>
+<p>本机会保留最近 2,048 次首次答题的时间、题型、结果与预测，备份也包含这些记录。每周比较和学习规律根据这些记录计算。某个时段的正确率较高也可能与词汇难度或题型有关。</p>
+<p>记忆地图使用 FSRS。预测掌握日期时，系统根据延迟回忆成绩和词长学习个人校准参数，每次先验证预测再学习。日期范围表示延续当前学习习惯时，模拟结果中间的 80%。</p>
+<p>相关研究见 <a href="https://aclanthology.org/P16-1174/" target="_blank" rel="noopener noreferrer">Settles &amp; Meeder (2016), A Trainable Spaced Repetition Model for Language Learning</a>。</p></details>
 <details><summary>材料与许可</summary><p>词表根据 OpenSubtitles 2018 和 <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave 的 FrequencyWords</a> 改编，采用 <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a> 许可。释义随语境变化，词表包含俚语和成人用语。</p><p><a href="./credits.html">录音来源及致谢</a></p></details>`
     : `<h4>Your study plan</h4>
 <details><summary>Vocabulary and the CEFR</summary><p>The <a href="https://www.coe.int/en/web/common-european-framework-reference-languages/table-1-cefr-3.3-common-reference-levels-global-scale" target="_blank" rel="noopener noreferrer">Council of Europe’s CEFR scale</a> describes communication skills. Woord uses familiar phrases, routine situations and reasons or opinions to organize A1, A2 and B1 practice. See Skill stats in Progress for your listening and sentence results.</p></details>
@@ -202,6 +206,10 @@ ${
 <p><b>Smart reviews.</b> The usual gaps are 1, 3, 7, 14, 30, 60 and 120 days. After 20 answers spaced at least ten minutes from the previous attempt on each word, your device uses your answer history to prioritize words you’re likely to forget.</p>
 <p><b>30-day recall.</b> Each word contributes its latest due typed answer after mastery and a gap of 30 days or more. Marked guesses and misses count as unsuccessful. Prompts can include a first letter or a sentence.</p>
 <p><b>Progress.</b> Inflections such as <i>ben</i> and <i>zijn</i> count separately. Placement skips stay separate from mastery. Recall milestones count each word once, on a first-try success without a marked guess.</p></details>
+<details><summary>How learning insights work</summary>
+<p>Woord saves up to 2,048 recent first answers on this device. Your backup includes their times, task types, results and predictions. Weekly comparisons and study patterns use this history. A stronger result at a particular hour may reflect easier words or a different mix of exercises.</p>
+<p>The memory map uses FSRS. For the mastery timeline, Woord learns a personal adjustment from your delayed recall and word length. It tests each prediction before learning from the answer. The date range shows the middle 80% of simulated outcomes if your study habits continue.</p>
+<p>Related research on review history includes <a href="https://aclanthology.org/P16-1174/" target="_blank" rel="noopener noreferrer">Settles &amp; Meeder (2016), A Trainable Spaced Repetition Model for Language Learning</a>.</p></details>
 <details><summary>Materials & licensing</summary>
 <p>The filtered deck and English glosses adapt <a href="https://github.com/hermitdave/FrequencyWords/blob/master/content/2018/nl/nl_50k.txt">Hermit Dave’s FrequencyWords</a> from OpenSubtitles 2018 under <a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Meanings depend on context. The deck includes slang and adult language.</p>
 <p><a href="./credits.html">Pronunciation sources and credits</a></p></details>`

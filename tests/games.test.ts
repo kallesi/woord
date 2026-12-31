@@ -92,12 +92,26 @@ try {
     assert.equal(await p.locator(".letters button").count(), word.length + 2);
     await tap(".letters button");
     await tap(".undo-tile");
-    for (const c of word)
-      await p
-        .locator(".letters button:enabled")
-        .filter({ hasText: c })
-        .first()
-        .tap();
+    if (!zh) {
+      await p.emulateMedia({ reducedMotion: "no-preference" });
+      assert(
+        await p.evaluate((key) => {
+          document.dispatchEvent(new KeyboardEvent("keydown", { key }));
+          return (
+            document.querySelector(".slots span")!.getAnimations().length === 1
+          );
+        }, word[0]),
+      );
+      await p.keyboard.press("Backspace");
+      assert.equal(await p.locator(".letters button:disabled").count(), 0);
+      await p.keyboard.type(word);
+    } else
+      for (const c of word)
+        await p
+          .locator(".letters button:enabled")
+          .filter({ hasText: c })
+          .first()
+          .tap();
     await p.waitForSelector("#feedback [data-result=hit]");
     await tap("[data-a=guessed]");
     const saved = await read();

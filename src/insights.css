@@ -1,0 +1,258 @@
+/* One compact report with progressively disclosed details on small screens. */
+.insights {
+  min-width: 0;
+  text-align: left;
+}
+.insights .weekly,
+.insights .horizons {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+  margin: 14px 0;
+}
+.weekly span,
+.horizons button {
+  border-radius: 12px;
+  background: var(--wash);
+  padding: 10px 4px;
+  display: grid;
+  gap: 4px;
+  text-align: center;
+  align-content: start;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+.weekly b,
+.horizons b {
+  font: 600 1.4rem/1.2 var(--serif);
+  color: var(--jade);
+}
+.insights .horizons {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.insights .horizons button[aria-pressed="true"] {
+  outline: 2px solid var(--jade);
+  outline-offset: -2px;
+}
+.insights .decay {
+  width: 100%;
+  height: auto;
+  display: block;
+  margin-top: 8px;
+}
+.insights .window {
+  padding: 12px;
+  background: var(--wash);
+  border-left: 3px solid var(--jade);
+  border-radius: 6px;
+  font-size: 0.92rem;
+  margin: 14px 0;
+}
+.insights details {
+  border-top: 1px solid var(--line);
+  margin-top: 10px;
+}
+.insights summary {
+  color: var(--seal);
+  cursor: pointer;
+  padding: 12px 0;
+  font-weight: 650;
+}
+.insights .ins-row,
+.skill-rate {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  font-size: 0.9rem;
+  gap: 12px;
+  margin: 10px 0;
+}
+.ins-row b {
+  white-space: nowrap;
+}
+.skill-rate span {
+  min-width: 37%;
+}
+.skill-rate i {
+  height: 7px;
+  flex: 1;
+  background: var(--wash);
+  border-radius: 9px;
+}
+.skill-rate em {
+  height: 100%;
+  display: block;
+  border-radius: inherit;
+  background: var(--jade);
+}
+.risk-map {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 4px;
+}
+.risk-map button {
+  padding: 2px;
+  display: block;
+}
+.risk-map button[aria-pressed="true"] {
+  outline: 2px solid var(--seal);
+}
+.risk-map svg {
+  width: 100%;
+  height: auto;
+  display: block;
+}
+.risk0 {
+  color: var(--line);
+}
+.risk1 {
+  color: #dc624b;
+}
+.risk2 {
+  color: #dfa336;
+}
+.risk3 {
+  color: #4b98ce;
+}
+.risk4 {
+  color: #239a79;
+}
+.risk-map path {
+  fill: currentColor;
+}
+.risk-key {
+  display: flex;
+  gap: 6px;
+  flex-wrap: wrap;
+  font-size: 0.78rem;
+  margin: 10px 0;
+}
+.risk-key i {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  background: currentColor;
+  margin-right: 4px;
+  border-radius: 3px;
+}
+.risk-list {
+  max-height: 300px;
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.risk-list button {
+  width: 100%;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  gap: 8px;
+  text-align: left;
+  border-top: 1px solid var(--line);
+  padding: 12px 0;
+  overflow-wrap: anywhere;
+}
+.risk-list span {
+  flex: 1;
+  color: var(--muted);
+  font-size: 0.88rem;
+}
+.risk-list strong {
+  color: var(--seal);
+}
+.tile-task .slots {
+  display: flex;
+  justify-content: center;
+  letter-spacing: normal;
+}
+.tile-task .slots span {
+  width: 1em;
+  min-width: 0;
+  display: block;
+  position: relative;
+  pointer-events: none;
+}
+.tile-task:has(.letters button:disabled) .slots {
+  color: var(--jade);
+}
+/* Scope grids to the normal tabs. Lessons use a separate locked viewport. */
+@media (min-width: 960px) {
+  .wrap,
+  main:not(.lesson, .welcome) {
+    width: min(1140px, 92%);
+  }
+  main[data-tab="0"]:not(.lesson, .welcome),
+  main[data-tab="2"]:not(.lesson, .welcome) {
+    display: grid;
+    grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+    column-gap: 24px;
+    align-items: start;
+  }
+  main[data-tab="0"]:not(.lesson, .welcome) > * {
+    grid-column: 1;
+    min-width: 0;
+  }
+  main[data-tab="0"]:not(.lesson, .welcome) > .dateline {
+    grid-column: 1/-1;
+  }
+  main[data-tab="0"]:not(.lesson, .welcome) > .learn-side {
+    grid-column: 2;
+    grid-row: 2/7;
+  }
+  main[data-tab] .goal {
+    flex-wrap: wrap;
+    gap: 12px;
+    padding: 20px;
+  }
+  main[data-tab] .goal .week {
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    border: 0;
+  }
+  main .learn-side .garden {
+    margin-top: 0;
+  }
+  main .learn-side .record {
+    grid-template-columns: 1fr;
+  }
+  main[data-tab="0"]:not(.lesson, .welcome) > :is(.lower, .atlas) {
+    grid-column: 1/-1;
+  }
+  main[data-tab="2"]:not(.lesson, .welcome) {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    row-gap: 16px;
+  }
+  main[data-tab="2"]:not(.lesson, .welcome) > * {
+    margin-block: 0;
+    min-width: 0;
+  }
+  main[data-tab="2"]:not(.lesson, .welcome) > :is(h2, .forecast-card, .atlas) {
+    grid-column: 1/-1;
+  }
+  main[data-tab="2"]:not(.lesson, .welcome) > .insights {
+    align-self: stretch;
+  }
+  main[data-tab="1"]:not(.lesson, .welcome) article {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: 26px;
+  }
+  main[data-tab="1"] article > :not(.entry) {
+    grid-column: 1/-1;
+  }
+  main[data-tab="1"] .filters {
+    flex-wrap: wrap;
+    overflow: visible;
+  }
+  main[data-tab="1"] .bank-search {
+    background: var(--surface);
+    padding: 8px 16px;
+    border: 1px solid var(--line);
+  }
+  main[data-tab="1"] .entry:hover {
+    background: var(--wash);
+  }
+  .lesson .letters button:enabled:hover {
+    border-color: var(--jade);
+  }
+}

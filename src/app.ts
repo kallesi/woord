@@ -7,11 +7,14 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
+import { observation } from "./history.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
 import "./start.css";
 import { bindAnswer } from "./typing.ts";
-import { wordRecall, recallSummary } from "./ui/recall.ts";
+import { wordRecall } from "./ui/recall.ts";
+import { insights, windowLabel } from "./ui/insights.ts";
+import type { Report, Snapshot } from "./insights.ts";
 import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
@@ -74,6 +77,7 @@ import "@fontsource-variable/source-serif-4";
 import "@fontsource-variable/dm-sans";
 import "./style.css";
 import "./edition.css";
+import "./insights.css";
 import { tabNavigation } from "./tabs.ts";
 import { changeSheet, draggableSheet, reveal } from "./motion.ts";
 
@@ -148,6 +152,7 @@ function warn(message: string) {
     t(message) + text(" Tap for recovery.", " 点按恢复。");
 }
 function save(id?: number, today?: string) {
+  tabViews.clear();
   try {
     if (id === undefined) progressStore.save(state);
     else progressStore.saveInteraction(state, id, today);
@@ -269,9 +274,88 @@ function compareGoals() {
       btn("timeline", t("View mastery timeline") + " " + icon("arrow-right")),
   );
 }
+// A single background job is shared by Learn, Progress and the timeline.
+// Invalidate on a graded answer, placement change, restore or local midnight.
+// Never apply a stale result to a new lesson or another restored record.
+let report: Report | undefined,
+  analyticsWorker: Worker | undefined,
+  analyticsDay = "",
+  failed = false,
+  horizon = 1,
+  block = -1,
+  job = 0;
+function invalidateInsights() {
+  tabViews.clear();
+  job++;
+  analyticsWorker?.terminate();
+  analyticsWorker = undefined;
+  report = undefined;
+  analyticsDay = "";
+  failed = false;
+}
+function requestInsights(index: number) {
+  const today = day();
+  if (analyticsDay && analyticsDay !== today) invalidateInsights();
+  if (analyticsDay || index === 1) return;
+  // A new learner has no basis for a simulation. Wait for Progress in that case.
+  if (index === 0) {
+    let spaced = 0;
+    for (const row of state.history ?? [])
+      if (row[5] >= 0 && row[2] !== "flash" && ++spaced === 20) break;
+    if (spaced < 20) return;
+  }
+  analyticsDay = today;
+  const token = ++job;
+  const finish = (data?: Report) => {
+    if (token !== job) return;
+    analyticsWorker?.terminate();
+    analyticsWorker = undefined;
+    report = data;
+    failed = !data;
+    tabViews.clear();
+    if (
+      !starting &&
+      !round &&
+      !game &&
+      (page === 2 || (page === 0 && data?.finish))
+    )
+      renderPage(main, page);
+  };
+  // Let the initial navigation frame paint before cloning history.
+  requestAnimationFrame(() =>
+    setTimeout(() => {
+      if (token !== job) return;
+      try {
+        const worker = (analyticsWorker = new Worker(
+          new URL("./analytics.worker.ts", import.meta.url),
+          { type: "module" },
+        ));
+        worker.onmessage = (e: MessageEvent<Report>) => finish(e.data);
+        worker.onerror = () => finish();
+        worker.postMessage({
+          words: state.words,
+          known: state.known ?? [],
+          history: state.history ?? [],
+          days: state.days,
+          lengths: deck.map(([w]) => w.length),
+          cognates: ids.filter((i) => !!links[deck[i][0]]),
+          now: Date.now(),
+        } satisfies Snapshot);
+      } catch {
+        finish();
+      }
+    }, 0),
+  );
+}
+function selectMemory(h: number, b: number) {
+  horizon = h;
+  block = b;
+  tabViews.delete(2);
+  renderPage(main, 2);
+}
 function timeline() {
   const p = plan(),
-    f = forecast(state, p);
+    f = forecast(state, p, new Date(), report?.finish?.mid);
   const row = (label: string, value: string | number) =>
     `<div><span>${label}</span><b>${value}</b></div>`;
   const delta = Math.abs(f.difference);
@@ -291,21 +375,31 @@ function timeline() {
  <span>${duration(p.months)} · ${f.started ? (zh ? "第 " + f.dayNumber + " 天" : "Day " + f.dayNumber) : text("Starts with your first answer", "首次答题后开始")}</span>
  <h3>${f.estimated ? longDate(f.estimated) : f.active ? t("Plan complete") : t("No active words")}</h3>
  <p>${f.estimated ? (f.history ? t("At your pace") + " · " + comparison : t("Plan estimate") + " · " + (f.days ? (zh ? "还剩 " + f.days + " 天" : f.days + " day" + (f.days === 1 ? "" : "s") + " left") : t("Today"))) : ""}</p>
+ ${report?.finish ? "<p>" + text("Middle 80% of simulations", "模拟结果中间 80%") + " · " + windowLabel(report.finish) + "</p>" : ""}
  ${progress.markup || progress.label}</section>
  <div class="forecast-list">
  ${row(t("Today’s new words"), p.learned + text(" of ", " / ") + p.quota)}
  ${row(t("Reviews left today"), p.reviews.length)}
- ${f.history ? row(zh ? "过去 " + f.span + " 天" : "Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + text(" new words/day", " 新词/天") : f.sessions + text(" study days", " 天有学习")) : ""}
- ${f.nextDate ? row(f.nextMark === 1 ? t("First word mastered") : f.nextMark!.toLocaleString("en-US") + text(" mastered", " 个已掌握"), formatDate(f.nextDate)) : ""}
- ${row(t("Last new word"), f.lastNew ? formatDate(f.lastNew) : t("None left"))}
+ ${f.history && !report?.finish ? row(zh ? "过去 " + f.span + " 天" : "Past " + f.span + " days", p.unseen ? f.daily.toFixed(1) + text(" new words/day", " 新词/天") : f.sessions + text(" study days", " 天有学习")) : ""}
+ ${!report?.finish && f.nextDate ? row(f.nextMark === 1 ? t("First word mastered") : f.nextMark!.toLocaleString("en-US") + text(" mastered", " 个已掌握"), formatDate(f.nextDate)) : ""}
+ ${report?.finish ? "" : row(t("Last new word"), f.lastNew ? formatDate(f.lastNew) : t("None left"))}
  ${row(t("Plan target"), formatDate(p.end))}
  </div>
  ${f.estimated && !f.history && f.span >= 3 ? (zh ? "<p>近期学习数据不足，暂时按计划估算。</p>" : "<p>Showing the plan until there’s recent study activity" + (p.unseen ? " with new words" : "") + ".</p>") : ""}
  <p>${f.active ? `<b>${p.steps.toLocaleString("en-US")} / ${p.stepGoal.toLocaleString("en-US")}</b> ${text("mastery steps", "个掌握步骤")} · ${p.unseen.toLocaleString("en-US")}${text(" unseen", " 个未学")}` : ""}${deck.length - f.active ? (f.active ? " · " : "") + (deck.length - f.active) + text(" set aside", " 个已跳过") : ""}</p>
  <details class="estimate-help"><summary>${t("How the dates are calculated")} ${icon("chevron-right")}</summary>
  <p>${text("Each word has five steps. Gold shows mastered words. Violet, blue, turquoise and green show steps one through four. Each correct scheduled answer adds one step up to five. A miss resets that word’s steps. Guesses and extra practice earn no steps. Words set aside are excluded.", "每个词分五步掌握。金色代表已掌握的词，紫色、蓝色、青色和绿色分别表示第一至第四步。按计划每答对一次前进一步，最多五步。答错会重置该词的进度。猜测与额外练习不增加步数，已跳过的词不计入总数。")}</p>
- <p>${text("After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.", "完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。")}</p>
- <p>${text("Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.", "近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。")}</p>
+ ${
+   report?.finish
+     ? "<p>" +
+       text(
+         "The median of 80 simulations uses your past 28 days of activity, including days off, current due dates, difficulty and the chance of missed answers. The range covers the middle 80% of simulated finishes.",
+         "80 次模拟的中位数根据最近最多 28 天的学习与休息、复习日期、难度和出错概率计算。区间表示中间的 80% 结果。",
+       ) +
+       "</p>"
+     : `<p>${text("After three full days, Woord uses up to 14 completed days of study history, including days off. It projects your average new-word workload and how long reviews typically wait for a study day. Today’s work counts immediately and joins the average tomorrow.", "完成三天后，Woord 会根据最近最多 14 个完整日历日（含休息日）的新词学习量和学习间隔，估算新词进度与复习等待时间。今天的进度立即计入，明天再纳入平均值。")}</p>
+ <p>${text("Without enough recent activity, the plan estimate assumes you meet each daily goal. Both estimates use current levels and due dates and assume successful future reviews.", "近期数据不足时，按每天完成目标估算。两种估算都考虑当前等级和复习日期，并假定今后复习都能答对。")}</p>`
+ }
  <p>${text("Daily goals follow the word order in your lessons. A longer word is budgeted up to 1.5× the study time of a short word, so some days have fewer new words.", "每日目标按课程词序分配。长词预计最多需要短词的 1.5 倍学习时间，因此每天的词数可能不同。")}</p>
  <p>${text("A new word needs five successful scheduled answers. The four review gaps add up to 25 days. The daily goal adjusts to your remaining time, up to 60 new words per day. Missed days, guesses and incorrect answers can move the estimate.", "每个新词需按计划答对五次，四次复习间隔共 25 天。每日新词目标随剩余时间调整，上限为 60 个。缺勤、猜测和答错都会影响预计日期。")}</p></details>
  ${btn("goal", t("Change study intensity"), "primary")}`,
@@ -346,9 +440,11 @@ function home() {
     day: "numeric",
     month: "long",
   });
-  return html`${hero(date, p, list, n)}${forecastCard(state, p)}${practice()}
-    ${fragment(garden(p.studied, p.mastered))}
-    <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
+  return html`${hero(date, p, list, n)}${forecastCard(state, p, report?.finish?.mid)}${practice()}
+    <div class="learn-side">
+      ${fragment(garden(p.studied, p.mastered))}
+      <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
+    </div>
     <div class="row lower">
       <h2>${t("Vocabulary")}</h2>
       <button data-a="p1" class="small">
@@ -392,8 +488,11 @@ let atlas: { zh: boolean; stages: Uint8Array; markup: string } | undefined;
 function stats() {
   const stages = Uint8Array.from(ids, stage);
   const previous = atlas;
-  if (previous && previous.zh === zh &&
-      stages.every((level, i) => level === previous.stages[i]))
+  if (
+    previous &&
+    previous.zh === zh &&
+    stages.every((level, i) => level === previous.stages[i])
+  )
     return previous.markup;
   // One SVG path per stage within each block.
   const labels = stageLabels();
@@ -448,7 +547,9 @@ function band(b: number) {
             deck[i][0] +
             " · " +
             deck[i][1] +
-            "<br><small>" + labels[stage(i)] + "</small></div>" +
+            "<br><small>" +
+            labels[stage(i)] +
+            "</small></div>" +
             (retired(i) ? btn("undo" + i, t("Restore"), "small") : "") +
             "</div>",
         )
@@ -496,6 +597,7 @@ function setKnown(list: number[], known: boolean, persist = true) {
   const set = new Set(state.known || []);
   for (const i of list) known ? set.add(i) : set.delete(i);
   state.known = [...set];
+  invalidateInsights();
   if (persist) save();
 }
 function adaptive() {
@@ -529,7 +631,7 @@ function progress() {
   const all = Object.values(state.words),
     total = all.reduce((a, r) => a + r.count, 0);
   return html`<h2>${t("Progress")}</h2>
-    ${forecastCard(state, p)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(recallSummary(state))}${fragment(retention())}${fragment(adaptive())}
+    ${forecastCard(state, p, report?.finish?.mid)}${insights(report, failed, horizon, block, selectMemory)}${statsCard(state)}${fragment(garden(p.studied, p.mastered))}${fragment(tracker())}${fragment(goal(p))}${fragment(stats())}${fragment(retention())}${fragment(adaptive())}
     <section class="box panel">
       <h3>${t("Learning history")}</h3>
       ${[
@@ -586,17 +688,50 @@ function render(animateFilter = false) {
   mount(navigation(page, streak()), head);
   renderPage(main, page, animateFilter);
 }
+// Reuse expensive deck summaries across quick tab switches. Never reuse
+// across a save, language change, calendar rollover or newly due review.
+// Keep search and filters live since they change on every keystroke.
+const tabViews = new Map<
+  number,
+  {
+    value: ReturnType<typeof home>;
+    expires: number;
+    language: boolean;
+    date: string;
+  }
+>();
+function dashboard(index: number) {
+  const now = Date.now(),
+    date = day(),
+    cached = tabViews.get(index);
+  if (
+    cached &&
+    cached.language === zh &&
+    cached.date === date &&
+    now < cached.expires
+  )
+    return cached.value;
+  let expires = now + 15000;
+  for (const id of ids) {
+    const due = state.words[id]?.due;
+    if (due > now && due < expires) expires = due;
+  }
+  const value = index === 0 ? home() : progress();
+  tabViews.set(index, { value, expires, language: zh, date });
+  return value;
+}
 function renderPage(target: HTMLElement, index: number, animateFilter = false) {
-  mount(
-    index === 0 ? home() : index === 1 ? bank(filter, q, search) : progress(),
-    target,
-  );
+  requestInsights(index);
+  target.dataset.tab = String(index);
+  mount(index === 1 ? bank(filter, q, search) : dashboard(index), target);
   if (index === 1) {
     const chips = target.querySelector<HTMLElement>(".filters")!;
     const chip = chips.querySelector<HTMLElement>(".active")!;
     // Opening the default filter needs no layout read before rendering rows.
     chips.scrollTo({
-      left: filter ? chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2 : 0,
+      left: filter
+        ? chip.offsetLeft - chips.clientWidth / 2 + chip.offsetWidth / 2
+        : 0,
       behavior:
         animateFilter &&
         matchMedia("(prefers-reduced-motion:no-preference)").matches
@@ -615,6 +750,8 @@ const navigate = tabNavigation(
   (target, index) => {
     page = index;
     main = target;
+    // A worker can finish while the destination is still under the finger.
+    if (index !== 1 && !tabViews.has(index)) renderPage(target, index);
     renderedDay = day();
     mount(navigation(page, streak()), head);
   },
@@ -799,13 +936,15 @@ function start(mode: string, list: number[]) {
   if (repeats.length > 1 && repeats[0].i === round.queue.at(-1)?.i)
     repeats.reverse();
   // Vary the practice pass without replacing scheduled recall or adding turns.
-  round.queue.push(...repeats.map((item, index) => {
-    const format = index % 3;
-    if (format === 0 && autoplay.enabled) return { ...item, canal: true };
-    if (format === 1 && deck[item.i][0].length > 1)
-      return { ...item, tiles: true };
-    return item;
-  }));
+  round.queue.push(
+    ...repeats.map((item, index) => {
+      const format = index % 3;
+      if (format === 0 && autoplay.enabled) return { ...item, canal: true };
+      if (format === 1 && deck[item.i][0].length > 1)
+        return { ...item, tiles: true };
+      return item;
+    }),
+  );
   round.total += repeats.length;
   head.hidden = true;
   lockLesson(main);
@@ -889,6 +1028,7 @@ function next() {
     return;
   }
   const { i } = r.item;
+  r.promptAt = document.hidden ? undefined : performance.now();
   r.lock = false;
   r.guess = false;
   mount(
@@ -908,20 +1048,27 @@ function next() {
     !document.hidden
   )
     r.shownAt = performance.now();
-  if (r.mode === "Listening" || (autoplay.enabled && !input && !r.item.tiles)) speak(i);
+  if (r.mode === "Listening" || (autoplay.enabled && !input && !r.item.tiles))
+    speak(i);
 }
 function interruptTiming() {
   if (round) round.shownAt = undefined;
 }
-document.addEventListener("visibilitychange", interruptTiming);
-window.addEventListener("blur", interruptTiming);
+function pauseTiming() {
+  interruptTiming();
+  if (round) round.promptAt = undefined;
+}
+document.addEventListener("visibilitychange", pauseTiming);
+window.addEventListener("blur", pauseTiming);
 function answer(ok: boolean) {
   const r = round!;
   if (r.lock) return;
   r.lock = true;
   if (!r.item) return;
   const { i, retry } = r.item;
-  const revealWord = autoplay.enabled && (!!r.item.tiles || !!main.querySelector("#actions input"));
+  const revealWord =
+    autoplay.enabled &&
+    (!!r.item.tiles || !!main.querySelector("#actions input"));
   effect(ok ? "correct" : "incorrect", revealWord ? () => speak(i) : undefined);
   const item = r.item;
   const elapsed =
@@ -960,6 +1107,25 @@ function answer(ok: boolean) {
           : r.mode === "Typing" || item.spell
             ? "typing"
             : undefined;
+    // Exclude interrupted prompts and idle time from speed analysis.
+    const durationMs =
+      r.promptAt === undefined ? 0 : Math.round(performance.now() - r.promptAt);
+    const record = observation(
+      state,
+      i,
+      skill === "listening"
+        ? "listen"
+        : skill === "typing"
+          ? "type"
+          : skill === "context"
+            ? "context"
+            : r.mode === "Flashcards"
+              ? "flash"
+              : "read",
+      now,
+      ms ?? 0,
+      durationMs <= 90000 ? durationMs : 0,
+    );
     const apply = gradeableAttempt(
       state,
       i,
@@ -976,6 +1142,8 @@ function answer(ok: boolean) {
     if (!answered.includes(i)) answered.push(i);
     grade = (guessed) => {
       const delayed = apply(guessed);
+      record(ok && !guessed);
+      invalidateInsights();
       r.score = score + Number(ok && !guessed);
       return delayed;
     };
@@ -1267,6 +1435,7 @@ function applyRestore(data: Progress) {
     return fileError(t("Could not restore progress. Check available storage."));
   }
   state = data;
+  invalidateInsights();
   if (starting) enterApp();
   blocked = "";
   $("#storage-warning")?.remove();
@@ -1359,7 +1528,12 @@ document.onclick = (e) => {
     results();
   }
   if (a.startsWith("hear")) {
-    if (round && (round.mode === "Listening" || round.item?.canal) && !round.lock && round.item?.i === n)
+    if (
+      round &&
+      (round.mode === "Listening" || round.item?.canal) &&
+      !round.lock &&
+      round.item?.i === n
+    )
       exposure(n, "replay");
     interruptTiming();
     speak(n);
@@ -1489,7 +1663,9 @@ document.onclick = (e) => {
       "<h3>" +
       deck[round!.item!.i][1] +
       "</h3>" +
-      (state.drawings?.[round!.item!.i] ? picture(round!.item!.i, state.drawings[round!.item!.i]) : "") +
+      (state.drawings?.[round!.item!.i]
+        ? picture(round!.item!.i, state.drawings[round!.item!.i])
+        : "") +
       example(round!.item!.i) +
       '<div class="opts">' +
       btn("miss", t("Again"), "secondary") +

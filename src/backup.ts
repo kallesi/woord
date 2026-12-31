@@ -1,3 +1,4 @@
+import { validHistory } from "./history.ts";
 import type { Deck, Progress } from "./model.ts";
 import { validRecall } from "./recall.ts";
 import { validModel } from "./memory.ts";
@@ -11,6 +12,7 @@ export function validate(s: Progress, size: number): Progress {
   const valid = (i: number) => Number.isInteger(i) && i >= 0 && i < size;
   const count = (n: number) => Number.isSafeInteger(n) && n >= 0;
   if (
+    (s.history !== undefined && !validHistory(s.history, size)) ||
     (s.drawings !== undefined &&
       (!s.drawings ||
         typeof s.drawings !== "object" ||
@@ -118,6 +120,7 @@ export function validate(s: Progress, size: number): Progress {
     known,
     model,
     deviceVoice,
+    history: s.history,
     activity: s.activity,
     drawings: s.drawings,
   };

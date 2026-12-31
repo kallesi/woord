@@ -143,6 +143,7 @@ export function forecast(
   state: Progress,
   p: ReturnType<typeof pace>,
   now = new Date(),
+  simulatedDays?: number,
 ) {
   const today = calendarDay(now);
   const dateAt = (offset: number) =>
@@ -150,6 +151,25 @@ export function forecast(
   const start =
     state.plan?.months === p.months ? new Date(state.plan.start) : now;
   const elapsed = Math.max(0, today - calendarDay(start));
+  // Once there is enough evidence, use the worker median consistently on
+  // both tabs and the timeline. Skip the older full-course projection.
+  if (simulatedDays !== undefined && p.remaining)
+    return {
+      active: p.mastered + p.remaining,
+      days: simulatedDays,
+      estimated: dateAt(simulatedDays),
+      nextMark: undefined,
+      nextDate: undefined,
+      lastNew: null,
+      dayNumber: elapsed + 1,
+      started: !!state.plan,
+      history: true,
+      span: 0,
+      daily: 0,
+      sessions: 0,
+      difference: simulatedDays - p.days,
+      delay: Math.max(0, simulatedDays - p.days),
+    };
   const skip = new Set(state.known);
   const events = new Map<number, number>();
   function add(day: number, count: number) {

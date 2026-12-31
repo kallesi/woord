@@ -50,8 +50,12 @@ export function scoreRecall(
 
 // A fixed future horizon avoids showing 100% immediately after every answer.
 export function weekRecall(word: Word, now: number) {
+  return recallAt(word, now, 7);
+}
+// All horizons use the same Rust forgetting curve, measured from the last score.
+export function recallAt(word: Word, now: number, horizon: number) {
   return word.fsrs
-    ? engine?.recall(word.fsrs.stability, age(word, now) + 7)
+    ? engine?.recall(word.fsrs.stability, age(word, now) + horizon)
     : undefined;
 }
 
