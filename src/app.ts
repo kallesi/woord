@@ -1092,13 +1092,13 @@ function interruptTiming() {
 // Touch-down acknowledges the press. Only a click commits an answer, so a
 // cancelled gesture never scores. Keep the visual independent of correctness.
 let pressedChoice: HTMLButtonElement | undefined;
-let pendingChoice: (() => void) | undefined;
+
 function releaseChoice() {
   pressedChoice?.classList.remove("pressing");
   pressedChoice = undefined;
 }
 document.addEventListener("pointerdown", (e) => {
-  if (!e.isPrimary || e.button !== 0 || pendingChoice) return;
+  if (!e.isPrimary || e.button !== 0) return;
   const button = (e.target as Element).closest<HTMLButtonElement>(
     ".lesson .opts button:enabled",
   );
@@ -1112,40 +1112,37 @@ for (const type of ["pointerup", "pointercancel"] as const) {
   });
 }
 
-function chooseButton(button: HTMLButtonElement, trusted: boolean) {
-  const r = round;
-  if (!r?.item || r.lock || pendingChoice) return;
-  const item = r.item;
-  const at = performance.now();
-  const commit = () => {
-    pendingChoice = undefined;
-    button.classList.remove("pressing");
-    if (round !== r || r.item !== item || r.lock) return;
-    const action = button.dataset.a!;
-    const ok = action === "hit" || action === "answer" + item.i;
-    if (!ok && action !== "miss") button.classList.add("wrong");
-    answer(ok, at);
+// Grade on click. Only the atomic storage write waits for a paint. Flush
+// before another action or suspension, even if animation frames are paused.
+let pendingSave: (() => void) | undefined;
+function flushAnswer() {
+  pendingSave?.();
+}
+function saveAfterResult(i: number, today?: string) {
+  flushAnswer();
+  const write = () => {
+    if (pendingSave !== write) return;
+    pendingSave = undefined;
+    clearTimeout(fallback);
+    save(i, today);
   };
-  // Short taps can start and finish in the same frame. Give the neutral
-  // press a paint before grading and saving, excluding that wait from timing.
-  if (!trusted || !button.closest(".opts")) return commit();
-  button.classList.add("pressing");
-  pendingChoice = commit;
+  pendingSave = write;
+  const fallback = setTimeout(write, 80);
   requestAnimationFrame(() => {
-    setTimeout(() => {
-      if (pendingChoice === commit) commit();
-    }, 0);
+    if (pendingSave === write) setTimeout(write, 0);
   });
 }
+window.addEventListener("pagehide", flushAnswer);
 function pauseTiming() {
   releaseChoice();
-  pendingChoice?.();
+  flushAnswer();
   interruptTiming();
   if (round) round.promptAt = undefined;
 }
 document.addEventListener("visibilitychange", pauseTiming);
 window.addEventListener("blur", pauseTiming);
-function answer(ok: boolean, at = performance.now()) {
+function answer(ok: boolean) {
+  const at = performance.now();
   const r = round!;
   if (r.lock) return;
   r.lock = true;
@@ -1260,15 +1257,18 @@ function answer(ok: boolean, at = performance.now()) {
     b.disabled = true;
     if (b.dataset.a === "answer" + i) b.classList.add("correct");
   });
-  if (!$(".opts")) $("#actions").innerHTML = "";
-  r.regrade = () => {
+  const choices = !!$(".opts");
+  if (!choices) $("#actions").innerHTML = "";
+  const updateResult = (deferSave = false) => {
     const delayed = grade(!!r.guess);
     practice?.(!!r.guess);
     r.points = points + Number(ok && !r.guess);
-    save(i, answeredDay);
+    if (deferSave) saveAfterResult(i, answeredDay);
+    else save(i, answeredDay);
     showFeedback(r, item, ok, delayed, ms, state.drawings?.[i]);
   };
-  r.regrade();
+  r.regrade = updateResult;
+  updateResult(choices);
   answerCue(ok, revealWord ? () => speak(i) : undefined);
 }
 draggableSheet(modal);
@@ -1527,7 +1527,7 @@ function applyRestore(data: Progress) {
   toast(t("Backup restored"));
 }
 document.onclick = (e) => {
-  pendingChoice?.();
+  flushAnswer();
   const b = (e.target as Element).closest("button");
   if (!b) return;
   const a = b.dataset.a || "",
@@ -1756,8 +1756,13 @@ document.onclick = (e) => {
       btn("hit", t("Got it"), "primary") +
       "</div>";
   }
-  if (a === "hit" || a === "miss" || a.startsWith("answer"))
-    return chooseButton(b, e.isTrusted);
+  if (a === "hit" || a === "miss" || a.startsWith("answer")) {
+    if (!round?.item || round.lock) return;
+    releaseChoice();
+    const ok = a === "hit" || a === "answer" + round.item.i;
+    if (!ok && a !== "miss") b.classList.add("wrong");
+    return answer(ok);
+  }
   if (a === "close") modal.close();
   if (a === "guide")
     popup(

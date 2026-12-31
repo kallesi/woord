@@ -101,8 +101,28 @@ try {
     assert.equal(await record(), ungraded);
   }
   assert.equal(colors[0], colors[1]);
+  // Observe the real tap as it bubbles past the app's document handler.
+  // Neither a timer nor a frame should stand between click and result.
+  await p.evaluate(() => {
+    const before = localStorage["woord-v1"];
+    window.addEventListener(
+      "click",
+      () => {
+        const shown = document.querySelector('#feedback [data-result="miss"]');
+        const pending = localStorage["woord-v1"] === before;
+        const blue = document.querySelector(".pressing");
+        window.dispatchEvent(new Event("pagehide"));
+        const flushed = localStorage["woord-v1"] !== before;
+        document.body.dataset.immediate = String(
+          !!shown && !blue && pending && flushed,
+        );
+      },
+      { once: true },
+    );
+  });
   await p.tap('.opts button:not([data-a="answer' + id + '"])');
   await p.waitForSelector('#feedback [data-result="miss"]');
+  assert.equal(await p.getAttribute("body", "data-immediate"), "true");
   assert.equal(await gridTop(), top);
   assert.equal(
     await p

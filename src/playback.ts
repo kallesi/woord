@@ -102,12 +102,15 @@ function finishCue() {
   callback?.();
 }
 
-// Choice feedback uses a preloaded element on the gesture. Some iOS
+// Use the gesture for locked audio and yield to paint once unlocked. Some iOS
 // versions only unlock one element. Fall back to the original shared
 // player in that case, and always use it for chained pronunciation.
 export function answerCue(ok: boolean, after?: () => void) {
   const name = ok ? "correct" : "incorrect";
   if (!effects.enabled) return after?.();
+  afterPrompt(() => playAnswerCue(name, after));
+}
+function playAnswerCue(name: "correct" | "incorrect", after?: () => void) {
   const clip = cues.get(name);
   if (!after && clip && clip.readyState >= 2) {
     stop();
@@ -122,7 +125,7 @@ export function answerCue(ok: boolean, after?: () => void) {
     });
     return;
   }
-  afterPrompt(() => effect(name, after));
+  effect(name, after);
 }
 
 // Share the media element unlocked by the user's tap. A new question or a
