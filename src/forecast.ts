@@ -1,6 +1,7 @@
 import { zh, locale } from "./locale.ts";
 import type { Progress } from "./model.ts";
 import {
+  dailyBudget,
   newCapacity,
   budgets,
   introductions,
@@ -117,7 +118,8 @@ export function pace(
   const reviewsLeft = reviews.length + later.length;
   const reviewGoal = reviewed + reviewsLeft;
   const planned = introductions(effortLeft, 0, slots);
-  const capacity = newCapacity(reviewGoal, state.paceLocked);
+  const budget = dailyBudget(state, now);
+  const capacity = newCapacity(reviewGoal, budget);
   const limited = planned > capacity;
   const quota = Math.min(planned, Math.max(learned, capacity));
   const fresh = Math.min(unseen, Math.max(0, quota - learned));
@@ -142,6 +144,7 @@ export function pace(
     quota,
     planned,
     limited,
+    budget,
     effortLeft,
     weights: workload?.weights,
     upcoming,
@@ -245,7 +248,7 @@ export function forecast(
     ),
   );
   function schedule(first: number, level: number, n: number) {
-    if (state.paceLocked || !p.unseen || !n) return;
+    if (!Number.isFinite(p.budget) || !p.unseen || !n) return;
     let d = first;
     while (d <= horizon) {
       if (d > 0) load.set(d, (load.get(d) ?? 0) + n);
@@ -255,8 +258,8 @@ export function forecast(
   }
   function room(d: number) {
     return d === 0
-      ? Math.max(0, newCapacity(p.reviewGoal, state.paceLocked) - p.learned)
-      : newCapacity(load.get(d) ?? 0, state.paceLocked);
+      ? Math.max(0, newCapacity(p.reviewGoal, p.budget) - p.learned)
+      : newCapacity(load.get(d) ?? 0, p.budget);
   }
   for (const id in state.words) {
     const w = state.words[+id];

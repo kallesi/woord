@@ -1,3 +1,4 @@
+import type { Progress } from "./model.ts";
 // Plan in twentieths of a standard introduction to keep daily boundaries exact.
 export const unit = 20;
 export function effort(word: string) {
@@ -39,11 +40,38 @@ export function introductions(
   return Math.min(60, Math.max(count, left - 60 * (slots - 1)));
 }
 
-// A daily lesson gives each new word a second pass. This is a soft budget
-// for planned answers, never a ceiling on reviews, corrections or retries.
-export const answerBudget = 180;
-export function newCapacity(reviews: number, locked = false) {
-  return locked
-    ? Infinity
-    : Math.max(0, Math.floor((answerBudget - reviews) / 2));
+// Work from complete local dates only. Daily IDs survive the rolling history
+// limit, so studying more today never displaces part of the baseline.
+// A new word is planned twice. Retries and repeated extras cannot inflate it.
+export function dailyBudget(
+  state: Pick<Progress, "days" | "words" | "paceLocked">,
+  now: Date,
+) {
+  if (state.paceLocked) return Infinity;
+  const loads: number[] = [];
+  for (let age = 1; age <= 14; age++) {
+    const date = new Date(
+      now.getFullYear(),
+      now.getMonth(),
+      now.getDate() - age,
+      12,
+    );
+    const key = [date.getFullYear(), date.getMonth() + 1, date.getDate()].join(
+      "-",
+    );
+    const ids = state.days[key];
+    if (!ids?.length) continue;
+    let load = 0;
+    for (const id of new Set(ids))
+      load += state.words[id]?.first === key ? 2 : 1;
+    loads.push(load);
+  }
+  if (loads.length < 3) return Infinity;
+  loads.sort((a, b) => a - b);
+  const mid = Math.floor(loads.length / 2);
+  // Even the smallest baseline can admit one new word on a review-free day.
+  return Math.max(2, (loads[mid] + loads[loads.length - 1 - mid]) / 2);
+}
+export function newCapacity(reviews: number, budget: number) {
+  return Math.max(0, Math.floor((budget - reviews) / 2));
 }

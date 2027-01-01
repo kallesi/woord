@@ -4,6 +4,8 @@ import type { Deck } from "./model.ts";
 export const breakMs = 10 * 60000;
 export type Load = ReturnType<typeof estimate>;
 
+const isProduction = (row: Observation) =>
+  row[2] === "type" || row[2] === "context";
 // Compare like exercises. Normalize production time for the fixed reading
 // overhead plus word length. Ignore interrupted prompts and lengthy pauses.
 function estimate(
@@ -14,7 +16,15 @@ function estimate(
   windowSize = 12,
 ) {
   const count = rows.length;
-  const active = rows.reduce((ms, r) => ms + Math.min(30000, r[7]), 0);
+  // Keep the displayed clock literal. The extra half-weight is a tuning
+  // heuristic for producing a word rather than recognizing an option.
+  let active = 0,
+    work = 0;
+  for (const row of rows) {
+    const ms = Math.min(30000, row[7]);
+    active += ms;
+    work += ms * (isProduction(row) ? 1.5 : 1);
+  }
   const recent = rows.slice(-Math.min(windowSize, Math.ceil(count / 2)));
   const prior = baseline
     .concat(rows.slice(0, count - recent.length))
@@ -22,9 +32,7 @@ function estimate(
   const time = (r: Observation) => {
     const ms = r[7];
     if (ms < 200 || ms > 30000) return 0;
-    return r[2] === "type" || r[2] === "context"
-      ? ms / (4 + deck[r[1]][0].length)
-      : ms;
+    return isProduction(r) ? ms / (4 + deck[r[1]][0].length) : ms;
   };
   const median = (values: number[]) =>
     values.sort((a, b) => a - b)[Math.floor(values.length / 2)];
@@ -51,7 +59,7 @@ function estimate(
   // Heuristic bands, not a medical assessment. A single difficult item
   // cannot trigger advice. Volume alone is enough for a gentle break cue.
   const trend = (Number(slowing) + Number(slipping)) * 0.5;
-  const strain = Math.min(1, active / (minutes * 60000) + trend);
+  const strain = Math.min(1, work / (minutes * 60000) + trend);
   const level = strain >= 0.85 ? 2 : strain >= 0.45 ? 1 : 0;
   return { count, active, slowing, slipping, level, strain };
 }
@@ -113,4 +121,18 @@ export function fatigue(
   const level = score >= 0.55 ? 2 : score >= 0.25 ? 1 : 0;
   const limit = level === 2 ? 4 : level === 1 ? 6 : 10;
   return { ...loads, combined: { ...loads.session, level }, limit };
+}
+
+// Limit runs of production prompts across lesson boundaries. Spacing is in
+// scored first attempts, so an immediate retry doesn't count as a rest.
+export function needsChoice(
+  history: Observation[],
+  level: number,
+  now = Date.now(),
+) {
+  const span = level === 2 ? 3 : level === 1 ? 1 : 2;
+  const recent = sessionRows(history.slice(-span), now);
+  return level === 0
+    ? recent.length === span && recent.every(isProduction)
+    : recent.some(isProduction);
 }

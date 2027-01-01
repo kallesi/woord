@@ -107,7 +107,12 @@ try {
     localStorage["woord-v1"] = JSON.stringify({
       stars: [],
       plan: { months: 6, start: +now },
-      days: { [day]: ids.slice(0, 177) },
+      days: {
+        [day]: ids.slice(0, 177),
+        ...Object.fromEntries(
+          [28, 29, 30].map((d) => ["2026-12-" + d, ids.slice(54, 197)]),
+        ),
+      },
       words: Object.fromEntries(
         ids.map((i) => [
           i,
@@ -181,13 +186,19 @@ try {
   await page.evaluate(() => {
     localStorage["woord-v1"] = JSON.stringify({
       stars: [],
-      days: {},
+      days: Object.fromEntries(
+        [28, 29, 30].map((d) => [
+          "2026-12-" + d,
+          Array.from({ length: d === 28 ? 123 : 143 }, (_, i) => i),
+        ]),
+      ),
       plan: { months: 2, start: Date.now() },
       words: Object.fromEntries(
         Array.from({ length: 143 }, (_, id) => [
           id,
           {
-            first: "2026-12-01",
+            first:
+              id >= 123 ? "2026-12-29" : id < 80 ? "2026-12-28" : "2026-12-01",
             level: 2,
             right: 2,
             count: 2,
@@ -200,7 +211,7 @@ try {
   await page.reload();
   await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
-  assert.deepEqual(await tracks.allTextContents(), ["0/18", "0/143"]);
+  assert.deepEqual(await tracks.allTextContents(), ["0/10", "0/143"]);
   const target = await page.innerText(".daily-heading");
   const estimate = await page.innerText(".forecast-card strong");
   await page.screenshot({ path: "test-results/adaptive-load.png" });
@@ -215,7 +226,7 @@ try {
   );
   await tap("close");
   const locked = await tracks.allTextContents();
-  assert.ok(Number(locked[0].split("/")[1]) > 18);
+  assert.ok(Number(locked[0].split("/")[1]) > 10);
   assert.equal(locked[1], "0/143");
   assert.equal(await page.innerText(".daily-heading"), target);
   assert.notEqual(await page.innerText(".forecast-card strong"), estimate);
@@ -226,7 +237,7 @@ try {
   await tap("goal");
   await tap("adaptivePace");
   await tap("close");
-  assert.deepEqual(await tracks.allTextContents(), ["0/18", "0/143"]);
+  assert.deepEqual(await tracks.allTextContents(), ["0/10", "0/143"]);
   assert.equal(await page.innerText(".daily-heading"), target);
   assert.equal(await page.innerText(".forecast-card strong"), estimate);
   console.log(

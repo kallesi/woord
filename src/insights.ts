@@ -1,4 +1,4 @@
-import { newCapacity } from "./effort.ts";
+import { dailyBudget, newCapacity } from "./effort.ts";
 import { recallAt, recallEnabled } from "./recall.ts";
 import type { Progress, Word } from "./model.ts";
 import type { Observation } from "./history.ts";
@@ -96,6 +96,7 @@ function simulate(
     spaced.length < 20
   )
     return;
+  const plannedBudget = dailyBudget(s, new Date(s.now));
   const rate = mean(spaced.map((r) => r[3]));
   const probability = new Float32Array(s.lengths.length);
   const due = new Int32Array(s.lengths.length);
@@ -159,7 +160,7 @@ function simulate(
       let budget = capacities[Math.floor(random() * span)];
       const limit =
         next +
-        newCapacity(ready.length - head + maintenanceDue[d], s.paceLocked);
+        newCapacity(ready.length - head + maintenanceDue[d], plannedBudget);
       while (budget-- > 0 && (head < ready.length || next < fresh.length)) {
         if (head === ready.length && next >= limit) break;
         const i = head < ready.length ? ready[head++] : fresh[next++];

@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { fatigue, breakMs } from "../src/fatigue.ts";
+import { fatigue, breakMs, needsChoice } from "../src/fatigue.ts";
 import type { Observation } from "../src/history.ts";
 import type { Deck } from "../src/model.ts";
 const deck: Deck = [
@@ -57,3 +57,24 @@ for (const [i, row] of mixed.entries()) {
 assert.equal(report(mixed, 8).lesson.slowing, false);
 for (const row of mixed.slice(8)) row[2] = "listen";
 assert.equal(report(mixed, 8).lesson.slowing, false);
+
+// Equal elapsed time, different effort. Do not inflate the actual clock.
+const written = samples(14, now);
+const chosen = report(written);
+for (const row of written) row[2] = "type";
+const typed = report(written);
+assert.equal(chosen.limit, 10);
+assert.equal(typed.limit, 6);
+for (const k of ["session", "today", "week"] as const) {
+  assert.equal(typed[k].active, chosen[k].active);
+  assert.ok(typed[k].strain > chosen[k].strain);
+}
+for (const row of written) row[2] = "context";
+assert.equal(report(written).limit, 6);
+assert(needsChoice(written, 0, now));
+assert(!needsChoice(written.slice(-1), 0, now));
+assert(needsChoice(written.slice(-1), 1, now));
+assert(!needsChoice(written, 2, now + breakMs));
+written.at(-1)![2] = "read";
+assert(!needsChoice(written, 1, now));
+assert(needsChoice(written, 2, now));

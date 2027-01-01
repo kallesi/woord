@@ -7,7 +7,7 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
-import { fatigue, breakMs } from "./fatigue.ts";
+import { fatigue, breakMs, needsChoice } from "./fatigue.ts";
 import { rhythm, energy, loadDetails } from "./ui/fatigue.ts";
 import { observation } from "./history.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
@@ -21,7 +21,7 @@ import { statsCard, criteria } from "./ui/stats.ts";
 import { bands, type Band } from "./skills.ts";
 import { sets } from "./course.ts";
 import { lockLesson, portraitOnPhones } from "./surface.ts";
-import { answerBudget, effort, effortLabel } from "./effort.ts";
+import { effort, effortLabel } from "./effort.ts";
 import { bindTiles } from "./ui/games.ts";
 import "./games.css";
 import {
@@ -301,10 +301,15 @@ function compareGoals() {
             "Keep the target-date quota even on heavy review days. Reviews are extra.",
             "按目标日期安排新词，复习多时也不减少。复习量另计。",
           )
-        : text(
-            `Plan up to ${answerBudget} answers a day. Reviews come first. Each new word takes two answers. A heavy review day can move the estimated finish date.`,
-            `每日计划最多 ${answerBudget} 次作答。优先完成全部复习，每个新词需作答两次。复习量大时预计完成日期可能推迟。`,
-          )
+        : Number.isFinite(current.budget)
+          ? text(
+              `Your typical workload is ${current.budget} planned answers per study day, based on the median over the past 14 days. Reviews come first. New words get two passes. You can always keep practising.`,
+              `根据过去 14 天学习日的中位数，通常每天安排 ${current.budget} 次作答。优先复习，每个新词练习两次。完成后仍可继续练习。`,
+            )
+          : text(
+              "Follow the target date while Woord learns your pace. After 3 completed study days in the past 14 days, heavier review days leave fewer new words.",
+              "先按目标日期安排学习。过去 14 天内有 3 个完整学习日后，复习多时会自动减少新词。",
+            )
     }
     </p>` +
       plans
@@ -1034,11 +1039,13 @@ function start(mode: string, list: number[]) {
   navigator.storage?.persist?.().catch(() => {});
   goalsOpen = false;
   tabViews.delete(0);
+  const initialLoad = mode === "Daily lesson" ? studyLoad().combined.level : 0;
   lessonAnswers = 0;
   const goals = dailyTargets(day());
   round = {
     badge: milestone(state),
     mode,
+    initialLoad,
     goals,
     total: list.length,
     score: 0,
@@ -1221,6 +1228,34 @@ function next() {
 
     return;
   }
+  const load = studyLoad();
+  if (r.mode === "Daily lesson" && r.item.spell && !r.item.retry) {
+    // Re-evaluate only between prompts. Prefer moving a nearby recognition
+    // question forward, keeping the planned typing task in the same round.
+    const level = Math.max(r.initialLoad ?? 0, load.combined.level);
+    if (needsChoice(state.history ?? [], level)) {
+      const index = r.queue.findIndex(
+        (q) => !q.spell && !q.retry && !q.intro && !q.repeat && !!rec(q.i),
+      );
+      if (index >= 0) {
+        const [lighter] = r.queue.splice(index, 1);
+        r.queue.unshift(r.item);
+        r.item = lighter;
+      } else if (level > 0) {
+        const w = rec(r.item.i);
+        // Keep long-delay retention checks and the last pre-mastery
+        // production opportunity for words never successfully produced.
+        const protectedCheck =
+          w &&
+          ((w.level >= 5 &&
+            w.last !== undefined &&
+            Date.now() - w.last >= 30 * 86400000) ||
+            (w.level === 3 && !w.typing && !w.context));
+        // A new identity bypasses the old pre-rendered spelling controls.
+        if (!protectedCheck) r.item = { ...r.item, spell: false };
+      }
+    }
+  }
   const { i } = r.item;
   r.promptAt = document.hidden ? undefined : performance.now();
   r.lock = false;
@@ -1232,7 +1267,7 @@ function next() {
       star(i),
       () => choices(i),
       state.drawings?.[i],
-      r.test ? undefined : energy(studyLoad().combined),
+      r.test ? undefined : energy(load.combined),
     ),
     main,
   );

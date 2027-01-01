@@ -13,6 +13,7 @@ export interface Question {
 }
 export interface Lesson {
   mode: string;
+  initialLoad?: number;
   total: number;
   queue: Question[];
   item?: Question;

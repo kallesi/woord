@@ -134,7 +134,7 @@ const lockedEstimate = forecast(
   now,
 );
 assert.equal(lockedEstimate.days, 33 + 25);
-assert.ok(slipped.days > lockedEstimate.days);
+assert.equal(slipped.days, lockedEstimate.days); // no history yet
 assert.ok(slipped.delay > 0);
 const done: Progress = {
   stars: [],
@@ -195,6 +195,7 @@ function projection(counts: number[], months = 6, today = 0, weight = 20) {
     words: {},
     stars: [],
     plan: { months, start: +now },
+    paceLocked: true, // isolate historical pace from adaptive review pressure
   };
   let id = 0;
   [today, ...counts].forEach((n, age) => {
@@ -269,13 +270,19 @@ for (let i = 0; i < 143; i++)
   sprint.words[i] = { ...base, level: 2, due: +now };
 const load = (locked = false) =>
   pace({ ...sprint, paceLocked: locked }, 2000, day, undefined, now);
-assert.equal(load().quota, 18);
+assert.equal(load().quota, load().planned);
+for (const [age, n] of [5, 163, 400].entries()) {
+  const key = "2025-12-" + (31 - age);
+  sprint.days[key] = Array.from({ length: n }, (_, i) => i);
+}
+assert.equal(load().budget, 163);
+assert.equal(load().quota, 10);
 assert.equal(load().reviewsLeft, 143);
 assert.equal(load(true).quota, load().planned);
 assert.ok(load(true).quota > 18);
 assert.deepEqual(load().end, load(true).end);
 sprint.days[day] = Array.from({ length: 123 }, (_, i) => i);
-assert.equal(load().quota, 18);
+assert.equal(load().quota, 10);
 assert.equal(load().reviewsLeft, 20);
 for (let i = 143; i < 190; i++) sprint.words[i] = { ...base, due: +now };
 assert.equal(load().quota, 0);
@@ -284,3 +291,24 @@ sprint.words[190] = { ...base, first: day, due: +now + 86400000 };
 assert.equal(load().quota, 1);
 assert.equal(load().completed, 1);
 assert.equal(load().fresh, 0);
+
+// A learner with more capacity can exceed the old global budget.
+// Duplicate answers, today and dates outside the window do not count.
+const { dailyBudget } = await import("../src/effort.ts");
+const many = Array.from({ length: 240 }, (_, i) => i);
+const historyDays: Progress["days"] = {
+  [day]: [1],
+  "2025-12-17": [1],
+  "2025-12-31": many,
+  "2025-12-30": many,
+};
+const regular = {
+  days: historyDays,
+  words: { 0: { ...base, first: "2025-12-29" } },
+};
+assert.equal(dailyBudget(regular, now), Infinity);
+historyDays["2025-12-29"] = [...many, 0, 0];
+assert.equal(dailyBudget(regular, now), 240);
+historyDays["2025-12-28"] = many.concat(240, 241);
+assert.equal(dailyBudget(regular, now), 240.5);
+assert.equal(dailyBudget({ ...regular, paceLocked: true }, now), Infinity);
