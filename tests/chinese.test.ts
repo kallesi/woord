@@ -99,6 +99,7 @@ try {
   await snap("zh-night");
   await p.setViewportSize({ width: 320, height: 600 });
   for (const id of ["settings", "forecast", "guide", "placement", "info"]) {
+    if (id === "forecast") await tap("expandGoals");
     await tap(id);
     assert.equal(
       await p

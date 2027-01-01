@@ -175,9 +175,13 @@ try {
   await tap("exit");
   await tap("match");
   await check(".verdict");
+  // Let Chromium finish the synthetic swipe before sending a separate tap.
+  await p.waitForTimeout(380);
   await tap("exit");
+  // The touch event may return before the exit handler unlocks the page.
+  await p.waitForSelector(".hero");
   await p.evaluate(() => scrollTo(0, 500));
-  assert.ok(await p.evaluate(() => scrollY > 0));
+  await p.waitForFunction(() => scrollY > 0);
   assert.equal(await p.locator(".map .tile").count(), 20);
   assert.equal(
     await p

@@ -34,20 +34,6 @@ export function navigation(page: number, days: number) {
 export function hero(date: string, p: ReturnType<typeof pace>, list: number[]) {
   const started = p.learned || p.reviewed;
   const complete = !p.pending && p.total > 0;
-  const track = (name: string, done: number, target: number) =>
-    html` <span class="daily-track">
-      <span
-        >${name}
-        <b
-          >${target ? done + "/" + target : text("None", "无")}${target && done >= target ? glyph("check") : nothing}</b
-        ></span
-      >
-      <span class="daily-rail"
-        ><i
-          style="width:${target ? Math.min(100, (100 * done) / target) : 0}%"
-        ></i
-      ></span>
-    </span>`;
   return html`<div class="dateline">
       <span>${date}</span
       ><button data-a="info" class="small">
@@ -72,20 +58,36 @@ export function hero(date: string, p: ReturnType<typeof pace>, list: number[]) {
       <button data-a="daily" class="primary">
         ${p.reviewsLeft ? text("Review now", "开始复习") : !list.length || (p.limited && !p.pending) ? t("Practice words") : !p.pending ? t("Extra lesson") : started ? t("Continue lesson") : t("Start lesson")}${glyph("arrow-right")}
       </button>
-    </section>
-    <button class="daily-tracks" data-a="today">
-      <span class="daily-heading">
-        <span>${text("Daily goals", "每日目标")}</span>
-        <span
-          >${text("Target ", "目标 ")}${formatDate(p.end)}
-          ${glyph("chevron-right")}</span
-        >
-      </span>
-      ${track(text("New words", "新词"), p.completed, p.quota)}
-      ${track(text("Reviews", "复习"), p.reviewed, p.reviewGoal)}
-      ${p.limited && p.quota < p.planned ? html`<small>${zh ? "复习优先 · 新词目标从 " + p.planned + " 调整为 " + p.quota : "Review load · New goal reduced from " + p.planned + " to " + p.quota}</small>` : nothing}
-      ${p.later.length ? html`<small>${zh ? "今日稍后到期的 " + p.later.length + " 个词可提前复习" : p.later.length + " due later today · available now"}</small>` : nothing}
-    </button>`;
+    </section>`;
+}
+export function dailyTracks(p: ReturnType<typeof pace>) {
+  const track = (name: string, done: number, target: number) =>
+    html` <span class="daily-track">
+      <span
+        >${name}
+        <b
+          >${target ? done + "/" + target : text("None", "无")}${target && done >= target ? glyph("check") : nothing}</b
+        ></span
+      >
+      <span class="daily-rail"
+        ><i
+          style="width:${target ? Math.min(100, (100 * done) / target) : 0}%"
+        ></i
+      ></span>
+    </span>`;
+  return html`<button class="daily-tracks" data-a="today">
+    <span class="daily-heading">
+      <span>${text("Daily goals", "每日目标")}</span>
+      <span
+        >${text("Target ", "目标 ")}${formatDate(p.end)}
+        ${glyph("chevron-right")}</span
+      >
+    </span>
+    ${track(text("New words", "新词"), p.completed, p.quota)}
+    ${track(text("Reviews", "复习"), p.reviewed, p.reviewGoal)}
+    ${p.limited && p.quota < p.planned ? html`<small>${zh ? "复习优先 · 新词目标从 " + p.planned + " 调整为 " + p.quota : "Review load · New goal reduced from " + p.planned + " to " + p.quota}</small>` : nothing}
+    ${p.later.length ? html`<small>${zh ? "今日稍后到期的 " + p.later.length + " 个词可提前复习" : p.later.length + " due later today · available now"}</small>` : nothing}
+  </button>`;
 }
 const modes = [
   ["Match", "Pair four words"],

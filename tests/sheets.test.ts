@@ -66,6 +66,7 @@ try {
   await tap("offline");
   await settle();
   for (const name of ["settings", "forecast"]) {
+    if (name === "forecast") await tap("expandGoals");
     await tap(name);
     await settle();
     const initial = await layout();

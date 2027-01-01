@@ -51,7 +51,22 @@ export function forecastCard(
   state: Progress,
   p: ReturnType<typeof pace>,
   simulatedDays?: number,
+  compact = false,
 ) {
+  const progress = masteryProgress(p);
+  if (compact)
+    return html`<button
+      data-a="forecast"
+      class="forecast-card"
+      aria-label="${progress.label} · ${text("Open timeline", "打开时间表")}"
+    >
+      <span class="forecast-copy"
+        ><span class="overall-title"
+          >${text("Overall progress", "总进度")}</span
+        >
+        ${unsafeHTML(progress.markup || progress.label)}</span
+      >${glyph("chevron-right")}
+    </button>`;
   const f = forecast(state, p, new Date(), simulatedDays);
   const title = f.estimated
     ? longDate(f.estimated)
@@ -66,7 +81,6 @@ export function forecastCard(
         : zh
           ? "还剩 " + f.days + " 天"
           : f.days + " days left";
-  const progress = masteryProgress(p);
   const label = f.estimated
     ? f.history
       ? t("At your pace")

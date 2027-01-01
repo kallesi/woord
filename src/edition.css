@@ -2381,3 +2381,154 @@ html {
   font-size: 14px;
   color: var(--muted);
 }
+
+/* The first screen leads with a manageable round. Keep dated targets together. */
+.study-strip {
+  display: flex;
+  align-items: stretch;
+  justify-content: space-between;
+  background: #173654;
+  padding: 0 10px;
+}
+[data-theme="dark"] .study-strip {
+  background: #152e47;
+}
+.study-strip {
+  border-bottom: 1px solid #ffffff24;
+}
+.study-strip button,
+.load-advice {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 14px 8px;
+  color: #ffda90;
+  font-size: 13px;
+}
+.study-strip .rhythm {
+  color: #fffaf0;
+  text-align: left;
+  gap: 11px;
+}
+.rhythm b,
+.rhythm small,
+.load-details small {
+  display: block;
+}
+.rhythm b {
+  font-size: 15px;
+}
+.rhythm small {
+  margin-top: 3px;
+  color: #c1dfdf;
+  font-size: 12px;
+  font-weight: 500;
+}
+.study-strip svg {
+  width: 15px;
+  height: 15px;
+}
+.study-strip [aria-expanded="true"] svg {
+  transform: rotate(90deg);
+}
+#study-goals.compact .daily-tracks,
+#study-goals.compact ~ .learn-side .goal {
+  display: none;
+}
+.energy {
+  display: inline-flex;
+  align-items: end;
+  gap: 3px;
+  height: 20px;
+  flex-shrink: 0;
+  color: #168373;
+}
+.study-strip .energy,
+[data-theme="dark"] .energy {
+  color: #86dfd1;
+}
+.energy i {
+  width: 5px;
+  border-radius: 3px;
+  background: currentColor;
+  height: 100%;
+}
+.energy i:first-child {
+  height: 45%;
+}
+.energy i:nth-child(2) {
+  height: 72%;
+}
+.energy.e1 {
+  color: #d69017;
+}
+.energy.e2 {
+  color: #d35a3d;
+}
+.study-strip .energy.e1,
+[data-theme="dark"] .energy.e1 {
+  color: #ffd58b;
+}
+.study-strip .energy.e2,
+[data-theme="dark"] .energy.e2 {
+  color: #ffa98f;
+}
+.e1 i:last-child,
+.e2 i:not(:first-child) {
+  opacity: 0.25;
+}
+.lesson .lesson-energy {
+  display: grid;
+  place-items: center;
+  min-height: 44px;
+  width: 42px;
+}
+.lesson .load-advice {
+  color: var(--ink);
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  font-size: 15px;
+}
+.load-details > div {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--line);
+}
+.load-details b {
+  margin-left: auto;
+  font-size: 14px;
+}
+.load-details small {
+  font-size: 13px;
+  font-weight: 400;
+  margin-top: 3px;
+}
+@media (max-width: 360px) {
+  .study-strip button {
+    font-size: 12px;
+    padding-inline: 4px;
+  }
+  .study-strip .rhythm {
+    gap: 7px;
+  }
+  .rhythm b {
+    font-size: 14px;
+  }
+  .rhythm small {
+    font-size: 11px;
+  }
+}
+
+.overall-title {
+  display: block;
+  color: #c1dfdf;
+  font-size: 13px;
+  font-weight: 700;
+  margin-bottom: 5px;
+}
+#study-goals.compact .forecast-card {
+  padding: 12px 18px 16px;
+}

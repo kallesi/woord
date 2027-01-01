@@ -180,3 +180,11 @@ Run `node tests/insights.test.ts` for numerical checks and `node tests/insights-
 ### Extra practice after daily goals
 
 Scheduled reviews and planned introductions keep their existing priority. After both goals are met, optional practice uses the last 24 hours of first answers in the existing rolling history. A missed or uncertain word rests for 10 intervening answers. A confident success rests for 30–60 depending on past accuracy. Each additional appearance adds 20, capped at 120. These are adjustable product heuristics. The recall model ranks eligible cards and a shuffle breaks ties. If the pool is too small, fill from the cards closest to eligibility while keeping the last ten answers out whenever possible. Where a unique cue or sentence is available, returning cards alternate between recognition and production. This selection rule changes neither grading nor scheduled review intervals.
+
+### Fatigue and round length
+
+Woord estimates study load on device from the existing 2,048 first-answer observations. No additional study records are created. A gap of at least ten minutes between scored answers starts a new session. The current lesson boundary is in memory only. Days use local midnight and weeks start on Monday. Very active weeks can exceed the history window.
+
+Each window combines active answering time (up to 30 seconds per prompt) with changes in speed and accuracy within comparable exercise types. Typed time is normalized for word length. The longer windows require more observations before a performance change counts. Full time budgets are 6, 15, 45 and 240 minutes for the lesson, session, day and week. A median slowdown of at least 50% or an accuracy decline of at least 25 percentage points and two additional misses each contribute half a window's budget. Each window is capped at one.
+
+The combined estimate weights the lesson 25%, session 40%, day 20% and week 15%. Daily lesson batches start at up to 10 words, drop to 6 at 0.25 and 4 at 0.55. The highest band also suggests a break. These weights and thresholds are product heuristics. The estimate never removes a due review, changes grading or moves the target date. Placement, starter topics and manual practice keep their own batch sizes.

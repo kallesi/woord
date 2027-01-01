@@ -15,6 +15,7 @@ try {
   const tap = (id: string) => page.tap(`[data-a="${id}"]`);
   await page.goto("http://localhost:4277");
   await tap("offline");
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   await page.evaluate(() => {
     localStorage["woord-v1"] = JSON.stringify({
@@ -34,6 +35,7 @@ try {
   });
   await page.reload();
   const tracks = page.locator(".daily-track b");
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   assert.deepEqual(await tracks.allTextContents(), ["0/2", "0/1"]);
   await page.screenshot({ path: "test-results/goals.png" });
@@ -83,6 +85,7 @@ try {
   assert.deepEqual(await tracks.allTextContents(), ["2/2", "1/1"]);
   assert.match(await page.innerText(".hero"), /Daily goal reached/);
   await page.reload();
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   assert.equal(await page.locator(".goal-award").count(), 0);
   assert.deepEqual(await tracks.allTextContents(), ["2/2", "1/1"]);
@@ -120,6 +123,7 @@ try {
     });
   });
   await page.reload();
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   assert.equal(await tracks.last().innerText(), "123/143");
   assert.match(await page.innerText(".hero"), /Review now/);
@@ -152,6 +156,7 @@ try {
   assert.equal(Object.keys(words).length, 198);
   // Once Adaptive switches to optional practice, the twenty just answered
   // must rest, even across a reload and with all timestamps identical.
+  await tap("expandGoals");
   await tap("goal");
   await tap("set2");
   assert.match(await page.innerText(".hero"), /Practice words/);
@@ -193,6 +198,7 @@ try {
     });
   });
   await page.reload();
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   assert.deepEqual(await tracks.allTextContents(), ["0/18", "0/143"]);
   const target = await page.innerText(".daily-heading");
@@ -214,6 +220,7 @@ try {
   assert.equal(await page.innerText(".daily-heading"), target);
   assert.notEqual(await page.innerText(".forecast-card strong"), estimate);
   await page.reload();
+  await tap("expandGoals");
   await page.waitForSelector(".daily-tracks");
   assert.deepEqual(await tracks.allTextContents(), locked);
   await tap("goal");

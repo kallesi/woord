@@ -128,6 +128,7 @@ assert.equal(await theme(), "dark");
 await click("p1");
 await p.screenshot({ path: "test-results/wordsdark.png" });
 await click("p0");
+await click("expandGoals");
 assert.match(
   (await p.getAttribute(".forecast-card", "aria-label"))!,
   /6 months/,
@@ -317,6 +318,7 @@ assert.deepEqual(Object.keys(exported.courses), ["nl"]);
 assert.deepEqual(exported.courses.nl, await state());
 await click("close");
 await click("p0");
+await click("expandGoals");
 await click("goal");
 await click("timeline");
 await p.locator("dialog [data-a=goal]").click();
@@ -458,6 +460,7 @@ await p.fill("input", deck[reviewId][0]);
 await p.waitForSelector("#feedback .primary");
 assert.equal((await state()).words[reviewId].level, 2);
 await click("exit");
+await click("expandGoals");
 assert.match(await p.innerText(".today-detail"), /1 reviewed/);
 assert.match(await p.innerText(".goal"), /0 \/ \d+ new/);
 await click("guide");
@@ -468,6 +471,11 @@ await click("guess");
 const guessedId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
 await click("answer" + guessedId);
 assert.match(await p.innerText("#feedback"), /Correct guess/);
+// Choice persistence deliberately follows the feedback paint.
+await p.waitForFunction(
+  (id) => JSON.parse(localStorage["woord-v1"]).words[id]?.level === 0,
+  guessedId,
+);
 assert.equal((await state()).words[guessedId].level, 0);
 await click("exit");
 await p.evaluate((id) => {
@@ -519,6 +527,12 @@ await click("listenBand1");
 const audioId = parseInt((await p.innerText(".prompt small")).slice(1)) - 1;
 await p.waitForTimeout(500);
 await click("answer" + audioId);
+await p.waitForFunction(
+  (id) =>
+    JSON.parse(localStorage["woord-v1"]).words[id]?.selection?.mode ===
+    "listening",
+  audioId,
+);
 const timed = (await state()).words[audioId];
 assert.equal(timed.selection?.mode, "listening");
 assert.ok(timed.selection.ms >= 450);

@@ -36,6 +36,7 @@ export function question(
   saved: boolean,
   options: () => number[],
   drawing?: string,
+  gauge?: string,
 ) {
   const { i, intro, spell, retry } = item,
     [nl, en] = deck[i];
@@ -66,6 +67,7 @@ export function question(
         <div style="transform:scaleX(${r.done / r.total})"></div>
       </div>
       <b .textContent=${r.done + " / " + r.total}></b>
+      ${gauge ? html`<button data-a="fatigue" class="lesson-energy" aria-label=${text("Fatigue estimate", "疲劳估算")}>${unsafeHTML(gauge)}</button>` : nothing}
     </div>
     <h2>${title}</h2>
     ${item.canal ? canal(r.done, r.total) : nothing}

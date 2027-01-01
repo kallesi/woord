@@ -7,6 +7,8 @@ import {
   applyLanguage,
 } from "./locale.ts";
 
+import { fatigue, breakMs } from "./fatigue.ts";
+import { rhythm, energy, loadDetails } from "./ui/fatigue.ts";
 import { observation } from "./history.ts";
 import { picture, sketchForm, sketchEditor } from "./ui/picture.ts";
 import { welcome } from "./ui/start.ts";
@@ -32,7 +34,7 @@ import { html, render as mount } from "lit";
 import { unsafeHTML as fragment } from "lit/directives/unsafe-html.js";
 import { icon, glyph } from "./ui/icons.ts";
 import { forecastCard, longDate, masteryProgress } from "./ui/forecast.ts";
-import { navigation, hero, practice } from "./ui/home.ts";
+import { navigation, hero, practice, dailyTracks } from "./ui/home.ts";
 import { bank, rows, filterWords, filters } from "./ui/bank.ts";
 import { beforeAnswer, type Lesson, type Match } from "./session.ts";
 import type { Progress } from "./model.ts";
@@ -225,7 +227,14 @@ const streak = () => {
   while (state.days[day(-start - n)]) n++;
   return n;
 };
-function daily(p = plan()) {
+// Keep only the current lesson boundary in memory. Scored history already
+// handles corrections, interrupted typing and restored study records.
+let lessonAnswers = 0;
+const studyLoad = () => fatigue(state.history ?? [], deck, lessonAnswers);
+function daily(p = plan(), limit = studyLoad().limit) {
+  return dailyPool(p).slice(0, limit);
+}
+function dailyPool(p = plan()) {
   // Keep the entire batch focused on reviews, even when fewer than ten
   // remain. Offer later-today cards before any extra introductions.
   if (p.reviews.length) return reviewOrder(state, deck, p.reviews).slice(0, 10);
@@ -473,16 +482,37 @@ function badges() {
  ${grid(t("New words studied"), recalled.studied)}${grid(t("Words recalled"), recalled)}`,
   );
 }
+let goalsOpen = false;
 function home() {
   const p = plan();
   nextReviewTime = Math.min(...p.later.map((id) => state.words[id].due));
-  const list = daily(p);
+  const load = studyLoad();
+  const last = state.history?.at(-1)?.[0];
+  if (last && last + breakMs > Date.now())
+    nextReviewTime = Math.min(nextReviewTime, last + breakMs);
+  const list = daily(p, load.limit);
   const date = new Date().toLocaleDateString(locale(), {
     weekday: "long",
     day: "numeric",
     month: "long",
   });
-  return html`${hero(date, p, list)}${forecastCard(state, p, report?.finish?.mid)}${practice()}
+  return html`${hero(date, p, list)}
+    <div class="study-strip">
+      <button data-a="fatigue" class="rhythm">
+        ${fragment(rhythm(load.combined))}
+      </button>
+      <button
+        data-a="expandGoals"
+        aria-expanded=${String(goalsOpen)}
+        aria-controls="study-goals"
+      >
+        ${text("Daily goals", "每日目标")}${glyph("chevron-right")}
+      </button>
+    </div>
+    <div id="study-goals" class=${goalsOpen ? "expanded" : "compact"}>
+      ${dailyTracks(p)}${forecastCard(state, p, report?.finish?.mid, !goalsOpen)}
+    </div>
+    ${practice()}
     <div class="learn-side">
       ${fragment(garden(p.studied, p.mastered))}
       <div class="record">${fragment(goal(p))}${fragment(tracker())}</div>
@@ -1002,6 +1032,9 @@ function start(mode: string, list: number[]) {
   if (!list.length)
     return toast(t("All words set aside. Restore some in the word bank."));
   navigator.storage?.persist?.().catch(() => {});
+  goalsOpen = false;
+  tabViews.delete(0);
+  lessonAnswers = 0;
   const goals = dailyTargets(day());
   round = {
     badge: milestone(state),
@@ -1158,6 +1191,13 @@ function next() {
     if (earned.last > r.badge.last)
       awards.push(earned.last + text(" words recalled", " 个已回忆词"));
     const remaining = plan();
+    const load = studyLoad();
+    const advice =
+      load.combined.level === 2
+        ? text("Good work. Take a 10-minute break.", "做得好，休息 10 分钟吧。")
+        : load.combined.level === 1
+          ? text("Keep the next round short.", "下一轮少学几个词吧。")
+          : "";
     const followup =
       r.mode === "Daily lesson" && remaining.pending > 0
         ? btn(
@@ -1166,7 +1206,7 @@ function next() {
               ? text("Review now", "开始复习")
               : t("Continue")) +
               " · " +
-              daily(remaining).length +
+              daily(remaining, load.limit).length +
               text(" words", " 个词") +
               icon("arrow-right"),
             "primary",
@@ -1174,7 +1214,7 @@ function next() {
         : "";
     mount(
       fragment(
-        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} ${text("of", "/")} ${r.firstTotal} ${text("correct on the first try", "首次答对")}<br><b>${text("Practice score", "练习得分")} · ${r.points} / ${r.attempts}</b></p>${tracker()}${followup}${btn("exit", followup ? t("Finish for now") : t("Done"), followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " " + t("Save a backup"), "small")}</div></section>`,
+        `<section class="box panel finish">${awards.length ? '<div class="celebrate">' + medal + "</div><h2>" + awards.join("<br>") + "</h2>" : target + "<h2>Goed gedaan!</h2>"}<p>${r.score} ${text("of", "/")} ${r.firstTotal} ${text("correct on the first try", "首次答对")}<br><b>${text("Practice score", "练习得分")} · ${r.points} / ${r.attempts}</b></p>${advice ? btn("fatigue", energy(load.combined) + advice, "load-advice") : tracker()}${followup}${btn("exit", followup ? t("Finish for now") : t("Done"), followup ? "small" : "primary")}<div>${btn("shareFile", icon("download") + " " + t("Save a backup"), "small")}</div></section>`,
       ),
       main,
     );
@@ -1186,7 +1226,14 @@ function next() {
   r.lock = false;
   r.guess = false;
   mount(
-    question(r, r.item, star(i), () => choices(i), state.drawings?.[i]),
+    question(
+      r,
+      r.item,
+      star(i),
+      () => choices(i),
+      state.drawings?.[i],
+      r.test ? undefined : energy(studyLoad().combined),
+    ),
     main,
   );
   if (r.item.intro) exposure(i, "intro");
@@ -1292,8 +1339,11 @@ function answer(ok: boolean) {
   const item = r.item;
   const today = day();
   const restore = beforeAnswer(state, r, item, today);
+  const previousAnswers = lessonAnswers;
+  if (!r.test && !retry && !item.repeat) lessonAnswers++;
   r.misclick = () => {
     restore();
+    lessonAnswers = previousAnswers;
     r.goals = dailyTargets(day());
     document.querySelector(".goal-award")?.remove();
     invalidateInsights();
@@ -1697,6 +1747,7 @@ function applyRestore(data: Progress) {
   } catch {
     return fileError(t("Could not restore progress. Check available storage."));
   }
+  lessonAnswers = 0;
   state = data;
   invalidateInsights();
   if (starting) enterApp();
@@ -1762,6 +1813,10 @@ document.onclick = (e) => {
       q = "";
       filter = filters.indexOf("30-day checks");
       limit = 60;
+    }
+    if (page === 0 && goalsOpen && n !== 0) {
+      goalsOpen = false;
+      tabViews.delete(0);
     }
     navigate(a === "checks" ? 1 : n);
   }
@@ -2007,6 +2062,7 @@ document.onclick = (e) => {
             star(n),
             () => choices(n),
             state.drawings?.[n],
+            round.test ? undefined : energy(studyLoad().combined),
           ),
           main,
         );
@@ -2157,6 +2213,19 @@ document.onclick = (e) => {
         btn("settings", t("Back to Settings"), "primary"),
     );
   if (a === "garden") return badges();
+  if (a === "expandGoals") {
+    goalsOpen = !goalsOpen;
+    tabViews.delete(0);
+    renderPage(main, 0);
+    return;
+  }
+  if (a === "fatigue") {
+    if (round) pauseTiming();
+    return popup(
+      text("Fatigue estimate", "疲劳估算"),
+      loadDetails(studyLoad(), !!round) + btn("close", t("OK"), "primary"),
+    );
+  }
   if (a === "milestones") badges();
   if (a === "timeline" || a === "forecast" || a === "today") timeline();
   if (a === "goal") compareGoals();
